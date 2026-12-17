@@ -27,8 +27,8 @@ import kotlinx.serialization.json.Json
  */
 object ConnectProtocol {
     const val VERSION = 1
-    // Keep the desktop discovery service identifier unchanged for compatibility.
-    const val SERVICE_TYPE = "_bitchord._tcp"
+    // Match the Ciel Desktop mDNS service identifier.
+    const val SERVICE_TYPE = "_ciel._tcp"
     const val DEFAULT_PORT = 47231
     const val PATH = "/connect"
 

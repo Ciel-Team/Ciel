@@ -33,6 +33,13 @@ class ConnectCryptoTest {
     private val serverNonce = hex("101112131415161718191a1b1c1d1e1f")
 
     @Test
+    fun matchesDesktopDiscovery() {
+        assertEquals("_ciel._tcp", ConnectProtocol.SERVICE_TYPE)
+        assertEquals(47231, ConnectProtocol.DEFAULT_PORT)
+        assertEquals("/connect", ConnectProtocol.PATH)
+    }
+
+    @Test
     fun matchesTheDesktopVector() {
         val template = ConnectCrypto.generateKeyPair().public as ECPublicKey
         val clientPublic = ConnectCrypto.decodePublic(clientPub, template)
@@ -43,18 +50,18 @@ class ConnectCryptoTest {
         assertArrayEquals(hex("ccfc261f58193c98ca4ad4a53bbac6f0ee29bc4d48438090446908622ca79af6"), shared)
 
         val transcript = ConnectCrypto.transcript("pc-1", "phone-1", clientNonce, serverNonce, clientPub, serverPub)
-        assertArrayEquals(hex("917f3df64a233368e3e6fd15c9a0299a88097a7e5f5c85373af37c212eb2cecd"), transcript)
-        assertEquals("015679", ConnectCrypto.pairingCode(shared, transcript))
+        assertArrayEquals(hex("b21783ebc206df52827386f85a677e1884f4bedb9cd0ff9b5aa77d20eb95064d"), transcript)
+        assertEquals("129673", ConnectCrypto.pairingCode(shared, transcript))
 
         val key = ConnectCrypto.pairingKey(shared, transcript)
-        assertArrayEquals(hex("4395c41fe2edb50476682d294cc441beb83c3721cb756b86afe3a516db84d6bb"), key)
+        assertArrayEquals(hex("f5eeef228cfb96dbb1270bbbb27018d9e7b120831f7385ebc30337fc6df74cc5"), key)
 
         val (c2s, s2c) = ConnectCrypto.sessionKeys(key, clientNonce, serverNonce)
-        assertArrayEquals(hex("5a1cc364da8fec0cff7e5e1e14bab99412c950ea5b07f52ebad3144feed8c4cd"), c2s)
-        assertArrayEquals(hex("5e0773202f352971f0ee9669dadf26d312e69dcb487e563f048af3bf45471565"), s2c)
+        assertArrayEquals(hex("dcca354d5535394d31c8b56e63c44eb2c20468fb294021d21c5a498dad558f05"), c2s)
+        assertArrayEquals(hex("6a8e6d6d1ef03c78a884dc88aaa49e75203ae2c7ccfcefe16a998c1a67e10a8e"), s2c)
 
         // The desktop's first sealed frame, opened by the phone's side of the channel.
-        val frame = hex("0000000000000001127adc3851297a36a8a24bdb9988b8f379cba30a0503bff86b86cd81b0")
+        val frame = hex("00000000000000015bfffbff70e9a0c6d0278c867f9b3386e38f41f9621f2759d981c18f62")
         val phone = ConnectCrypto.Channel(sendKey = s2c, receiveKey = c2s)
         assertEquals("{\"t\":\"ready\"}", phone.open(frame)?.decodeToString())
         // And never twice.

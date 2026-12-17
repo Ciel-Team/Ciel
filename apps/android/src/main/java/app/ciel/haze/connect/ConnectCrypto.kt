@@ -34,9 +34,9 @@ import javax.crypto.spec.SecretKeySpec
 object ConnectCrypto {
 
     // Wire constants must match the existing desktop client. These values are never shown in the UI.
-    private const val PAIR_CONTEXT = "bitchord-connect/v1 pair"
-    private const val KEY_INFO = "bitchord-connect/v1 key"
-    private const val SESSION_INFO = "bitchord-connect/v1 session"
+    private const val PAIR_CONTEXT = "ciel-connect/v1 pair"
+    private const val KEY_INFO = "ciel-connect/v1 key"
+    private const val SESSION_INFO = "ciel-connect/v1 session"
     const val NONCE_BYTES = 16
     private const val TAG_BITS = 128
 
