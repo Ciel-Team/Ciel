@@ -1,0 +1,31 @@
+<resources>
+    <string name="connect_track_not_portable">This track cannot play on %1$s</string>
+    <string name="connect_now_playing_here">Playing locally from %1$s</string>
+    <string name="connect_pair_title">Pair with %1$s?</string>
+    <string name="connect_pair_body">Confirm that %1$s displays the same code. Paired devices can control playback and copy add-ons.</string>
+    <string name="connect_pair_accept">Confirm pairing</string>
+    <string name="connect_pair_decline">Decline</string>
+    <string name="connect_playing_on">Playback on %1$s</string>
+    <string name="connect_to_pc">PC connection</string>
+    <string name="connect_subtitle">Play through Ciel for desktop using Wi-Fi, hotspot or USB.</string>
+    <string name="connect_off">Disabled</string>
+    <string name="connect_connected_to">Linked to %1$s</string>
+    <string name="connect_paired_count">%1$d paired devices</string>
+    <string name="connect_visible">Allow PC discovery</string>
+    <string name="connect_visible_subtitle">Let Ciel on this network discover this device. Only paired PCs can control playback.</string>
+    <string name="connect_this_phone">Device name</string>
+    <string name="connect_your_pcs">Paired PCs</string>
+    <string name="connect_no_pcs">No paired PCs</string>
+    <string name="connect_how_to_pair">On your PC, open Ciel → Devices → Pair a phone. Accept the code here.</string>
+    <string name="connect_peer_connected">Connection active</string>
+    <string name="connect_peer_playing">Playing %1$s</string>
+    <string name="connect_peer_away">Outside this network</string>
+    <string name="connect_forget">Unpair device</string>
+    <string name="connect_addons_on">Add-ons on %1$s</string>
+    <string name="connect_addon_add">Add add-on</string>
+    <string name="connect_addon_added_short">Added</string>
+    <string name="connect_addon_added">Added %1$s</string>
+    <string name="connect_addon_already">%1$s is already here</string>
+    <string name="connect_addon_failed">Couldn\'t add %1$s</string>
+    <string name="connect_footer">Works on the same Wi-Fi or Ethernet network, on this phone\'s hotspot, and over USB tethering. A paired PC reconnects by itself, even after a restart or an IP address change.</string>
+</resources>

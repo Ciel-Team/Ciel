@@ -1,0 +1,8 @@
+shared/native/ffmpeg/build.sh text eol=lf
+*.bat text eol=crlf
+shared/native/third_party/** linguist-vendored
+*.c linguist-detectable=false
+*.cc linguist-detectable=false
+*.cpp linguist-detectable=false
+*.h linguist-detectable=false
+CMakeLists.txt linguist-detectable=false

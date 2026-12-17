@@ -1,0 +1,4 @@
+<resources>
+    <string name="live_background">Live motion background</string>
+    <string name="live_background_subtitle">Show the Ciel animation behind the interface.</string>
+</resources>
