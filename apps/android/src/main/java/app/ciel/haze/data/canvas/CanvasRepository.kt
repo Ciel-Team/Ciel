@@ -39,7 +39,7 @@ object CanvasRepository {
                 *AppSettings.canvasOrder.value.map { provider ->
                     suspend {
                         when (provider) {
-                            CanvasProvider.COMMUNITY -> CommunityCanvas.search(title, artist, album)
+                            CanvasProvider.COMMUNITY -> CommunityCanvas.search(title, artist, album, song.videoId)
                             CanvasProvider.APPLE -> AppleMusicCanvas.search(title, artist, album)
                             CanvasProvider.TIDAL -> TidalCanvas.search(title, artist, album)
                             CanvasProvider.SPOTIFY ->

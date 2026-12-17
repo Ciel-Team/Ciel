@@ -6,11 +6,13 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.net.URLEncoder
 
 object CommunityCanvas {
 
     private const val TAG = "CommunityCanvas"
-    private const val MANIFEST = "https://vivimusicanvas.mkmdevilmi.workers.dev/canvas.json"
+    private const val CIEL_MANIFEST = "https://listen.ciel.party/canvas.json"
+    private const val COMMUNITY_MANIFEST = "https://vivimusicanvas.mkmdevilmi.workers.dev/canvas.json"
     private const val TTL_MS = 30L * 60 * 1000
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
@@ -20,13 +22,20 @@ object CommunityCanvas {
         val artist: String,
         val album: String,
         val url: String,
+        val kind: String = "",
+        val id: String = "",
     )
 
     @Volatile private var entries: List<Entry> = emptyList()
     @Volatile private var fetchedAtMs = 0L
 
-    fun search(title: String, artist: String, album: String?): CanvasArtwork? {
+    fun search(title: String, artist: String, album: String?, videoId: String = ""): CanvasArtwork? {
         val index = manifest().ifEmpty { return null }
+
+        val exact = index.firstOrNull { it.kind == "song" && it.id == videoId && videoId.isNotBlank() }
+        if (exact != null) return CanvasArtwork(
+            url = exact.url, title = title, artist = artist, album = album,
+        )
 
         val wantTitle = title.normalizeForMatch()
         val wantArtist = artist.normalizeForMatch()
@@ -79,32 +88,37 @@ object CommunityCanvas {
     @Synchronized
     private fun manifest(): List<Entry> {
         val now = System.currentTimeMillis()
-        if (entries.isNotEmpty() && now - fetchedAtMs < TTL_MS) return entries
+        if (fetchedAtMs != 0L && now - fetchedAtMs < TTL_MS) return entries
 
-        val body = canvasGet(MANIFEST, mapOf("User-Agent" to CANVAS_UA))
-        if (body == null) {
-            fetchedAtMs = now
-            return entries
-        }
-
-        val parsed = runCatching {
-            json.parseToJsonElement(body).jsonObject["items"]?.jsonArray
-                ?.mapNotNull { item ->
-                    val obj = item.jsonObject
-                    Entry(
-                        song = obj["song"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null,
-                        artist = obj["artist"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null,
-                        album = obj["album"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                        url = obj["url"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null,
-                    )
-                }
-        }.getOrNull().orEmpty()
-
-        if (parsed.isNotEmpty()) {
-            Log.d(TAG, "manifest holds ${parsed.size} entries")
-            entries = parsed
-        }
+        val ciel = fetchManifest(CIEL_MANIFEST, paginated = true)
+        val community = fetchManifest(COMMUNITY_MANIFEST, paginated = false)
+        val parsed = (ciel ?: entries.filter { it.kind.isNotBlank() }) +
+            (community ?: entries.filter { it.kind.isBlank() })
+        entries = parsed
+        Log.d(TAG, "manifest holds ${parsed.size} entries")
         fetchedAtMs = now
         return entries
+    }
+
+    private fun fetchManifest(base: String, paginated: Boolean): List<Entry>? {
+        val result = mutableListOf<Entry>()
+        var cursor: String? = null
+        repeat(100) {
+            val url = cursor?.let { "$base?cursor=${URLEncoder.encode(it, "UTF-8")}" } ?: base
+            val body = canvasGet(url, mapOf("User-Agent" to CANVAS_UA)) ?: return null
+            val page = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull() ?: return null
+            val items = runCatching { page["items"]?.jsonArray }.getOrNull() ?: return null
+            for (item in items) {
+                val obj = runCatching { item.jsonObject }.getOrNull() ?: continue
+                fun field(name: String) = runCatching { obj[name]?.jsonPrimitive?.contentOrNull }.getOrNull().orEmpty()
+                val video = field("url")
+                if (video.isBlank()) continue
+                result += Entry(field("song"), field("artist"), field("album"), video,
+                    if (paginated) field("kind") else "", if (paginated) field("id") else "")
+            }
+            cursor = if (paginated) runCatching { page["next_cursor"]?.jsonPrimitive?.contentOrNull }.getOrNull() else null
+            if (cursor.isNullOrBlank()) return result
+        }
+        return null
     }
 }
