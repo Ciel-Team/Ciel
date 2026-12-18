@@ -65,6 +65,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.isActive
@@ -167,6 +168,12 @@ object LanConnect {
         }
         _name.value = s.customName ?: ConnectStore.systemName(app)
         _paired.value = s.paired()
+        scope.launch {
+            SourceRegistry.configs.collect {
+                val message = Addons(localAddons(), relayVersion = 1)
+                sessions.values.forEach { session -> session.send(message) }
+            }
+        }
         if (s.enabled) start()
     }
 
