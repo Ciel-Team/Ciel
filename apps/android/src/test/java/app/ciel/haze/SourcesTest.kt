@@ -514,7 +514,8 @@ class SourcesTest {
         val removedOne = first.filterNot { it.baseUrl == SourceRegistry.DEFAULT_ADDONS[1] }
         val next = SourceRegistry.sourcesForInit(removedOne, forceJioSaavnOff = false)
         assertEquals(SourceRegistry.DEFAULT_ADDONS.size - 1, next.count { it.kind == SourceKind.ADDON })
-        assertEquals("https://flaclo.ciel.party", first.single { it.kind == SourceKind.ADDON && it.enabled }.baseUrl)
+        assertEquals(SourceRegistry.DEFAULT_ADDONS.filter { it != SourceRegistry.DEFAULT_ADDONS[1] },
+            first.filter { it.kind == SourceKind.ADDON && it.enabled }.map { it.baseUrl })
     }
 
     @Test
@@ -1100,8 +1101,8 @@ class SourcesTest {
 
     @Test
     fun `prefers the better of two answers that arrive together`() = runBlocking {
-        val worse = FakeSource("Ricky's Addon", answerAfterMs = 5, format = StreamFormat("mp3", kbps = 128))
-        val better = FakeSource("JioSaavn", answerAfterMs = 5, format = StreamFormat("mp4", kbps = 320))
+        val worse = FakeSource("Ricky's Addon", answerAfterMs = 0, format = StreamFormat("mp3", kbps = 128))
+        val better = FakeSource("JioSaavn", answerAfterMs = 0, format = StreamFormat("mp4", kbps = 320))
         val (source, stream) = SourceResolver.bestAcross(
             listOf(worse, better), raceTarget(), StreamRequest.Lossless,
         )!!
