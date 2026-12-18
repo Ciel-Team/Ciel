@@ -115,14 +115,12 @@ fun SourcesScreen(
                     pairing = true
                     pairScope.launch {
                         val result = withContext(Dispatchers.IO) { runCatching {
-                            app.ciel.haze.data.sources.addon.AddonAuth.setTesterCode(pairCode)
-                            app.ciel.haze.data.sources.addon.AddonAuth.headersFor("flachires.ciel.party")
+                            app.ciel.haze.data.sources.addon.AddonAuth.pairDevice(pairCode)
                         } }
                         pairing = false
                         result.onSuccess { pairCode = ""; showPairing = false
                             android.widget.Toast.makeText(context, "Device paired", android.widget.Toast.LENGTH_SHORT).show() }
                             .onFailure {
-                                app.ciel.haze.data.sources.addon.AddonAuth.setTesterCode(null)
                                 android.widget.Toast.makeText(context, it.message ?: "Pairing failed", android.widget.Toast.LENGTH_LONG).show()
                             }
                     }

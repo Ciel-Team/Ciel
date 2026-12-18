@@ -113,6 +113,15 @@ object AddonAuth {
         TrackLog.i(TAG, "addon auth: tester code ${if (code.isEmpty()) "removed" else "saved"}")
     }
 
+    suspend fun pairDevice(raw: String) {
+        val code = normalizeTesterCode(raw)
+        require(code.length == 25) { "Enter a 25-character pairing code" }
+        mutex.withLock {
+            val fresh = attest(code)
+            saveSession(fresh)
+        }
+    }
+
     internal fun normalizeTesterCode(raw: String?): String =
         raw.orEmpty().uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }
 
@@ -148,18 +157,22 @@ object AddonAuth {
                 Refusal(message, System.currentTimeMillis() + TRANSIENT_BACKOFF_MS, transient = true)
                     .also { refusal = it }.raise()
             }
-            refusal = null
-            session?.let { old -> if (old.alias != fresh.alias) deleteKey(old.alias) }
-            session = fresh
-            proofs.clear()
-            prefs?.edit()
-                ?.putString("token", fresh.token)
-                ?.putString("alias", fresh.alias)
-                ?.putLong("expiresAt", fresh.expiresAtMs)
-                ?.putLong("clockOffset", clockOffsetMs)
-                ?.apply()
+            saveSession(fresh)
             fresh
         }
+    }
+
+    private fun saveSession(fresh: Session) {
+        refusal = null
+        session?.let { old -> if (old.alias != fresh.alias) deleteKey(old.alias) }
+        session = fresh
+        proofs.clear()
+        prefs?.edit()
+            ?.putString("token", fresh.token)
+            ?.putString("alias", fresh.alias)
+            ?.putLong("expiresAt", fresh.expiresAtMs)
+            ?.putLong("clockOffset", clockOffsetMs)
+            ?.apply()
     }
 
     private fun drop(s: Session) {
@@ -180,12 +193,12 @@ object AddonAuth {
 
     @Serializable private data class ServiceError(val error: String = "", val message: String = "")
 
-    private suspend fun attest(): Session = withContext(Dispatchers.IO) {
+    private suspend fun attest(pairCode: String? = null): Session = withContext(Dispatchers.IO) {
         val base = BuildConfig.ADDON_AUTH_URL
         if (base.isBlank()) throw AttestRefused("Ciel addon verification is not configured")
         val previousAlias = testerPrefs?.getString(PAIRED_ALIAS_KEY, null)
         val paired = previousAlias != null && runCatching { keyStore().containsAlias(previousAlias) }.getOrDefault(false)
-        val code = testerPrefs?.getString(TESTER_KEY, null).orEmpty()
+        val code = pairCode ?: testerPrefs?.getString(TESTER_KEY, null).orEmpty()
         val pairing = code.length == 25
         if (!paired && !pairing) throw AttestRefused("Enter your Ciel device pairing code in Settings")
         val started = System.currentTimeMillis()
