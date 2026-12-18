@@ -92,28 +92,32 @@ object SourceRegistry {
         val defaultsSeeded = prefs.getBoolean(KEY_DEFAULT_ADDONS_V1, false)
         val cielAddonsSeeded = prefs.getBoolean(KEY_CIEL_ADDONS_V1, false)
         val defaultAddonsV2 = prefs.getBoolean(KEY_CIEL_DEFAULT_ADDONS_V2, false)
+        val defaultAddonsV3 = prefs.getBoolean(KEY_CIEL_DEFAULT_ADDONS_V3, false)
         val archiveDefaultSet = prefs.getBoolean(KEY_ARCHIVE_OPT_IN, false)
         val initial = sourcesForInit(stored, forceJioSaavnOff = !jioOptInMigrationDone, seedDefaultAddons = !defaultsSeeded)
         val migrated = if (cielAddonsSeeded) initial else initial + DEFAULT_ADDONS
             .filter { url -> initial.none { it.kind == SourceKind.ADDON && it.baseUrl.trimEnd('/') == url } }
-            .map { SourceConfig(kind = SourceKind.ADDON, baseUrl = it, enabled = it != DEFAULT_ADDONS[1]) }
+            .map { SourceConfig(kind = SourceKind.ADDON, baseUrl = it, enabled = defaultAddonEnabled(it)) }
         val withFlawwless = if (defaultAddonsV2 || !cielAddonsSeeded) migrated else {
             val url = "https://flawwless.ciel.party"
             if (migrated.any { it.kind == SourceKind.ADDON && it.baseUrl.trimEnd('/') == url }) migrated
             else migrated + SourceConfig(kind = SourceKind.ADDON, baseUrl = url, enabled = true)
         }
         val after = withFlawwless
+            .map { if (!defaultAddonsV3 && it.kind == SourceKind.ADDON && it.baseUrl.trimEnd('/') == SELF_FLAC_URL)
+                it.copy(enabled = false) else it }
             .map { if (!archiveDefaultSet && it.kind == SourceKind.ADDON && it.baseUrl.trimEnd('/') == DEFAULT_ADDONS[1])
                 it.copy(enabled = false) else it }
 
         publish(after, persist = false)
-        if (after != stored || !jioOptInMigrationDone || !defaultsSeeded || !cielAddonsSeeded || !archiveDefaultSet || !defaultAddonsV2) {
+        if (after != stored || !jioOptInMigrationDone || !defaultsSeeded || !cielAddonsSeeded || !archiveDefaultSet || !defaultAddonsV2 || !defaultAddonsV3) {
             prefs.edit()
                 .putString(KEY_SOURCES, json.encodeToString(ListSerializer(SourceConfig.serializer()), after))
                 .putBoolean(KEY_JIOSAAVN_OPT_IN_V1, true)
                 .putBoolean(KEY_DEFAULT_ADDONS_V1, true)
                 .putBoolean(KEY_CIEL_ADDONS_V1, true)
                 .putBoolean(KEY_CIEL_DEFAULT_ADDONS_V2, true)
+                .putBoolean(KEY_CIEL_DEFAULT_ADDONS_V3, true)
                 .putBoolean(KEY_ARCHIVE_OPT_IN, true)
                 .apply()
         }
@@ -131,7 +135,7 @@ object SourceRegistry {
         }
         val defaults = if (!seedDefaultAddons) emptyList() else DEFAULT_ADDONS
             .filter { url -> stored.none { it.kind == SourceKind.ADDON && it.baseUrl.trimEnd('/') == url } }
-            .map { SourceConfig(kind = SourceKind.ADDON, baseUrl = it, enabled = it != DEFAULT_ADDONS[1]) }
+            .map { SourceConfig(kind = SourceKind.ADDON, baseUrl = it, enabled = defaultAddonEnabled(it)) }
         val seeded = defaults + stored + BUILT_IN_KINDS
             .filter { kind -> stored.none { it.kind == kind } }
             .map { SourceConfig(kind = it) }
@@ -407,6 +411,9 @@ object SourceRegistry {
     private const val KEY_DEFAULT_ADDONS_V1 = "default_addons_v1"
     private const val KEY_CIEL_ADDONS_V1 = "ciel_addons_v1"
     private const val KEY_CIEL_DEFAULT_ADDONS_V2 = "ciel_default_addons_v2"
+    private const val KEY_CIEL_DEFAULT_ADDONS_V3 = "ciel_default_addons_v3"
+    private const val SELF_FLAC_URL = "https://selfflac.ciel.party"
+    internal fun defaultAddonEnabled(url: String) = url != DEFAULT_ADDONS[1] && url != SELF_FLAC_URL
     private const val KEY_ARCHIVE_OPT_IN = "archive_opt_in_v1"
     internal val DEFAULT_ADDONS = listOf("https://flachires.ciel.party", "https://archive.ciel.party",
         "https://monochrome.ciel.party", "https://hires.ciel.party", "https://flaclo.ciel.party",

@@ -29,6 +29,10 @@ val lastfmSecret: String = (
 
 val listenTogetherServer = "https://listen.ciel.party"
 
+val addonAuthServer = (localProps.getProperty("CIEL_PAIR_AUTH_SERVER")
+    ?: System.getenv("CIEL_PAIR_AUTH_SERVER") ?: "")
+    .trim().trimEnd('/').ifBlank { "https://addon-auth.ciel.party" }
+
 val betaSuffix = ""
 
 android {
@@ -60,7 +64,7 @@ android {
             "LISTEN_TOGETHER_SERVER",
             "\"${listenTogetherServer.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
         )
-        buildConfigField("String", "ADDON_AUTH_URL", "\"\"")
+        buildConfigField("String", "ADDON_AUTH_URL", "\"${addonAuthServer.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         val releaseUrl = (localProps.getProperty("CIEL_RELEASE_API_URL") ?: System.getenv("CIEL_RELEASE_API_URL") ?: "").trim()
         buildConfigField("String", "CIEL_RELEASE_API_URL", "\"${releaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         val modelBase = (localProps.getProperty("CIEL_MODEL_BASE_URL") ?: System.getenv("CIEL_MODEL_BASE_URL") ?: "").trim()

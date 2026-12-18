@@ -514,7 +514,7 @@ class SourcesTest {
         val removedOne = first.filterNot { it.baseUrl == SourceRegistry.DEFAULT_ADDONS[1] }
         val next = SourceRegistry.sourcesForInit(removedOne, forceJioSaavnOff = false)
         assertEquals(SourceRegistry.DEFAULT_ADDONS.size - 1, next.count { it.kind == SourceKind.ADDON })
-        assertEquals(SourceRegistry.DEFAULT_ADDONS.filter { it != SourceRegistry.DEFAULT_ADDONS[1] },
+        assertEquals(SourceRegistry.DEFAULT_ADDONS.filter { SourceRegistry.defaultAddonEnabled(it) },
             first.filter { it.kind == SourceKind.ADDON && it.enabled }.map { it.baseUrl })
     }
 

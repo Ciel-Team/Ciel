@@ -821,6 +821,7 @@ fun TvTextField(
     capitalization: androidx.compose.ui.text.input.KeyboardCapitalization =
         androidx.compose.ui.text.input.KeyboardCapitalization.Sentences,
     onImeAction: () -> Unit = {},
+    visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -830,6 +831,7 @@ fun TvTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
+        visualTransformation = visualTransformation,
         interactionSource = interaction,
         textStyle = TvType.Body.copy(fontSize = 14.sp, color = textColor),
         cursorBrush = androidx.compose.ui.graphics.SolidColor(textColor),
