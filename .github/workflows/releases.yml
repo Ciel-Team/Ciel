@@ -116,6 +116,7 @@ jobs:
       - name: Install native Android toolchain
         run: sdkmanager "ndk;30.0.16248370" "cmake;4.1.2"
       - name: Build signed phone and TV APKs
+        timeout-minutes: 60
         env:
           CIEL_VERSION_NAME: ${{ steps.plan.outputs.name }}
           CIEL_VERSION_CODE: ${{ steps.plan.outputs.code }}
@@ -124,7 +125,7 @@ jobs:
           ADDON_AUTH_SERVER: ${{ secrets.ADDON_AUTH_SERVER }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleProdRelease :tv:assembleProdRelease
+          ./gradlew :app:assembleProdRelease :tv:assembleProdRelease --max-workers=2 --no-parallel
           python3 -B ci/releases/package.py "$CIEL_VERSION_NAME"
           for apk in release-assets/*.apk; do
             "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify "$apk"
