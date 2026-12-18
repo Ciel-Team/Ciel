@@ -22,7 +22,6 @@
   </p>
 </div>
 
-**Topics**  `android` · `android-tv` · `music-player` · `audio-player` · `kotlin` · `jetpack-compose` · `material3` · `music` · `radio` · `equalizer`
 
 ## Explore Ciel
 
