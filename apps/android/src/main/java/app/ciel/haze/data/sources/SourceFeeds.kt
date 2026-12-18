@@ -1,5 +1,7 @@
 package app.ciel.haze.data.sources
 
+import app.ciel.haze.data.sources.addon.AddonAuth
+
 import app.ciel.haze.data.ai.AiMusic
 import app.ciel.haze.data.model.Song
 import app.ciel.haze.data.stats.ListeningStats
@@ -35,7 +37,23 @@ object SourceFeeds {
 
     fun sources(): List<MusicSource> = SourceRegistry.active().filter { it.kind != SourceKind.YOUTUBE }
 
+    suspend fun prepareAddons() {
+        val unknown = SourceRegistry.active().filterIsInstance<AddonSource>().filter {
+            SourceRegistry.config(it.configId)?.cielAuth == null
+        }
+        coroutineScope {
+            unknown.map { source ->
+                async { withTimeoutOrNull(8_000L) { source.refreshPolicy() } }
+            }.awaitAll()
+        }
+        val needsVerification = SourceRegistry.configs.value.any {
+            it.enabled && it.kind == SourceKind.ADDON && it.cielAuth == true && !it.awaitsLosslessOutput
+        }
+        if (needsVerification) AddonAuth.verifyDevice()
+    }
+
     suspend fun refresh(force: Boolean = false) = lock.withLock {
+        prepareAddons()
         val sources = sources()
         val ids = sources.map { it.configId }
         if (!force && ids == builtFor) return@withLock

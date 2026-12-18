@@ -1846,4 +1846,5 @@
     <string name="connect_addon_already">%1$s już tu jest</string>
     <string name="connect_addon_failed">Nie udało się dodać %1$s</string>
     <string name="connect_footer">Działa w tej samej sieci Wi-Fi lub Ethernet, w hotspocie telefonu i przez USB. Sparowany komputer łączy się ponownie po restarcie lub zmianie IP.</string>
+    <string name="search_addons_verify">Ciel nie mógł zweryfikować tego urządzenia dla chronionych dodatków. Spróbuj ponownie lub sparuj je w Źródłach.</string>
 </resources>

@@ -87,6 +87,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -113,6 +116,8 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import app.ciel.haze.data.sources.SourceKind
 import app.ciel.haze.data.sources.SourceRegistry
+import app.ciel.haze.data.sources.SourceFeeds
+import app.ciel.haze.data.sources.addon.AddonAuth
 import app.ciel.haze.data.sources.SourceResolver
 import app.ciel.haze.data.sources.TrackMatcher
 import app.ciel.haze.playback.AudioCache
@@ -1233,6 +1238,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
+            AddonAuth.pairingChanges.drop(1).collect {
+                launch { SourceFeeds.refresh(force = true) }
+                if (_searchSource.value == SearchSource.ADDONS && _query.value.isNotBlank()) submitSearch()
+            }
+        }
+        viewModelScope.launch {
             ContentCountries.selected.drop(1).collect {
                 loadHome()
                 _exploreReleases.value = emptyList()
@@ -1968,28 +1979,53 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         SearchHistory.recordAddonQuery(q)
         addonSearchJob?.cancel()
         _searchScrollReset.value += 1
-        val addons = app.ciel.haze.data.sources.SourceFeeds.sources()
-        if (addons.isEmpty()) {
-            _addonResults.value = UiState.Error(text(R.string.search_addons_none))
-            return
-        }
         _addonResults.value = UiState.Loading
         addonSearchJob = viewModelScope.launch {
-            val perAddon = coroutineScope {
-                addons.map { addon ->
-                    async {
-                        withTimeoutOrNull(ADDON_SEARCH_TIMEOUT_MS) {
-                            runCatching { addon.search(q, limit = ADDON_SEARCH_LIMIT) }.getOrDefault(emptyList())
-                        } ?: emptyList()
+            SourceFeeds.prepareAddons()
+            val addons = SourceFeeds.sources()
+            if (addons.isEmpty()) {
+                _addonResults.value = UiState.Error(text(
+                    if (AddonAuth.standingRefusal() != null) R.string.search_addons_verify else R.string.search_addons_none,
+                ))
+                return@launch
+            }
+            val merged = coroutineScope {
+                val updates = Channel<Pair<Int, List<Song>>>(addons.size)
+                val perAddon = MutableList(addons.size) { emptyList<Song>() }
+                addons.forEachIndexed { index, addon ->
+                    launch {
+                        val rows = try {
+                            withTimeoutOrNull(ADDON_SEARCH_TIMEOUT_MS) {
+                                addon.search(q, limit = ADDON_SEARCH_LIMIT)
+                            }.orEmpty()
+                        } catch (e: CancellationException) {
+                            if (!currentCoroutineContext().isActive) throw e
+                            emptyList()
+                        } catch (e: Exception) {
+                            emptyList()
+                        }
+                        updates.send(index to rows)
                     }
-                }.map { it.await() }
+                }
+                repeat(addons.size) {
+                    val (index, rows) = updates.receive()
+                    perAddon[index] = rows
+                    val available = interleaveAddonResults(perAddon)
+                    if (available.isNotEmpty()) _addonResults.value = UiState.Success(available)
+                }
+                updates.close()
+                interleaveAddonResults(perAddon)
             }
-            val merged = buildList {
-                val longest = perAddon.maxOfOrNull { it.size } ?: 0
-                for (i in 0 until longest) perAddon.forEach { rows -> rows.getOrNull(i)?.let(::add) }
-            }
-            _addonResults.value = UiState.Success(merged)
+            _addonResults.value = if (merged.isEmpty() && AddonAuth.standingRefusal() != null) {
+                UiState.Error(text(R.string.search_addons_verify))
+            } else UiState.Success(merged)
         }
+    }
+
+    fun retryAddonSearch() {
+        AddonAuth.retryVerification()
+        submitSearch()
+        viewModelScope.launch { SourceFeeds.refresh(force = true) }
     }
 
     fun setSearchSource(source: SearchSource) {
@@ -2222,7 +2258,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private const val RECENT_STATIONS = 8
         private const val TOP_PICKS_FILE = "top_picks_v4.json"
 
-        private const val ADDON_SEARCH_TIMEOUT_MS = 12_000L
+        private const val ADDON_SEARCH_TIMEOUT_MS = 30_000L
         private const val ADDON_SEARCH_LIMIT = 20
 
         private const val SPOTIFY_MATCH_PARALLELISM = 6

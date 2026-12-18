@@ -87,6 +87,19 @@ class AddonAuthTest {
     }
 
     @Test
+    fun `live Ciel challenge format authenticates search`() = runBlocking {
+        search = { token ->
+            if (token == null) MockResponse().setResponseCode(401)
+                .setHeader("WWW-Authenticate", """Ciel error="missing"""")
+                .setBody("""{"error":"ciel_auth","code":"missing"}""")
+            else ok()
+        }
+        val result = client().search("The Beatles", AddonClient.TIER_LOSSLESS)
+        assertTrue(result.exceptionOrNull()?.message, result.isSuccess)
+        assertEquals(listOf(null, "token-1"), searches().map { it.getHeader(AddonAuth.TOKEN_HEADER) })
+    }
+
+    @Test
     fun `a manifest declaring cielAuth gets credentials from the first request`() = runBlocking {
         manifest = """{"id":"t","name":"T","resources":["search","stream"],"cielAuth":true}"""
         search = { token -> if (token == null) challenge("missing") else ok() }

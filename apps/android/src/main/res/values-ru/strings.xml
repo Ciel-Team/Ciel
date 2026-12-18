@@ -1827,4 +1827,5 @@
     <string name="connect_addon_already">%1$s уже здесь</string>
     <string name="connect_addon_failed">Не удалось добавить %1$s</string>
     <string name="connect_footer">Работает в одной сети Wi-Fi или Ethernet, через точку доступа телефона и по USB. Сопряжённый ПК подключается автоматически после перезапуска или смены IP.</string>
+    <string name="search_addons_verify">Ciel не смог проверить устройство для защищённых дополнений. Повторите попытку или подключите устройство в источниках.</string>
 </resources>

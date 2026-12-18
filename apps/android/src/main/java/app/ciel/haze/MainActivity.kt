@@ -310,6 +310,7 @@ import app.ciel.haze.ui.components.isGlassSupported
 import app.ciel.haze.data.sources.SourceConfig
 import app.ciel.haze.data.sources.SourceKind
 import app.ciel.haze.data.sources.SourceRegistry
+import app.ciel.haze.data.sources.addon.AddonAuth
 import app.ciel.haze.ui.components.ChoiceAlert
 import app.ciel.haze.ui.components.ListenBrainzTokenAlert
 import app.ciel.haze.ui.components.ResonanceLoginDialog
@@ -2544,6 +2545,15 @@ private fun CielApp(
             libraryResults = if (searchSource == SearchSource.VIDEO) videoResults else libraryResults,
             searchingAddons = searchSource == SearchSource.ADDONS,
             addonResults = addonResults,
+            addonErrorActions = if (AddonAuth.standingRefusal() != null) ({
+                Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = viewModel::retryAddonSearch) { Text(stringResource(R.string.retry)) }
+                    TextButton(onClick = {
+                        searchPopupOpen = false
+                        navigator.pushAll(AppRoute.Settings, AppRoute.Sources)
+                    }) { Text(stringResource(R.string.source)) }
+                }
+            }) else null,
             isBlocked = { song ->
                 val configId = SourceRegistry.parseTrackKey(song.videoId)?.first
                 !SourceRegistry.permitsForPlayback(configId, addonCeiling)

@@ -123,6 +123,7 @@ fun SearchScreen(
     searchingLibrary: Boolean = false,
     searchingAddons: Boolean = false,
     addonResults: UiState<List<Song>>? = null,
+    addonErrorActions: (@Composable () -> Unit)? = null,
     isBlocked: (Song) -> Boolean = { false },
     onBlockedSongClick: (Song) -> Unit = {},
     addonHistory: List<String> = emptyList(),
@@ -359,6 +360,9 @@ fun SearchScreen(
                         )
                     }
                 }
+            }
+            if (searchingAddons && addonResults is UiState.Error && addonErrorActions != null) {
+                item(key = "addon:error-actions") { addonErrorActions() }
             }
         }
     }

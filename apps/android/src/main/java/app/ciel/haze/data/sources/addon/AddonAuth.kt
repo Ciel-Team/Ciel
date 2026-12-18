@@ -107,6 +107,20 @@ object AddonAuth {
 
     fun standingRefusal(): String? = refusal?.takeIf { it.untilMs > System.currentTimeMillis() }?.message
 
+    /** Establish the shared session before individual source searches time out. */
+    suspend fun verifyDevice(): Boolean = try {
+        session(null)
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        false
+    }
+
+    fun retryVerification() {
+        refusal = null
+    }
+
     internal fun refuseForTest(message: String?, transient: Boolean = false) {
         refusal = message?.let { Refusal(it, System.currentTimeMillis() + REFUSED_BACKOFF_MS, transient) }
     }
