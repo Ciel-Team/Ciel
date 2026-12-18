@@ -2344,6 +2344,8 @@ fun SettingsScreen(
                 withLink(LinkAnnotation.Url("https://github.com/diimhaze/Ciel")) { append("Ciel") }
                 append(" by ")
                 withLink(LinkAnnotation.Url("https://github.com/diimhaze")) { append("haze") }
+                append(" & ")
+                withLink(LinkAnnotation.Url("https://github.com/0xsynix")) { append("0xsynix") }
                 append(" · $version · GPLv3")
             },
             style = MaterialTheme.typography.labelSmall,
