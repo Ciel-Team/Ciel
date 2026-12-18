@@ -102,6 +102,7 @@ fun SourcesScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val pairingFailed = stringResource(R.string.ciel_pair_failed)
     var showPairing by remember { mutableStateOf(false) }
     val pairScope = rememberCoroutineScope()
     var pairCode by remember { mutableStateOf("") }
@@ -136,7 +137,7 @@ fun SourcesScreen(
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            pairingError = e.message ?: context.getString(R.string.ciel_pair_failed)
+                            pairingError = e.message ?: pairingFailed
                         } finally {
                             pairing = false
                         }
