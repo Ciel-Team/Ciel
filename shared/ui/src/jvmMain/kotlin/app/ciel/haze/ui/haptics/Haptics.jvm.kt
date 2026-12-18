@@ -3,6 +3,7 @@ package app.ciel.haze.ui.haptics
 import androidx.compose.runtime.Composable
 
 actual class Haptics {
+    actual fun playSplashPulse(elapsedMs: Float) = Unit
     actual fun play(haptic: Haptic) = Unit
     actual fun playPlayback(haptic: Haptic) = Unit
 }

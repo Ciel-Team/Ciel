@@ -1,6 +1,18 @@
 package app.ciel.haze.ui.haptics
 
 import androidx.compose.runtime.Composable
+import kotlin.math.PI
+import kotlin.math.sin
+
+/** Shared by the splash drawing and its vibration envelope. */
+object SplashPulseEnvelope {
+    const val DURATION_MS = 220
+    const val PEAK_MS = DURATION_MS / 2
+
+    fun valueAt(elapsedMs: Float): Float = if (elapsedMs in 0f..DURATION_MS.toFloat()) {
+        sin(PI.toFloat() * elapsedMs / DURATION_MS).coerceAtLeast(0f)
+    } else 0f
+}
 
 enum class Haptic {
     Tick,
@@ -44,6 +56,9 @@ object HapticsSettings {
 
 expect class Haptics {
     fun play(haptic: Haptic)
+
+    /** Start the remaining part of a splash pulse at the displayed elapsed time. */
+    fun playSplashPulse(elapsedMs: Float)
 
     fun playPlayback(haptic: Haptic)
 }

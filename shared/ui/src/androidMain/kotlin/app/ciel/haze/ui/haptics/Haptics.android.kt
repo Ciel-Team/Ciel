@@ -24,6 +24,11 @@ actual class Haptics internal constructor(context: Context) {
         if (HapticDevice.of(app)?.play(haptic) == true) PlaybackHapticGate.mark()
     }
 
+    actual fun playSplashPulse(elapsedMs: Float) {
+        if (!HapticsSettings.enabled || !HapticsSettings.splash) return
+        if (HapticDevice.of(app)?.playSplashPulse(elapsedMs) == true) PlaybackHapticGate.mark()
+    }
+
     actual fun playPlayback(haptic: Haptic) {
         if (!HapticsSettings.enabled) return
         if (PlaybackHapticGate.recent()) return
@@ -124,6 +129,32 @@ private class HapticDevice private constructor(
     private val compiled = HashMap<Haptic, VibrationEffect>()
     private var compiledStrength = Float.NaN
 
+    fun playSplashPulse(elapsedMs: Float): Boolean {
+        if (!systemHapticsEnabled() || !elapsedMs.isFinite() || elapsedMs < 0f ||
+            elapsedMs >= SplashPulseEnvelope.DURATION_MS) return false
+        val effect = if (canScaleAmplitude) {
+            // Match the visual envelope, including frames skipped before the pulse began.
+            val start = elapsedMs.toInt()
+            val timings = (start until SplashPulseEnvelope.DURATION_MS step 10).map {
+                minOf(10, SplashPulseEnvelope.DURATION_MS - it).toLong()
+            }.toLongArray()
+            val amplitudes = IntArray(timings.size) { i ->
+                val midpoint = start + i * 10 + timings[i] / 2f
+                (155f * HapticsSettings.strength * SplashPulseEnvelope.valueAt(midpoint)).toInt().coerceIn(1, 255)
+            }
+            VibrationEffect.createWaveform(timings, amplitudes, -1)
+        } else {
+            // Devices without amplitude control get one click at the visual peak.
+            if (elapsedMs > SplashPulseEnvelope.PEAK_MS + 40) return false
+            val delay = (SplashPulseEnvelope.PEAK_MS - elapsedMs).toInt().coerceAtLeast(0)
+            if (canCompose && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Primitives.splashClick(delay, (0.5f * HapticsSettings.strength).coerceIn(0.05f, 1f))
+            } else VibrationEffect.createWaveform(longArrayOf(delay.toLong(), 25L), -1)
+        }
+        send(effect)
+        return true
+    }
+
     fun play(haptic: Haptic): Boolean {
         if (!systemHapticsEnabled()) return false
 
@@ -137,13 +168,17 @@ private class HapticDevice private constructor(
                 compile(rhythmOf(haptic).map { Beat(it.kind, (it.scale * strength).coerceIn(0.05f, 1f), it.gapMs) })
             }
         }
+        send(effect)
+        return true
+    }
+
+    private fun send(effect: VibrationEffect) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             TouchVibration.send(vibrator, effect)
         } else {
             @Suppress("DEPRECATION")
             vibrator.vibrate(effect, LEGACY_ATTRIBUTES)
         }
-        return true
     }
 
     private fun compile(beats: List<Beat>): VibrationEffect = when {
@@ -242,6 +277,10 @@ private class HapticDevice private constructor(
 
 @RequiresApi(Build.VERSION_CODES.R)
 private object Primitives {
+    fun splashClick(delayMs: Int, scale: Float): VibrationEffect = VibrationEffect.startComposition()
+        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, scale, delayMs)
+        .compose()
+
     fun supportedBy(vibrator: Vibrator): Boolean = vibrator.areAllPrimitivesSupported(
         VibrationEffect.Composition.PRIMITIVE_TICK,
         VibrationEffect.Composition.PRIMITIVE_CLICK,

@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import app.ciel.haze.ui.haptics.Haptic
 import app.ciel.haze.ui.haptics.HapticsSettings
 import app.ciel.haze.ui.haptics.rememberHaptics
 import androidx.compose.ui.unit.dp
@@ -45,16 +44,15 @@ fun CielIntro(logo: ImageVector, onFinished: () -> Unit) {
     val haptics = rememberHaptics()
     LaunchedEffect(Unit) {
         if (!reducedMotion) {
-            var last = withFrameNanos { it }
+            val start = withFrameNanos { it }
             while (clock.floatValue < TOTAL_MS) {
                 val now = withFrameNanos { it }
                 val before = clock.floatValue
-                
-                val after = (before + ((now - last) / 1e6f).coerceAtMost(MAX_STEP_MS)).coerceAtMost(TOTAL_MS)
-                last = now
+                val after = ((now - start) / 1e6f).coerceAtMost(TOTAL_MS)
                 clock.floatValue = after
-                if (IntroPulse.crossedPeak(before, after) && HapticsSettings.splash) {
-                    haptics.play(Haptic.Tap)
+                val pulseElapsed = IntroPulse.startedBetween(before, after)
+                if (pulseElapsed != null && HapticsSettings.splash) {
+                    haptics.playSplashPulse(pulseElapsed)
                 }
             }
         }
@@ -127,7 +125,6 @@ private const val ZOOM_END = 1730f
 private const val REVEAL_START = 1650f
 private const val TOTAL_MS = 1950f
 private const val RIPPLE_MS = 600f
-private const val MAX_STEP_MS = 34f
 
 private fun phase(t: Float, start: Float, end: Float) = ((t - start) / (end - start)).coerceIn(0f, 1f)
 

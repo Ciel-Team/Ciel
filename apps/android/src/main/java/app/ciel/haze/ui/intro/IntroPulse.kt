@@ -1,17 +1,13 @@
 package app.ciel.haze.ui.intro
 
-import kotlin.math.PI
-import kotlin.math.sin
+import app.ciel.haze.ui.haptics.SplashPulseEnvelope
 
 internal object IntroPulse {
     val beatsMs = listOf(600f, 850f, 1100f)
-    private const val DURATION_MS = 220f
+    fun valueAt(elapsedMs: Float): Float = SplashPulseEnvelope.valueAt(elapsedMs)
 
-    fun valueAt(elapsedMs: Float): Float =
-        if (elapsedMs in 0f..DURATION_MS) sin(PI.toFloat() * elapsedMs / DURATION_MS) else 0f
-
-    fun crossedPeak(beforeMs: Float, afterMs: Float): Boolean = beatsMs.any { beat ->
-        val peak = beat + DURATION_MS / 2f
-        beforeMs < peak && afterMs >= peak
-    }
+    /** Return the elapsed time of a pulse that became visible on this frame. */
+    fun startedBetween(beforeMs: Float, afterMs: Float): Float? = beatsMs
+        .firstOrNull { beforeMs < it && afterMs >= it && afterMs < it + SplashPulseEnvelope.DURATION_MS }
+        ?.let { afterMs - it }
 }
