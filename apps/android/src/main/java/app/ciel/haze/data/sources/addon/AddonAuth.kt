@@ -37,7 +37,6 @@ object AddonAuth {
 
     private const val TAG = "Ciel"
     private const val KEYSTORE = "AndroidKeyStore"
-    private const val ALIAS_PREFIX = "ciel_addon_auth_"
 
     private const val REFRESH_BEFORE_MS = 5 * 60_000L
 
@@ -114,10 +113,21 @@ object AddonAuth {
         TrackLog.i(TAG, "addon auth: tester code ${if (code.isEmpty()) "removed" else "saved"}")
     }
 
+    suspend fun pairDevice(raw: String) {
+        val code = normalizeTesterCode(raw)
+        require(code.length == 25) { "Enter a 25-character pairing code" }
+        mutex.withLock {
+            val fresh = attest(code)
+            saveSession(fresh)
+        }
+    }
+
     internal fun normalizeTesterCode(raw: String?): String =
         raw.orEmpty().uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }
 
     private const val TESTER_KEY = "code"
+    private const val PAIRED_ALIAS_PREFIX = "ciel_addon_paired_"
+    private const val PAIRED_ALIAS_KEY = "paired_alias"
 
     fun rejectionMessage(code: String?): String = when (code) {
         "stale_proof" -> "This addon rejected the request because this phone's clock is wrong"
@@ -147,18 +157,22 @@ object AddonAuth {
                 Refusal(message, System.currentTimeMillis() + TRANSIENT_BACKOFF_MS, transient = true)
                     .also { refusal = it }.raise()
             }
-            refusal = null
-            session?.let { old -> if (old.alias != fresh.alias) deleteKey(old.alias) }
-            session = fresh
-            proofs.clear()
-            prefs?.edit()
-                ?.putString("token", fresh.token)
-                ?.putString("alias", fresh.alias)
-                ?.putLong("expiresAt", fresh.expiresAtMs)
-                ?.putLong("clockOffset", clockOffsetMs)
-                ?.apply()
+            saveSession(fresh)
             fresh
         }
+    }
+
+    private fun saveSession(fresh: Session) {
+        refusal = null
+        session?.let { old -> if (old.alias != fresh.alias) deleteKey(old.alias) }
+        session = fresh
+        proofs.clear()
+        prefs?.edit()
+            ?.putString("token", fresh.token)
+            ?.putString("alias", fresh.alias)
+            ?.putLong("expiresAt", fresh.expiresAtMs)
+            ?.putLong("clockOffset", clockOffsetMs)
+            ?.apply()
     }
 
     private fun drop(s: Session) {
@@ -166,7 +180,7 @@ object AddonAuth {
             session = null
             prefs?.edit()?.clear()?.apply()
         }
-        deleteKey(s.alias)
+        if (!s.alias.startsWith(PAIRED_ALIAS_PREFIX)) deleteKey(s.alias)
     }
 
     private class AttestRefused(message: String, val backoffMs: Long = REFUSED_BACKOFF_MS) : Exception(message)
@@ -175,47 +189,56 @@ object AddonAuth {
 
     @Serializable private data class ChallengeResponse(val challenge: String, val serverTime: Long)
 
-    @Serializable private data class AttestRequest(
-        val challenge: String,
-        val chain: List<String>,
-        val testerCode: String? = null,
-    )
-
     @Serializable private data class AttestResponse(val token: String, val expiresAt: Long, val serverTime: Long? = null)
 
     @Serializable private data class ServiceError(val error: String = "", val message: String = "")
 
-    private suspend fun attest(): Session = withContext(Dispatchers.IO) {
+    private suspend fun attest(pairCode: String? = null): Session = withContext(Dispatchers.IO) {
         val base = BuildConfig.ADDON_AUTH_URL
-        if (base.isBlank()) throw AttestRefused("This build of Ciel has no addon verification service configured")
+        if (base.isBlank()) throw AttestRefused("Ciel addon verification is not configured")
+        val previousAlias = testerPrefs?.getString(PAIRED_ALIAS_KEY, null)
+        val paired = previousAlias != null && runCatching { keyStore().containsAlias(previousAlias) }.getOrDefault(false)
+        val code = pairCode ?: testerPrefs?.getString(TESTER_KEY, null).orEmpty()
+        val pairing = code.length == 25
+        if (!paired && !pairing) throw AttestRefused("Enter your Ciel device pairing code in Settings")
         val started = System.currentTimeMillis()
         val challenge = json.decodeFromString<ChallengeResponse>(call(Request.Builder().url("$base/v1/challenge").build()))
         clockOffsetMs = challenge.serverTime - (started + System.currentTimeMillis()) / 2
-
-        val alias = ALIAS_PREFIX + UUID.randomUUID()
-        val chain = try {
-            generateAttestedKey(alias, Base64.getUrlDecoder().decode(challenge.challenge))
-        } catch (e: Exception) {
-            deleteKey(alias)
-            throw AttestRefused("This device can't prove it is running the official Ciel app (no hardware key attestation)")
+        val alias = if (pairing) PAIRED_ALIAS_PREFIX + UUID.randomUUID() else previousAlias!!
+        if (pairing) {
+            val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
+                .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
+                .setDigests(KeyProperties.DIGEST_SHA256).build()
+            KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, KEYSTORE).apply { initialize(spec) }.generateKeyPair()
         }
         try {
-            val body = json.encodeToString(
-                AttestRequest.serializer(),
-                AttestRequest(
-                    challenge.challenge,
-                    chain.map { Base64.getEncoder().encodeToString(it) },
-                    testerPrefs?.getString(TESTER_KEY, null)?.ifEmpty { null },
-                ),
-            )
-            val request = Request.Builder().url("$base/v1/attest")
-                .post(body.toRequestBody("application/json".toMediaType()))
-                .build()
+            val pub = keyStore().getCertificate(alias).publicKey as java.security.interfaces.ECPublicKey
+            fun coordinate(n: java.math.BigInteger): String {
+                val raw = n.toByteArray().takeLast(32).toByteArray()
+                return b64url(ByteArray(32 - raw.size) + raw)
+            }
+            val jwk = org.json.JSONObject().put("kty", "EC").put("crv", "P-256")
+                .put("x", coordinate(pub.w.affineX)).put("y", coordinate(pub.w.affineY))
+            val key = keyStore().getKey(alias, null) as PrivateKey
+            val signature = Signature.getInstance("SHA256withECDSA").run {
+                initSign(key)
+                update(("ciel-pair-session/v1\n" + challenge.challenge).toByteArray())
+                b64url(derToRaw(sign()))
+            }
+            val payload = org.json.JSONObject().put("challenge", challenge.challenge)
+                .put("publicKey", jwk).put("signature", signature)
+            if (pairing) payload.put("code", code)
+            val endpoint = if (pairing) "/v1/pair" else "/v1/session"
+            val request = Request.Builder().url(base + endpoint)
+                .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
             val answer = json.decodeFromString<AttestResponse>(call(request))
-            TrackLog.i(TAG, "addon auth: device verified, token valid until ${answer.expiresAt}")
+            if (pairing) {
+                testerPrefs?.edit()?.putString(PAIRED_ALIAS_KEY, alias)?.remove(TESTER_KEY)?.apply()
+                if (previousAlias != null && previousAlias != alias) deleteKey(previousAlias)
+            }
             Session(answer.token, answer.expiresAt, alias)
         } catch (e: Exception) {
-            deleteKey(alias)
+            if (pairing) deleteKey(alias)
             throw e
         }
     }
@@ -238,18 +261,6 @@ object AddonAuth {
         }
 
     private fun keyStore(): KeyStore = KeyStore.getInstance(KEYSTORE).apply { load(null) }
-
-    private fun generateAttestedKey(alias: String, challenge: ByteArray): List<ByteArray> {
-        val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
-            .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
-            .setDigests(KeyProperties.DIGEST_SHA256)
-            .setAttestationChallenge(challenge)
-            .build()
-        KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, KEYSTORE).apply { initialize(spec) }.generateKeyPair()
-        val chain = keyStore().getCertificateChain(alias)
-        require(!chain.isNullOrEmpty() && chain.size >= 2) { "no attestation chain" }
-        return chain.map { it.encoded }
-    }
 
     private fun deleteKey(alias: String) {
         runCatching { keyStore().deleteEntry(alias) }
@@ -307,6 +318,6 @@ object AddonAuth {
     }
 
     private val client: OkHttpClient by lazy {
-        Http.transportClient.newBuilder().callTimeout(20, TimeUnit.SECONDS).build()
+        Http.transportClient.newBuilder().followRedirects(false).followSslRedirects(false).callTimeout(20, TimeUnit.SECONDS).build()
     }
 }
