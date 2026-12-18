@@ -53,7 +53,7 @@ import app.ciel.haze.ui.tv.theme.TvDimensions
 import app.ciel.haze.ui.tv.theme.TvGlass
 import app.ciel.haze.ui.tv.theme.TvType
 
-private enum class SettingsSheet { CielAccount, NeteaseAccount, Devices, Theme, RefreshRate, Equalizer, AudioLab, Scrobbling, LyricsSources, ResetCustomization, Update, About }
+private enum class SettingsSheet { CielAccount, NeteaseAccount, AddonPairing, Devices, Theme, RefreshRate, Equalizer, AudioLab, Scrobbling, LyricsSources, ResetCustomization, Update, About }
 
 private const val DefaultBlurb = "Playback, sound and display preferences for Ciel on this TV."
 
@@ -168,6 +168,14 @@ fun TvSettingsScreen(
                     value = linked.size.takeIf { it > 0 }?.toString(),
                     onFocused = { blurb = "Pair your phone by QR or code, then control this TV from it." },
                     onClick = { sheet = SettingsSheet.Devices },
+                )
+            }
+            item {
+                TvListRow(
+                    title = "Ciel addon pairing",
+                    value = "Pair device",
+                    onFocused = { blurb = "Pair this TV to use protected Ciel addons." },
+                    onClick = { sheet = SettingsSheet.AddonPairing },
                 )
             }
             item {
@@ -445,6 +453,7 @@ fun TvSettingsScreen(
 
     when (sheet) {
         SettingsSheet.CielAccount -> app.ciel.haze.ui.tv.dialogs.TvCielAccountDialog(onDismiss = { sheet = null })
+        SettingsSheet.AddonPairing -> app.ciel.haze.ui.tv.dialogs.TvAddonPairingDialog(onDismiss = { sheet = null })
         SettingsSheet.NeteaseAccount -> app.ciel.haze.ui.components.NeteaseAccountDialog(onDismiss = { sheet = null })
         SettingsSheet.Devices -> app.ciel.haze.ui.tv.dialogs.TvDevicesDialog(onDismiss = { sheet = null })
         SettingsSheet.Theme -> TvThemeDialog(onDismiss = { sheet = null })

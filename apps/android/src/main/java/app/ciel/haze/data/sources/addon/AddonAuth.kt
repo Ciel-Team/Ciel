@@ -17,6 +17,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.add
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -211,33 +215,48 @@ object AddonAuth {
         val paired = previousAlias != null && runCatching { keyStore().containsAlias(previousAlias) }.getOrDefault(false)
         val code = pairCode ?: testerPrefs?.getString(TESTER_KEY, null).orEmpty()
         val pairing = code.length == 25
-        if (!paired && !pairing) throw AttestRefused("Enter your Ciel device pairing code in Settings")
+        val automatic = !paired && !pairing
         val started = System.currentTimeMillis()
         val challenge = json.decodeFromString<ChallengeResponse>(call(Request.Builder().url("$base/v1/challenge").build()))
         val offset = challenge.serverTime - (started + System.currentTimeMillis()) / 2
-        val alias = if (pairing) PAIRED_ALIAS_PREFIX + UUID.randomUUID() else previousAlias!!
-        if (pairing) {
-            val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
-                .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
-                .setDigests(KeyProperties.DIGEST_SHA256).build()
-            KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, KEYSTORE).apply { initialize(spec) }.generateKeyPair()
-        }
+        val newKey = pairing || automatic
+        val alias = if (newKey) PAIRED_ALIAS_PREFIX + UUID.randomUUID() else previousAlias!!
         try {
+            if (newKey) {
+                val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
+                    .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
+                    .setDigests(KeyProperties.DIGEST_SHA256)
+                    .apply { if (automatic) setAttestationChallenge(challenge.challenge.toByteArray(Charsets.UTF_8)) }
+                    .build()
+                KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, KEYSTORE).apply { initialize(spec) }.generateKeyPair()
+            }
             val pub = keyStore().getCertificate(alias).publicKey as java.security.interfaces.ECPublicKey
             val key = keyStore().getKey(alias, null) as PrivateKey
             val payload = AddonPairingProtocol.payload(challenge.challenge, pub, key, code.takeIf { pairing })
-            val endpoint = if (pairing) "/v1/pair" else "/v1/session"
+            val body = if (automatic) buildJsonObject {
+                payload.forEach { (name, value) -> put(name, value) }
+                put("certificateChain", buildJsonArray {
+                    keyStore().getCertificateChain(alias).forEach { add(Base64.getEncoder().encodeToString(it.encoded)) }
+                })
+            } else payload
+            val endpoint = when { automatic -> "/v1/attest-android"; pairing -> "/v1/pair"; else -> "/v1/session" }
             val request = Request.Builder().url(base + endpoint)
-                .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
+                .post(body.toString().toRequestBody("application/json".toMediaType())).build()
             val answer = json.decodeFromString<AttestResponse>(call(request))
             clockOffsetMs = offset
-            if (pairing) {
+            if (newKey) {
                 testerPrefs?.edit()?.putString(PAIRED_ALIAS_KEY, alias)?.remove(TESTER_KEY)?.apply()
                 if (previousAlias != null && previousAlias != alias) deleteKey(previousAlias)
             }
             Session(answer.token, answer.expiresAt, alias)
         } catch (e: Exception) {
-            if (pairing) deleteKey(alias)
+            if (newKey) deleteKey(alias)
+            if (automatic && e is AttestRefused) {
+                throw AttestRefused("Automatic Ciel verification failed. Pair this device in Settings.")
+            }
+            if (automatic && e !is AttestRefused && e !is java.io.IOException && e !is CancellationException) {
+                throw AttestRefused("This device cannot verify Ciel automatically. Pair it in Settings.")
+            }
             throw e
         }
     }
