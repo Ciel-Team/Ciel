@@ -6,7 +6,7 @@
 
   <h1>Ciel</h1>
 
-  <p>A music player for Android and Android TV.</p>
+  <p>A music player for Android and Android TV with music discovery, radio, and shared listening.</p>
 
   <p>
     <a href="https://github.com/diimhaze/Ciel/releases"><img src="https://img.shields.io/github/downloads/diimhaze/Ciel/total?style=for-the-badge&amp;label=Downloads" alt="Total downloads"></a>
@@ -20,6 +20,8 @@
     <a href="#build-from-source">Build from source</a>
   </p>
 </div>
+
+**Topics**  `android` · `android-tv` · `music-player` · `audio-player` · `kotlin` · `jetpack-compose` · `material3` · `music` · `radio` · `equalizer`
 
 ## Explore Ciel
 
