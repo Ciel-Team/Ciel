@@ -723,6 +723,10 @@ object AudioCache {
         upstreamFactory = factory
     }
 
+    /** Resolve Replay previews through the same sources and cache as normal playback. */
+    fun replaySource(): DataSource.Factory? =
+        if (::cache.isInitialized) upstreamFactory?.let(::cacheFactory) else null
+
     fun opusShareSource(videoId: String): Pair<DataSource.Factory, Uri>? {
         if (!::cache.isInitialized) return null
         val upstream = upstreamFactory ?: return null

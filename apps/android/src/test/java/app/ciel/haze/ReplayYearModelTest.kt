@@ -116,6 +116,14 @@ class ReplayYearModelTest {
     }
 
     @Test
+    fun sparseListeningHistoryStillScoresEveryCard() {
+        val single = year(summary(chart.take(1), listOf("Lead")), months = 1)
+        single.slides.forEach { slide ->
+            assertEquals("$slide should reuse the available song", chart.first().song, single.clips[slide])
+        }
+    }
+
+    @Test
     fun theNumberOneSongIsKeptForItsOwnReveal() {
         val full = year(summary(chart, listOf("Lead", "Second", "Third", "Fourth"), albums = 3, genres = 2))
         val top = chart.first().song.videoId

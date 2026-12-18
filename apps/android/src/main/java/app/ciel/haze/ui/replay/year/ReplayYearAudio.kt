@@ -13,6 +13,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import app.ciel.haze.data.model.Song
 import app.ciel.haze.playback.AudioCache
+import app.ciel.haze.playback.toMediaItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -58,13 +59,13 @@ class YearClipPlayer(private val context: Context, private val scope: CoroutineS
     fun clipFor(song: Song, startMs: Long): Clip? {
         val id = song.videoId
         val key = "$id@$startMs"
-        if (id.startsWith("content://") || id.startsWith("file://")) {
+        val uri = song.toMediaItem().localConfiguration?.uri ?: return null
+        if (uri.scheme == "content" || uri.scheme == "file") {
             return Clip(key, startMs) {
-                DefaultMediaSourceFactory(context).createMediaSource(MediaItem.fromUri(Uri.parse(id)))
+                DefaultMediaSourceFactory(context).createMediaSource(MediaItem.fromUri(uri))
             }
         }
-        if (!BestParts.isYouTubeId(id)) return null
-        val (factory, uri) = AudioCache.opusShareSource(id) ?: return null
+        val factory = AudioCache.replaySource() ?: return null
         return Clip(key, startMs) {
             DefaultMediaSourceFactory(factory).createMediaSource(MediaItem.fromUri(uri))
         }

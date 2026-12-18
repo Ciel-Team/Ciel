@@ -74,7 +74,10 @@ class ReplayYear(val data: ReplayYearData) {
 
         val rest = songs.drop(TOP_RESERVED).map { it.song } + songs.drop(1).take(TOP_RESERVED - 1).reversed().map { it.song }
         fun free(song: Song?): Song? = song?.takeIf { it.videoId !in used && it.videoId !in top }
+        val fallback = rest.distinctBy { it.videoId }.ifEmpty { listOfNotNull(first) }
+        var fallbackIndex = 0
         fun next(): Song? = claim(rest.firstOrNull { it.videoId !in used })
+            ?: fallback.takeIf { it.isNotEmpty() }?.let { it[fallbackIndex++ % it.size] }
         fun prefer(song: Song?): Song? = claim(free(song)) ?: next()
 
         val genreArtist = summary.genres.firstOrNull()?.title?.let { genre ->
@@ -100,7 +103,7 @@ class ReplayYear(val data: ReplayYearData) {
         }
         slides.filter { it !in planned }.forEach { planned[it] = next() }
 
-        return LinkedHashMap<YearSlide, Song?>().apply { slides.forEach { put(it, planned[it]) } }
+        return LinkedHashMap<YearSlide, Song?>().apply { slides.forEach { put(it, planned[it] ?: next()) } }
     }
 
     companion object {
