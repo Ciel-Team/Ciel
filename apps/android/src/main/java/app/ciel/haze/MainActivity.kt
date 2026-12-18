@@ -3295,8 +3295,7 @@ private fun CielApp(
                         AppRoute.Settings, is AppRoute.SettingsSection, is AppRoute.SettingsChoice,
                         AppRoute.AccountScrobbling, AppRoute.Sources, AppRoute.ListenTogether,
                         AppRoute.DriveBackup, AppRoute.DriveDevices, AppRoute.Equalizer,
-                        AppRoute.EqualizerPresets, AppRoute.Discord -> ""
-                        AppRoute.Connect -> stringResource(R.string.connect_to_pc)
+                        AppRoute.EqualizerPresets, AppRoute.Discord, AppRoute.Connect -> ""
                         AppRoute.Spotify -> stringResource(R.string.spotify)
                         AppRoute.Downloads -> stringResource(R.string.downloads)
                         AppRoute.History -> stringResource(R.string.history)

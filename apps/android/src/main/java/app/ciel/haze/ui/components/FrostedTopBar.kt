@@ -150,7 +150,7 @@ fun FrostedTopBar(
                 .windowInsetsPadding(stableStatusBarInsets())
                 .height(TopBarContentHeight),
         ) {
-            if (accessory == null) {
+            if (accessory == null && (trailingTitle ?: title).isNotBlank()) {
                 Text(
                     text = trailingTitle ?: title,
                     style = MaterialTheme.typography.titleMedium,
