@@ -1,7 +1,7 @@
 package app.ciel.haze.ui.screens
 
 import app.ciel.haze.ui.components.ModalSheetTopShape
-import app.ciel.haze.ui.components.sheetGlass
+import app.ciel.haze.ui.components.GlassSheetContent
 import app.ciel.haze.ui.components.GlassAlertDialog
 import app.ciel.haze.ui.icons.SfIcons
 import android.content.Intent
@@ -285,112 +285,114 @@ fun ListenTogetherScreen(
                 failure = null
             },
             sheetState = sheetState,
-            modifier = Modifier.sheetGlass(ModalSheetTopShape),
             shape = ModalSheetTopShape,
             containerColor = Color.Transparent,
+            dragHandle = null,
         ) {
-            when (open) {
-                PartySheet.Create -> CreatePartySheet(
-                    avatarUrl = ListenTogether.myAvatarUrl(),
-                    nickname = nickname,
-                    onNicknameChange = {
-                        nickname = it.take(80)
-                        ListenTogether.setNickname(nickname)
-                    },
-                    maxMembers = maxMembers,
-                    onMaxMembersChange = { maxMembers = it.coerceIn(2, 10) },
-                    busy = busy,
-                    enabled = signedIn && ListenTogether.hasServer,
-                    error = failure,
-                    onCreate = {
-                        busy = true
-                        failure = null
-                        scope.launch {
-                            failure = ListenTogether.createParty(nickname, maxMembers)
-                                .exceptionOrNull()?.message
-                            busy = false
-                            if (failure == null) showInviteAfterCreate()
-                        }
-                    },
-                )
-
-                PartySheet.JoinCode -> JoinPartySheet(
-                    code = codeInput,
-                    onCodeChange = { typed ->
-                        codeInput = typed.filter(Char::isLetterOrDigit)
-                            .uppercase()
-                            .take(ListenTogether.CODE_LENGTH)
-                        failure = null
-                    },
-                    busy = busy,
-                    enabled = signedIn && ListenTogether.hasServer,
-                    error = failure,
-                    onSubmit = { openPartyPreview(codeInput, null) },
-                )
-
-                is PartySheet.Confirm -> JoinConfirmSheet(
-                    preview = open.preview,
-                    avatarUrl = ListenTogether.myAvatarUrl(),
-                    nickname = nickname,
-                    onNicknameChange = {
-                        nickname = it.take(80)
-                        ListenTogether.setNickname(nickname)
-                    },
-                    busy = busy,
-                    error = failure,
-                    onDismiss = {
-                        sheet = null
-                        failure = null
-                    },
-                    onJoin = {
-                        busy = true
-                        failure = null
-                        scope.launch {
-                            val problem = if (open.server != null || state.inParty) {
-                                val target = ListenTogether.resolveSwitchTarget(open.server, customServer)
-                                when (
-                                    val switched = ListenTogether.switchPartyWithRecovery(
-                                        target,
-                                        open.preview.code,
-                                        nickname,
-                                    )
-                                ) {
-                                    is ListenTogether.SwitchPartyResult.Success -> null
-                                    is ListenTogether.SwitchPartyResult.TargetFailedRecovered ->
-                                        switched.targetError
-                                    is ListenTogether.SwitchPartyResult.TargetFailedNoParty ->
-                                        switched.targetError
-                                }
-                            } else {
-                                ListenTogether.joinParty(open.preview.code, nickname)
+            GlassSheetContent {
+                when (open) {
+                    PartySheet.Create -> CreatePartySheet(
+                        avatarUrl = ListenTogether.myAvatarUrl(),
+                        nickname = nickname,
+                        onNicknameChange = {
+                            nickname = it.take(80)
+                            ListenTogether.setNickname(nickname)
+                        },
+                        maxMembers = maxMembers,
+                        onMaxMembersChange = { maxMembers = it.coerceIn(2, 10) },
+                        busy = busy,
+                        enabled = signedIn && ListenTogether.hasServer,
+                        error = failure,
+                        onCreate = {
+                            busy = true
+                            failure = null
+                            scope.launch {
+                                failure = ListenTogether.createParty(nickname, maxMembers)
                                     .exceptionOrNull()?.message
+                                busy = false
+                                if (failure == null) showInviteAfterCreate()
                             }
-                            failure = problem
-                            busy = false
-                            if (problem == null) {
-                                codeInput = ""
-                                sheet = null
-                            }
-                        }
-                    },
-                )
+                        },
+                    )
 
-                PartySheet.Invite -> InviteSheet(
-                    code = state.code.orEmpty(),
-                    link = inviteLinkFor(state.code.orEmpty()),
-                    onShareLink = {
-                        sheet = null
-                        shareInvite()
-                    },
-                    onCopyCode = {
-                        clipboard.setText(AnnotatedString(state.code.orEmpty()))
-                        Toast.makeText(
-                            context,
-                            resources.getString(R.string.copy_code),
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    },
-                )
+                    PartySheet.JoinCode -> JoinPartySheet(
+                        code = codeInput,
+                        onCodeChange = { typed ->
+                            codeInput = typed.filter(Char::isLetterOrDigit)
+                                .uppercase()
+                                .take(ListenTogether.CODE_LENGTH)
+                            failure = null
+                        },
+                        busy = busy,
+                        enabled = signedIn && ListenTogether.hasServer,
+                        error = failure,
+                        onSubmit = { openPartyPreview(codeInput, null) },
+                    )
+
+                    is PartySheet.Confirm -> JoinConfirmSheet(
+                        preview = open.preview,
+                        avatarUrl = ListenTogether.myAvatarUrl(),
+                        nickname = nickname,
+                        onNicknameChange = {
+                            nickname = it.take(80)
+                            ListenTogether.setNickname(nickname)
+                        },
+                        busy = busy,
+                        error = failure,
+                        onDismiss = {
+                            sheet = null
+                            failure = null
+                        },
+                        onJoin = {
+                            busy = true
+                            failure = null
+                            scope.launch {
+                                val problem = if (open.server != null || state.inParty) {
+                                    val target = ListenTogether.resolveSwitchTarget(open.server, customServer)
+                                    when (
+                                        val switched = ListenTogether.switchPartyWithRecovery(
+                                            target,
+                                            open.preview.code,
+                                            nickname,
+                                        )
+                                    ) {
+                                        is ListenTogether.SwitchPartyResult.Success -> null
+                                        is ListenTogether.SwitchPartyResult.TargetFailedRecovered ->
+                                            switched.targetError
+                                        is ListenTogether.SwitchPartyResult.TargetFailedNoParty ->
+                                            switched.targetError
+                                    }
+                                } else {
+                                    ListenTogether.joinParty(open.preview.code, nickname)
+                                        .exceptionOrNull()?.message
+                                }
+                                failure = problem
+                                busy = false
+                                if (problem == null) {
+                                    codeInput = ""
+                                    sheet = null
+                                }
+                            }
+                        },
+                    )
+
+                    PartySheet.Invite -> InviteSheet(
+                        code = state.code.orEmpty(),
+                        link = inviteLinkFor(state.code.orEmpty()),
+                        onShareLink = {
+                            sheet = null
+                            shareInvite()
+                        },
+                        onCopyCode = {
+                            clipboard.setText(AnnotatedString(state.code.orEmpty()))
+                            Toast.makeText(
+                                context,
+                                resources.getString(R.string.copy_code),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        },
+                    )
+                }
             }
         }
     }

@@ -1,7 +1,7 @@
 package app.ciel.haze.ui.replay.year
 
 import app.ciel.haze.ui.components.ModalSheetTopShape
-import app.ciel.haze.ui.components.sheetGlass
+import app.ciel.haze.ui.components.GlassSheetContent
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.activity.compose.BackHandler
@@ -36,11 +36,11 @@ fun ReplayYearHost(year: ReplayYear?, open: Boolean, onClose: () -> Unit) {
         ModalBottomSheet(
             onDismissRequest = { sharing = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            modifier = Modifier.sheetGlass(ModalSheetTopShape),
             shape = ModalSheetTopShape,
             containerColor = Color.Transparent,
+            dragHandle = null,
         ) {
-            ReplayYearShareSheet(year = year, slide = slide, onDismiss = { sharing = null })
+            GlassSheetContent { ReplayYearShareSheet(year = year, slide = slide, onDismiss = { sharing = null }) }
         }
     }
 }

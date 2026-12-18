@@ -50,6 +50,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -132,6 +133,17 @@ internal fun Modifier.sheetGlass(shape: Shape): Modifier {
     if (glass) return liquidGlass(rounded!!, material = GlassMaterial.Sheet, backdropOverride = host!!.layer)
     GlassWindowBlur()
     return clip(shape).background(glassPopupColor(), shape).border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
+}
+
+// Material's ModalBottomSheet draws its modifier before sliding the sheet into place, so glass passed as its
+// modifier stays at the top of the screen and clips everything below. Use dragHandle = null and wrap the content in this.
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun GlassSheetContent(shape: Shape = ModalSheetTopShape, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().sheetGlass(shape), horizontalAlignment = Alignment.CenterHorizontally) {
+        BottomSheetDefaults.DragHandle()
+        Column(Modifier.fillMaxWidth(), content = content)
+    }
 }
 
 private fun View.dialogWindow(): android.view.Window? {

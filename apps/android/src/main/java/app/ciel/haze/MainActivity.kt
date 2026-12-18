@@ -9,6 +9,7 @@ import app.ciel.haze.ui.components.ModalSheetTopShape
 import app.ciel.haze.ui.components.SearchPopup
 import app.ciel.haze.ui.components.SheetBackdropHost
 import app.ciel.haze.ui.components.sheetGlass
+import app.ciel.haze.ui.components.GlassSheetContent
 import app.ciel.haze.ui.components.GlassAlertDialog
 import android.Manifest
 import android.content.Context
@@ -4219,17 +4220,19 @@ private fun CielApp(
                 ModalBottomSheet(
                     onDismissRequest = { showReplayShare = false },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    modifier = Modifier.sheetGlass(ModalSheetTopShape),
                     shape = ModalSheetTopShape,
                     containerColor = Color.Transparent,
+                    dragHandle = null,
                 ) {
-                    ReplayShareSheet(
-                        summary = summary,
-                        holder = account?.name ?: app.ciel.haze.data.listentogether.ListenTogether.nickname(),
-                        memberSince = replay.memberSince,
-                        page = replaySharePage,
-                        onDismiss = { showReplayShare = false },
-                    )
+                    GlassSheetContent {
+                        ReplayShareSheet(
+                            summary = summary,
+                            holder = account?.name ?: app.ciel.haze.data.listentogether.ListenTogether.nickname(),
+                            memberSince = replay.memberSince,
+                            page = replaySharePage,
+                            onDismiss = { showReplayShare = false },
+                        )
+                    }
                 }
             }
         }
@@ -4661,11 +4664,11 @@ private fun CielApp(
             browseActions?.takeIf { browseRenameInSheet }?.let { target ->
                 ModalBottomSheet(
                     onDismissRequest = { browseActions = null },
-                    modifier = Modifier.sheetGlass(ModalSheetTopShape),
                     shape = ModalSheetTopShape,
                     containerColor = Color.Transparent,
+                    dragHandle = null,
                 ) {
-                    browseMenuBody(target)
+                    GlassSheetContent { browseMenuBody(target) }
                 }
             }
             HeldContextMenu(
