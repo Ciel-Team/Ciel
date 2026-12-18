@@ -81,9 +81,11 @@ import app.ciel.haze.data.sources.SourceConfig
 import app.ciel.haze.data.sources.SourceHealth
 import app.ciel.haze.data.sources.SourceKind
 import app.ciel.haze.data.sources.SourceRegistry
+import app.ciel.haze.data.sources.addon.AddonAuth
 import app.ciel.haze.ui.components.AddonEditorAlert
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -104,28 +106,43 @@ fun SourcesScreen(
     val pairScope = rememberCoroutineScope()
     var pairCode by remember { mutableStateOf("") }
     var pairing by remember { mutableStateOf(false) }
+    var pairingError by remember { mutableStateOf<String?>(null) }
+    val pairingChanges by AddonAuth.pairingChanges.collectAsStateWithLifecycle()
     if (showPairing) {
-        androidx.compose.material3.AlertDialog(onDismissRequest = { if (!pairing) showPairing = false },
-            title = { Text("Ciel device pairing") },
-            text = { androidx.compose.material3.OutlinedTextField(value = pairCode, onValueChange = { pairCode = it },
-                label = { Text("One-time pairing code") }, singleLine = true,
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()) },
-            confirmButton = { androidx.compose.material3.TextButton(enabled = !pairing && app.ciel.haze.data.sources.addon.AddonAuth.normalizeTesterCode(pairCode).length == 25,
+        fun closePairing() { showPairing = false; pairCode = ""; pairingError = null }
+        androidx.compose.material3.AlertDialog(onDismissRequest = { if (!pairing) closePairing() },
+            title = { Text(stringResource(R.string.ciel_pair_title)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.ciel_pair_description))
+                    Spacer(Modifier.height(12.dp))
+                    androidx.compose.material3.OutlinedTextField(value = pairCode,
+                        onValueChange = { pairCode = it; pairingError = null },
+                        label = { Text(stringResource(R.string.ciel_pair_code)) }, singleLine = true,
+                        enabled = !pairing, isError = pairingError != null,
+                        supportingText = pairingError?.let { error -> { Text(error) } },
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                }
+            },
+            confirmButton = { androidx.compose.material3.TextButton(enabled = !pairing && AddonAuth.normalizeTesterCode(pairCode).length == 25,
                 onClick = {
                     pairing = true
+                    pairingError = null
                     pairScope.launch {
-                        val result = withContext(Dispatchers.IO) { runCatching {
-                            app.ciel.haze.data.sources.addon.AddonAuth.pairDevice(pairCode)
-                        } }
-                        pairing = false
-                        result.onSuccess { pairCode = ""; showPairing = false
-                            android.widget.Toast.makeText(context, "Device paired", android.widget.Toast.LENGTH_SHORT).show() }
-                            .onFailure {
-                                android.widget.Toast.makeText(context, it.message ?: "Pairing failed", android.widget.Toast.LENGTH_LONG).show()
-                            }
+                        try {
+                            AddonAuth.pairDevice(pairCode)
+                            closePairing()
+                            android.widget.Toast.makeText(context, R.string.ciel_pair_success, android.widget.Toast.LENGTH_SHORT).show()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            pairingError = e.message ?: context.getString(R.string.ciel_pair_failed)
+                        } finally {
+                            pairing = false
+                        }
                     }
-                }) { Text("Pair") } },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { showPairing = false; pairCode = "" }) { Text("Cancel") } })
+                }) { Text(stringResource(if (pairing) R.string.ciel_pair_working else R.string.ciel_pair_action)) } },
+            dismissButton = { androidx.compose.material3.TextButton(enabled = !pairing, onClick = { closePairing() }) { Text(stringResource(R.string.cancel)) } })
     }
     val configs by SourceRegistry.configs.collectAsStateWithLifecycle()
     var showNeteaseAccount by remember { mutableStateOf(false) }
@@ -153,7 +170,7 @@ fun SourcesScreen(
                 "${it.proxy.mode}@${it.proxy.protocol}@${it.proxy.host}@${it.proxy.port}@" +
                 "${it.proxy.username}@${it.proxy.password.isNotEmpty()}"
         } + "@${losslessOutput.capable}"
-    LaunchedEffect(probeKey) {
+    LaunchedEffect(probeKey, pairingChanges) {
         configs.filter { it.kind.needsServer && it.isComplete && !it.awaitsLosslessOutput }.forEach { config ->
             val source = SourceRegistry.instance(config.id) ?: return@forEach
             health[config.id] = withContext(Dispatchers.IO) {
@@ -255,7 +272,7 @@ fun SourcesScreen(
                 onClick = { onEditSource(SourceConfig(kind = SourceKind.ADDON)) },
             )
             RowDivider()
-            androidx.compose.material3.TextButton(onClick = { showPairing = true }, modifier = Modifier.padding(12.dp)) { Text("Pair Ciel device") }
+            androidx.compose.material3.TextButton(onClick = { showPairing = true }, modifier = Modifier.padding(12.dp)) { Text(stringResource(R.string.ciel_pair_title)) }
         }
 
         RemoteLibrarySection(

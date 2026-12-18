@@ -200,7 +200,8 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
                             when {
                                 authRetries >= 2 -> throw AddonException(AddonAuth.rejectionMessage(code))
                                 auth.isEmpty() -> authRequired = true
-                                code == "expired" || code == "invalid_token" -> rejectedToken = auth[AddonAuth.TOKEN_HEADER]
+                                code == "expired" || code == "invalid_token" || code == "stale_proof" ->
+                                    rejectedToken = auth[AddonAuth.TOKEN_HEADER]
                                 else -> throw AddonException(AddonAuth.rejectionMessage(code))
                             }
                             authRetries++

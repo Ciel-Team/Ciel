@@ -189,12 +189,20 @@ object ArtistSignatureRepository {
         val builder = Request.Builder().url(url).get()
         val target = java.net.URI(url)
         val official = target.scheme == "https" && target.host == "signature.ciel.party" && (target.port == -1 || target.port == 443)
-        if (official) AddonAuth.headersFor("signature.ciel.party").forEach { (name, value) -> builder.header(name, value) }
         val client = if (official) Http.transportClient.newBuilder().followRedirects(false).followSslRedirects(false).build() else Http.client
-        client.newCall(builder.build()).execute().use { response ->
-            if (!response.isSuccessful) return null
-            return response.body?.string()
+        var rejectedToken: String? = null
+        repeat(2) { attempt ->
+            val request = builder.build().newBuilder()
+            val auth = if (official) AddonAuth.headersFor("signature.ciel.party", rejectedToken) else emptyMap()
+            auth.forEach { (name, value) -> request.header(name, value) }
+            client.newCall(request.build()).execute().use { response ->
+                if (response.isSuccessful) return response.body?.string()
+                if (!official || attempt != 0 || response.code != 401 ||
+                    !AddonAuth.refreshableChallenge(response.header("WWW-Authenticate"))) return null
+                rejectedToken = auth[AddonAuth.TOKEN_HEADER]
+            }
         }
+        return null
     }
 
     private fun String.normalized(): String =

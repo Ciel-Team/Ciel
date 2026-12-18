@@ -104,6 +104,14 @@ class AddonAuthTest {
     }
 
     @Test
+    fun `a stale proof refreshes the session and clock before retrying`() = runBlocking {
+        manifest = """{"id":"t","name":"T","resources":["search","stream"],"cielAuth":true}"""
+        search = { token -> if (token == "token-1") challenge("stale_proof") else ok() }
+        assertTrue(client().search("song", AddonClient.TIER_LOSSLESS).isSuccess)
+        assertEquals(listOf("token-1", "token-2"), searches().map { it.getHeader(AddonAuth.TOKEN_HEADER) })
+    }
+
+    @Test
     fun `a final refusal says why instead of looping`() = runBlocking {
         search = { challenge("invalid_proof") }
         val failure = client().search("song", AddonClient.TIER_LOSSLESS).exceptionOrNull()

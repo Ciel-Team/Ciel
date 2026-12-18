@@ -10,6 +10,8 @@ import app.ciel.haze.data.Http
 import app.ciel.haze.data.TrackLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -48,6 +50,8 @@ object AddonAuth {
 
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     private val mutex = Mutex()
+    private val _pairingChanges = MutableStateFlow(0L)
+    val pairingChanges = _pairingChanges.asStateFlow()
 
     private class Session(val token: String, val expiresAtMs: Long, val alias: String) {
         val tokenHash: String = b64url(MessageDigest.getInstance("SHA-256").digest(token.toByteArray()))
@@ -77,7 +81,7 @@ object AddonAuth {
         val alias = p.getString("alias", null)
         val expiresAt = p.getLong("expiresAt", 0L)
         clockOffsetMs = p.getLong("clockOffset", 0L)
-        if (token != null && alias != null && expiresAt > System.currentTimeMillis()) {
+        if (token != null && alias != null && expiresAt > System.currentTimeMillis() + clockOffsetMs) {
             session = Session(token, expiresAt, alias)
         }
     }
@@ -119,6 +123,7 @@ object AddonAuth {
         mutex.withLock {
             val fresh = attest(code)
             saveSession(fresh)
+            _pairingChanges.value += 1
         }
     }
 
@@ -135,8 +140,14 @@ object AddonAuth {
         else -> "This addon didn't accept Ciel's verification" + (code?.let { " ($it)" } ?: "")
     }
 
+    internal fun refreshableChallenge(header: String?): Boolean {
+        if (header?.trimStart()?.startsWith("Ciel", ignoreCase = true) != true) return false
+        val code = Regex("""error="([^"]*)""" ).find(header)?.groupValues?.get(1)
+        return code in setOf("expired", "invalid_token", "stale_proof")
+    }
+
     private fun usable(s: Session?, rejectedToken: String?): Session? =
-        s?.takeIf { it.token != rejectedToken && it.expiresAtMs - REFRESH_BEFORE_MS > System.currentTimeMillis() }
+        s?.takeIf { it.token != rejectedToken && it.expiresAtMs - REFRESH_BEFORE_MS > System.currentTimeMillis() + clockOffsetMs }
 
     private suspend fun session(rejectedToken: String?): Session {
         usable(session, rejectedToken)?.let { return it }
@@ -203,7 +214,7 @@ object AddonAuth {
         if (!paired && !pairing) throw AttestRefused("Enter your Ciel device pairing code in Settings")
         val started = System.currentTimeMillis()
         val challenge = json.decodeFromString<ChallengeResponse>(call(Request.Builder().url("$base/v1/challenge").build()))
-        clockOffsetMs = challenge.serverTime - (started + System.currentTimeMillis()) / 2
+        val offset = challenge.serverTime - (started + System.currentTimeMillis()) / 2
         val alias = if (pairing) PAIRED_ALIAS_PREFIX + UUID.randomUUID() else previousAlias!!
         if (pairing) {
             val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
@@ -213,25 +224,13 @@ object AddonAuth {
         }
         try {
             val pub = keyStore().getCertificate(alias).publicKey as java.security.interfaces.ECPublicKey
-            fun coordinate(n: java.math.BigInteger): String {
-                val raw = n.toByteArray().takeLast(32).toByteArray()
-                return b64url(ByteArray(32 - raw.size) + raw)
-            }
-            val jwk = org.json.JSONObject().put("kty", "EC").put("crv", "P-256")
-                .put("x", coordinate(pub.w.affineX)).put("y", coordinate(pub.w.affineY))
             val key = keyStore().getKey(alias, null) as PrivateKey
-            val signature = Signature.getInstance("SHA256withECDSA").run {
-                initSign(key)
-                update(("ciel-pair-session/v1\n" + challenge.challenge).toByteArray())
-                b64url(derToRaw(sign()))
-            }
-            val payload = org.json.JSONObject().put("challenge", challenge.challenge)
-                .put("publicKey", jwk).put("signature", signature)
-            if (pairing) payload.put("code", code)
+            val payload = AddonPairingProtocol.payload(challenge.challenge, pub, key, code.takeIf { pairing })
             val endpoint = if (pairing) "/v1/pair" else "/v1/session"
             val request = Request.Builder().url(base + endpoint)
                 .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
             val answer = json.decodeFromString<AttestResponse>(call(request))
+            clockOffsetMs = offset
             if (pairing) {
                 testerPrefs?.edit()?.putString(PAIRED_ALIAS_KEY, alias)?.remove(TESTER_KEY)?.apply()
                 if (previousAlias != null && previousAlias != alias) deleteKey(previousAlias)
@@ -269,7 +268,7 @@ object AddonAuth {
     private fun proof(s: Session, host: String): String {
         val cacheKey = "$host|${s.tokenHash}"
         val now = System.currentTimeMillis()
-        proofs[cacheKey]?.let { (madeAt, header) -> if (now - madeAt < PROOF_REUSE_MS) return header }
+        proofs[cacheKey]?.let { (madeAt, header) -> if (now - madeAt in 0 until PROOF_REUSE_MS) return header }
 
         val privateKey = runCatching { keyStore().getKey(s.alias, null) as? PrivateKey }.getOrNull() ?: throw KeyGone()
         val timestamp = now + clockOffsetMs

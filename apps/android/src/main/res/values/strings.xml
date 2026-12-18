@@ -1,4 +1,11 @@
 <resources>
+    <string name="ciel_pair_title" translatable="false">Pair Ciel device</string>
+    <string name="ciel_pair_description" translatable="false">Enter the one-time code issued by your Ciel administrator to use protected add-ons.</string>
+    <string name="ciel_pair_code" translatable="false">One-time pairing code</string>
+    <string name="ciel_pair_action" translatable="false">Pair</string>
+    <string name="ciel_pair_working" translatable="false">Pairing…</string>
+    <string name="ciel_pair_success" translatable="false">Device paired</string>
+    <string name="ciel_pair_failed" translatable="false">Pairing failed. Please try again.</string>
     <string name="app_name">Ciel</string>
     <string name="playback_channel_name">Playing now</string>
     <string name="download_notification_title">Saving songs</string>
