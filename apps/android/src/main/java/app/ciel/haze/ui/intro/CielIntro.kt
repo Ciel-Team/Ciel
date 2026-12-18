@@ -32,10 +32,8 @@ import app.ciel.haze.ui.haptics.Haptic
 import app.ciel.haze.ui.haptics.HapticsSettings
 import app.ciel.haze.ui.haptics.rememberHaptics
 import androidx.compose.ui.unit.dp
-import kotlin.math.PI
 import kotlin.math.hypot
 import kotlin.math.pow
-import kotlin.math.sin
 
 @Composable
 fun CielIntro(logo: ImageVector, onFinished: () -> Unit) {
@@ -55,8 +53,8 @@ fun CielIntro(logo: ImageVector, onFinished: () -> Unit) {
                 val after = (before + ((now - last) / 1e6f).coerceAtMost(MAX_STEP_MS)).coerceAtMost(TOTAL_MS)
                 last = now
                 clock.floatValue = after
-                if (SPIN_AT_MS in before..after && SPIN_AT_MS != before && HapticsSettings.splash) {
-                    haptics.play(Haptic.Spin)
+                if (IntroPulse.crossedPeak(before, after) && HapticsSettings.splash) {
+                    haptics.play(Haptic.Tap)
                 }
             }
         }
@@ -84,7 +82,7 @@ fun CielIntro(logo: ImageVector, onFinished: () -> Unit) {
         clipPath(hole, ClipOp.Difference) {
             drawRect(Color.Black)
 
-            BEATS_MS.forEach { beat ->
+            IntroPulse.beatsMs.forEach { beat ->
                 val x = (t - beat) / RIPPLE_MS
                 if (x in 0f..1f) {
                     drawCircle(
@@ -96,7 +94,7 @@ fun CielIntro(logo: ImageVector, onFinished: () -> Unit) {
                 }
             }
 
-            val beat = BEATS_MS.sumOf { pulse(t - it).toDouble() }.toFloat()
+            val beat = IntroPulse.beatsMs.sumOf { IntroPulse.valueAt(t - it).toDouble() }.toFloat()
             val zoom = inCubic(phase(t, ZOOM_START, ZOOM_END))
             val discR = r0 * outBack(phase(t, 0f, 450f)) * (1f + 0.09f * beat) + (cover - r0) * zoom
             drawCircle(Color.White, radius = discR.coerceAtLeast(0f), center = c)
@@ -124,19 +122,14 @@ private fun Path.addGroup(group: VectorGroup, offset: Offset) {
 }
 
  
-private val BEATS_MS = listOf(600f, 850f, 1100f)
-private const val SPIN_AT_MS = 100f
 private const val ZOOM_START = 1250f
 private const val ZOOM_END = 1730f
 private const val REVEAL_START = 1650f
 private const val TOTAL_MS = 1950f
 private const val RIPPLE_MS = 600f
-private const val PULSE_MS = 220f
 private const val MAX_STEP_MS = 34f
 
 private fun phase(t: Float, start: Float, end: Float) = ((t - start) / (end - start)).coerceIn(0f, 1f)
-
-private fun pulse(dt: Float) = if (dt in 0f..PULSE_MS) sin(PI.toFloat() * dt / PULSE_MS) else 0f
 
 private fun outCubic(x: Float) = 1f - (1f - x).pow(3)
 
