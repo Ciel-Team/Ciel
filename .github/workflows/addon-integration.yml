@@ -1,0 +1,35 @@
+name: Add-on integration
+
+on:
+  push:
+    branches: [main, 'integration/**']
+    paths:
+      - 'apps/android/src/main/java/app/ciel/haze/data/sources/**'
+      - 'apps/android/src/main/java/app/ciel/haze/data/canvas/**'
+      - 'apps/android/src/main/java/app/ciel/haze/ui/screens/SourcesScreen.kt'
+      - 'apps/android/src/test/java/app/ciel/haze/SourcesTest.kt'
+      - '.github/workflows/addon-integration.yml'
+  pull_request:
+    paths:
+      - 'apps/android/src/main/java/app/ciel/haze/data/sources/**'
+      - 'apps/android/src/main/java/app/ciel/haze/data/canvas/**'
+      - 'apps/android/src/main/java/app/ciel/haze/ui/screens/SourcesScreen.kt'
+      - 'apps/android/src/test/java/app/ciel/haze/SourcesTest.kt'
+      - '.github/workflows/addon-integration.yml'
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - name: Test add-on source integration
+        run: ./gradlew :app:testProdDebugUnitTest --tests app.ciel.haze.SourcesTest
+      - name: Build Android app
+        run: ./gradlew :app:assembleProdDebug
