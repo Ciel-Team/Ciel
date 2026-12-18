@@ -46,7 +46,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         key = baseUrl,
         describe = { "▶ addon manifest(${redact(baseUrl)})" },
     ) {
-        fetch<AddonManifest>(manifestUrl(baseUrl)).mapCatching { manifest ->
+        fetch<AddonManifest>(endpoint(listOf("manifest.json"), emptyMap())).mapCatching { manifest ->
             if (manifest.id.isBlank()) {
                 throw AddonException("That URL answered, but not with an addon manifest")
             }

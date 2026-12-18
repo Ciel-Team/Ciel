@@ -355,7 +355,8 @@ object LanConnect {
                     else -> return@mapNotNull null
                 }
                 val name = config.label.ifBlank { runCatching { java.net.URI(config.baseUrl).host }.getOrNull().orEmpty() }
-                ConnectAddon(url = config.baseUrl, name = name.ifBlank { config.kind.label }, kind = kind)
+                ConnectAddon(url = config.baseUrl, name = name.ifBlank { config.kind.label }, kind = kind,
+                    relayEnabled = config.enabled && config.kind == SourceKind.ADDON)
             }
 
     /** Whether this phone already has the addon at [url]. */
@@ -666,8 +667,13 @@ object LanConnect {
                 _paired.value = store?.paired().orEmpty()
                 updatePeer(from) { it.copy(name = message.name) }
             }
-            AddonsRequest -> sessions[from]?.send(Addons(localAddons()))
+            AddonsRequest -> sessions[from]?.send(Addons(localAddons(), relayVersion = 1))
             is Addons -> updatePeer(from) { it.copy(addons = message.addons) }
+            is AddonRelayRequest -> scope.launch {
+                val answer = ConnectAddonRelay.answer(message)
+                sessions[from]?.send(answer)
+            }
+            is AddonRelayResponse -> Unit
             is ConnectError -> speaker?.takeIf { it.peerId == from }?.onError(message)
             is Ping -> sessions[from]?.send(Pong(message.at))
             is LyricsRequest -> scope.launch { answerLyrics(from, message) }

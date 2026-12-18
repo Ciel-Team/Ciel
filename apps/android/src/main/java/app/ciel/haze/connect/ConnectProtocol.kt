@@ -194,11 +194,20 @@ data class ConnectAddon(
     val name: String,
     /** addon, module: a module only the phone can run. */
     val kind: String = "addon",
+    val relayEnabled: Boolean = false,
 )
 
 @Serializable
 @kotlinx.serialization.SerialName("addons")
-data class Addons(val addons: List<ConnectAddon>) : ConnectMessage
+data class Addons(val addons: List<ConnectAddon>, val relayVersion: Int? = null) : ConnectMessage
+
+@Serializable
+@kotlinx.serialization.SerialName("addonRelayRequest")
+data class AddonRelayRequest(val id: String, val url: String) : ConnectMessage
+
+@Serializable
+@kotlinx.serialization.SerialName("addonRelayResponse")
+data class AddonRelayResponse(val id: String, val status: Int, val body: String, val contentType: String? = null) : ConnectMessage
 
 /** A song liked or unliked on one device, so the other's star follows at once. */
 @Serializable
