@@ -1,4 +1,4 @@
-package app.ciel.haze.ui.background
+package app.ciel.haze.ui.onboarding
 
 import android.content.Context
 import android.graphics.Matrix
@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -29,26 +28,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.exoplayer.ExoPlayer
 import app.ciel.haze.R
 
-/** Decorative video. Playback is limited to the visible activity lifecycle. */
-@Composable
-fun CielLiveBackground(dark: Boolean, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(if (dark) Color.Black else Color.White)) {
-        CielBackgroundVideo(
-            modifier = Modifier.fillMaxSize(),
-            fallbackColor = if (dark) Color.Black else Color.White,
-        )
-        val scrim = if (dark) Color(0xFF02040C) else Color.White
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.radialGradient(
-                    listOf(scrim.copy(alpha = 0.28f), scrim.copy(alpha = 0.55f)),
-                ),
-            ),
-        )
-    }
-}
-
-/** Shared by onboarding and the app so both use the same surface and lifecycle handling. */
+/** Onboarding video, paused while the activity is stopped. */
 @Composable
 internal fun CielBackgroundVideo(
     modifier: Modifier = Modifier,

@@ -293,7 +293,6 @@ object AppSettings {
     val liquidGlass = MutableStateFlow(true)
 
     val glassSettings = MutableStateFlow(false)
-    val liveBackground = MutableStateFlow(false)
 
     val homeStudioButton = MutableStateFlow(true)
 
@@ -721,7 +720,6 @@ object AppSettings {
         disableBlendEffects.value = prefs.getBoolean(KEY_DISABLE_BLEND_EFFECTS, false)
         liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, true)
         glassSettings.value = prefs.getBoolean(KEY_GLASS_SETTINGS, false)
-        liveBackground.value = prefs.getBoolean(KEY_LIVE_BACKGROUND, false)
         homeStudioButton.value = prefs.getBoolean(KEY_HOME_STUDIO_BUTTON, true)
         homeRecognitionButton.value = prefs.getBoolean(KEY_HOME_RECOGNITION_BUTTON, false)
         searchPopup.value = prefs.getBoolean(KEY_SEARCH_POPUP, true)
@@ -1413,10 +1411,6 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_GLASS_SETTINGS, value).apply()
     }
 
-    fun setLiveBackground(value: Boolean) {
-        liveBackground.value = value
-        prefs.edit().putBoolean(KEY_LIVE_BACKGROUND, value).apply()
-    }
 
     fun setGlassPerformance(value: Boolean) {
         glassPerformance.value = value
@@ -2238,7 +2232,6 @@ object AppSettings {
     private const val KEY_DISABLE_BLEND_EFFECTS = "disable_blend_effects"
     private const val KEY_LIQUID_GLASS = "liquid_glass"
     private const val KEY_GLASS_SETTINGS = "glass_settings"
-    private const val KEY_LIVE_BACKGROUND = "live_background"
     private const val KEY_HOME_STUDIO_BUTTON = "home_studio_button"
     private const val KEY_HOME_RECOGNITION_BUTTON = "home_recognition_button"
     private const val KEY_SEARCH_POPUP = "search_popup"

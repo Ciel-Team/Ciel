@@ -1759,8 +1759,6 @@
     <string name="equalizer_curve_reset">टोन रीसेट करें</string>
     <string name="glass_settings">ग्लास सेटिंग पैनल</string>
     <string name="glass_settings_summary">सेटिंग और उनके पेजों में शीट वाला ग्लास बैकड्रॉप इस्तेमाल करें।</string>
-    <string name="live_background">एनिमेटेड बैकग्राउंड</string>
-    <string name="live_background_subtitle">इंटरफ़ेस के पीछे Ciel का ऐनिमेशन दिखाएँ।</string>
     <string name="connect_track_not_portable">यह ट्रैक %1$s पर नहीं चल सकता</string>
     <string name="connect_now_playing_here">%1$s से स्थानीय रूप से चल रहा है</string>
     <string name="connect_pair_title">%1$s से पेयर करें?</string>

@@ -1603,8 +1603,6 @@
     <string name="equalizer_curve_reset">Återställ ton</string>
     <string name="glass_settings">Glaspaneler för inställningar</string>
     <string name="glass_settings_summary">Använd arkens glasbakgrund för inställningar och deras sidor.</string>
-    <string name="live_background">Animerad bakgrund</string>
-    <string name="live_background_subtitle">Visa Ciels animation bakom gränssnittet.</string>
     <string name="connect_track_not_portable">Det här spåret kan inte spelas på %1$s</string>
     <string name="connect_now_playing_here">Spelar lokalt från %1$s</string>
     <string name="connect_pair_title">Parkoppla med %1$s?</string>

@@ -487,11 +487,7 @@ class MainActivity : AppCompatActivity() {
                 ThemeMode.DARK -> true
             }
             CielTheme(darkTheme = darkTheme, font = appFont) {
-                val windowBackground = MaterialTheme.colorScheme.background
-                val liveBackground by AppSettings.liveBackground.collectAsStateWithLifecycle()
-                val onboardingComplete by AppSettings.onboardingComplete.collectAsStateWithLifecycle()
-                val showLiveBackground = liveBackground && onboardingComplete
-                val backdropFloor = if (showLiveBackground) Color.Transparent else windowBackground
+                val backdropFloor = MaterialTheme.colorScheme.background
                 val paintBackdrop: ContentDrawScope.() -> Unit = remember(backdropFloor) {
                     {
                         drawRect(backdropFloor)
@@ -510,7 +506,6 @@ class MainActivity : AppCompatActivity() {
                 val capture = if (sheetBackdrop.active) Modifier.layerBackdrop(sheetLayer) else Modifier
                 val sheetScale by animateFloatAsState(if (sheetBackdrop.active) 0.98f else 1f, label = "sheetBackgroundScale")
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-                if (showLiveBackground) app.ciel.haze.ui.background.CielLiveBackground(dark = darkTheme)
                 BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer {
                     scaleX = sheetScale
                     scaleY = sheetScale
@@ -519,7 +514,6 @@ class MainActivity : AppCompatActivity() {
                 }.then(capture)) {
                     CielApp(
                         darkTheme = darkTheme,
-                        showLiveBackground = showLiveBackground,
                         windowWidth = maxWidth,
                         windowHeight = maxHeight,
                         appBackdrop = appBackdrop,
@@ -578,7 +572,6 @@ class MainActivity : AppCompatActivity() {
 @Composable
 private fun CielApp(
     darkTheme: Boolean,
-    showLiveBackground: Boolean,
     windowWidth: Dp,
     windowHeight: Dp,
     appBackdrop: LayerBackdrop,
@@ -2639,8 +2632,8 @@ private fun CielApp(
         Row(
             Modifier
                 .fillMaxSize()
-                .snapshotBackdropSource(pageBackdrop, floor = if (showLiveBackground) Color.Transparent else MaterialTheme.colorScheme.background)
-                .snapshotBackdropSource(settingsBackdrop, floor = if (showLiveBackground) Color.Transparent else MaterialTheme.colorScheme.background),
+                .snapshotBackdropSource(pageBackdrop, floor = MaterialTheme.colorScheme.background)
+                .snapshotBackdropSource(settingsBackdrop, floor = MaterialTheme.colorScheme.background),
         ) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 AnimatedContent(
@@ -5407,7 +5400,7 @@ private fun CielApp(
     Box(
         Modifier
             .fillMaxSize()
-            .background(if (showLiveBackground) Color.Transparent else MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.background)
             .drawWithContent {
                 if (!coveredByPlayer) drawContent()
             },

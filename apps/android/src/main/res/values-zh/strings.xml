@@ -1733,8 +1733,6 @@
     <string name="equalizer_curve_reset">重置音调</string>
     <string name="glass_settings">玻璃设置面板</string>
     <string name="glass_settings_summary">在设置及其页面中使用面板的玻璃背景。</string>
-    <string name="live_background">动态背景</string>
-    <string name="live_background_subtitle">在界面后方显示 Ciel 动画。</string>
     <string name="connect_track_not_portable">此曲目无法在 %1$s 上播放</string>
     <string name="connect_now_playing_here">正在从 %1$s 本地播放</string>
     <string name="connect_pair_title">与 %1$s 配对？</string>

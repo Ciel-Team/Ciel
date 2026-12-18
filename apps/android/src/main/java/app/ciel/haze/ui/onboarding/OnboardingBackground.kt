@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import app.ciel.haze.ui.background.CielBackgroundVideo
 import app.ciel.haze.ui.replay.replayFlow
 
 @Composable

@@ -1798,8 +1798,6 @@
     <string name="equalizer_curve_reset">Сбросить тон</string>
     <string name="glass_settings">Стеклянные панели настроек</string>
     <string name="glass_settings_summary">Использовать стеклянный фон листов в настройках и на их страницах.</string>
-    <string name="live_background">Анимированный фон</string>
-    <string name="live_background_subtitle">Показывать анимацию Ciel за интерфейсом.</string>
     <string name="connect_track_not_portable">Этот трек нельзя воспроизвести на %1$s</string>
     <string name="connect_now_playing_here">Локальное воспроизведение из %1$s</string>
     <string name="connect_pair_title">Сопрячь с %1$s?</string>

@@ -213,7 +213,6 @@ fun SettingsScreen(
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val disableBlendEffects by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
     val liquidGlass by AppSettings.liquidGlass.collectAsStateWithLifecycle()
-    val liveBackground by AppSettings.liveBackground.collectAsStateWithLifecycle()
     val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
     val tintedPopups by AppSettings.tintedPopups.collectAsStateWithLifecycle()
     val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
@@ -1244,17 +1243,6 @@ fun SettingsScreen(
         }
 
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
-            row(stringResource(R.string.live_background), "video", "motion", "background", "wallpaper") {
-                SettingsRow(
-                    icon = SfIcons.Gradient,
-                    title = stringResource(R.string.live_background),
-                    subtitle = stringResource(R.string.live_background_subtitle),
-                    trailing = {
-                        IosSwitch(checked = liveBackground, onCheckedChange = AppSettings::setLiveBackground)
-                    },
-                    onClick = { AppSettings.setLiveBackground(!liveBackground) },
-                )
-            }
             val themeTitle = stringResource(R.string.theme)
             row(themeTitle, "dark mode", "light mode") {
                 SettingsRow(icon = Glyphs.Brightness4, title = themeTitle)

@@ -1789,8 +1789,6 @@
     <string name="equalizer_curve_reset">Redefinir tom</string>
     <string name="glass_settings">Painéis de ajustes em vidro</string>
     <string name="glass_settings_summary">Usar o fundo de vidro das folhas nas configurações e suas páginas.</string>
-    <string name="live_background">Fundo animado</string>
-    <string name="live_background_subtitle">Mostrar a animação do Ciel atrás da interface.</string>
     <string name="connect_track_not_portable">Esta faixa não pode tocar em %1$s</string>
     <string name="connect_now_playing_here">Reproduzindo localmente de %1$s</string>
     <string name="connect_pair_title">Emparelhar com %1$s?</string>
