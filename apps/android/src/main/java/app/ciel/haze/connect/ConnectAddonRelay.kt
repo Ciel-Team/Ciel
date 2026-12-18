@@ -3,6 +3,8 @@ package app.ciel.haze.connect
 import app.ciel.haze.data.sources.SourceKind
 import app.ciel.haze.data.sources.SourceRegistry
 import app.ciel.haze.BuildConfig
+import app.ciel.haze.data.Http
+import app.ciel.haze.data.settings.AppSettings
 import app.ciel.haze.data.sources.addon.AddonAuth
 import app.ciel.haze.data.sources.addon.AddonClient
 import kotlinx.coroutines.CancellationException
@@ -11,14 +13,13 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.ConcurrentHashMap
 
 /** Runs only requests for enabled sources on an already paired Connect session. */
 internal object ConnectAddonRelay {
-    private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
+    private val client = Http.transportClient.newBuilder().followRedirects(false).followSslRedirects(false)
         .callTimeout(40, TimeUnit.SECONDS).build()
     private val slots = Semaphore(8)
     private val manifests = ConcurrentHashMap<String, AddonClient>()
@@ -44,6 +45,10 @@ internal object ConnectAddonRelay {
         if (request.id.length > 128 || request.url.length > 8192) return failure(400)
         val url: HttpUrl = request.url.toHttpUrlOrNull() ?: return failure(400)
         val signature = matches(request.url, "https://signature.ciel.party")
+        if (signature && (!AppSettings.signatureApiEnabled.value ||
+                AppSettings.normalizeSignatureApiUrl(AppSettings.signatureApiUrl.value) != AppSettings.DEFAULT_SIGNATURE_API_URL)) {
+            return failure(403)
+        }
         val source = SourceRegistry.configs.value.firstOrNull {
             it.enabled && it.kind == SourceKind.ADDON && matches(request.url, it.baseUrl)
         }
