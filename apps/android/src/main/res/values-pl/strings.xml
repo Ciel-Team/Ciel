@@ -38,6 +38,7 @@
     <string name="signed_in">Zalogowano</string>
     <string name="not_signed_in">Nie zalogowano</string>
     <string name="retry">Spróbuj ponownie</string>
+    <string name="join_community">Dołącz do społeczności</string>
     <string name="shuffle">Losowo</string>
     <string name="more">Więcej</string>
     <string name="add_to_playlist">Dodaj do playlisty</string>

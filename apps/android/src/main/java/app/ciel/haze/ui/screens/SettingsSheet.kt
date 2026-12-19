@@ -96,6 +96,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
@@ -2339,6 +2340,15 @@ fun SettingsScreen(
         }
 
         if (section == null && searchQuery.isBlank()) {
+        val uriHandler = LocalUriHandler.current
+        TextButton(
+            onClick = { uriHandler.openUri("https://discord.gg/SErc8vKExE") },
+            modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+        ) {
+            Icon(painterResource(R.drawable.ic_discord), contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.join_community))
+        }
         Text(
             text = buildAnnotatedString {
                 withLink(LinkAnnotation.Url("https://github.com/diimhaze/Ciel")) { append("Ciel") }
@@ -2353,7 +2363,7 @@ fun SettingsScreen(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 24.dp, bottom = 8.dp),
+                .padding(top = 4.dp, bottom = 8.dp),
         )
         }
     }
