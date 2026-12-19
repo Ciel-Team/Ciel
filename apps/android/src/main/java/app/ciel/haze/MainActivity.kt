@@ -148,6 +148,7 @@ import app.ciel.haze.data.listentogether.partyQueueIndexOf
 import app.ciel.haze.data.NerdStats
 import app.ciel.haze.data.TrackLog
 import app.ciel.haze.data.innertube.InnertubeParser
+import app.ciel.haze.data.links.CielShareLinks
 import app.ciel.haze.data.model.BrowseType
 import app.ciel.haze.data.model.HomeLayout
 import app.ciel.haze.data.model.HomeSectionPref
@@ -376,6 +377,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import app.ciel.haze.ui.player.LocalPlayerDock
 import app.ciel.haze.ui.player.PlayerDock
 import app.ciel.haze.ui.screens.DetailScreen
+import app.ciel.haze.ui.screens.parseDetailSubtitle
 import app.ciel.haze.ui.screens.sortedForDetail
 import app.ciel.haze.ui.screens.ExploreScreen
 import app.ciel.haze.ui.screens.LocalFolder
@@ -3566,7 +3568,7 @@ private fun CielApp(
                                             type = "text/plain"
                                             putExtra(
                                                 Intent.EXTRA_TEXT,
-                                                app.ciel.haze.data.links.CielShareLinks.channel(detail.browseId),
+                                                MusicLink.artistShareUrl(detail.browseId, detail.title, detail.thumbnailUrl),
                                             )
                                         }
                                         context.startActivity(Intent.createChooser(sendIntent, detail.title))
@@ -3788,7 +3790,7 @@ private fun CielApp(
             val share: () -> Unit = {
                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, app.ciel.haze.playback.MusicLink.shareUrl(song))
+                    putExtra(Intent.EXTRA_TEXT, MusicLink.shareUrl(song, preview = true))
                 }
                 context.startActivity(Intent.createChooser(sendIntent, song.title))
                 songActions = null
@@ -4568,13 +4570,20 @@ private fun CielApp(
                     )
                 }.takeIf { downloadable },
                 onShare = target.browseId
-                    ?.takeIf { remote && (target.type == BrowseType.ALBUM || target.type == BrowseType.PLAYLIST) }
+                    ?.takeIf { remote && target.type != BrowseType.OTHER }
                     ?.let { id ->
                         {
-                            val url = if (target.type == BrowseType.PLAYLIST) {
-                                app.ciel.haze.data.links.CielShareLinks.playlist(id)
-                            } else {
-                                app.ciel.haze.data.links.CielShareLinks.browse(id)
+                            val url = when (target.type) {
+                                BrowseType.ARTIST -> MusicLink.artistShareUrl(id, target.title, target.thumbnailUrl)
+                                BrowseType.ALBUM -> CielShareLinks.album(
+                                    id = id,
+                                    title = target.title,
+                                    artist = parseDetailSubtitle(target.subtitle).credit
+                                        .ifBlank { target.songs.firstOrNull()?.artist.orEmpty() },
+                                    artwork = target.thumbnailUrl ?: target.songs.firstOrNull()?.thumbnailUrl,
+                                )
+                                BrowseType.PLAYLIST -> CielShareLinks.playlist(id)
+                                BrowseType.OTHER -> CielShareLinks.browse(id)
                             }
                             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"

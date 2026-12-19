@@ -1992,12 +1992,19 @@ private fun ArtistShelfGridPage(
     }
 }
 
-@Composable
-private fun DetailPage.headerLines(trackCount: Int, playtime: String? = null): Pair<String, String> {
+internal data class DetailSubtitle(val credit: String, val kind: String?, val year: String?)
+
+internal fun parseDetailSubtitle(subtitle: String): DetailSubtitle {
     val parts = subtitle.split("•", "·").map { it.trim() }.filter { it.isNotEmpty() }
     val year = parts.lastOrNull { it.length == 4 && it.all(Char::isDigit) }
     val kind = parts.firstOrNull { it.lowercase(Locale.ROOT) in KIND_WORDS }
     val credit = parts.filter { it != year && it != kind }.joinToString(", ")
+    return DetailSubtitle(credit, kind, year)
+}
+
+@Composable
+private fun DetailPage.headerLines(trackCount: Int, playtime: String? = null): Pair<String, String> {
+    val (credit, kind, year) = parseDetailSubtitle(subtitle)
     val localKind = when {
         LocalGroups.isArtist(browseId) -> stringResource(R.string.artist)
         LocalGroups.isDirectory(browseId) -> stringResource(R.string.folder)
