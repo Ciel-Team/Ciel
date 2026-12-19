@@ -28,6 +28,7 @@ import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -76,7 +77,9 @@ open class DiscordWebSocket(
 
     private val supervisor = SupervisorJob()
 
-    override val coroutineContext: CoroutineContext = supervisor + Dispatchers.Default
+    // Gateway work runs on its own scope; a failure there must end the socket, never the app.
+    override val coroutineContext: CoroutineContext = supervisor + Dispatchers.Default +
+        CoroutineExceptionHandler { _, e -> logger.warning("Gateway: ${e.message}") }
 
     private var connectionLoop: Job? = null
 
@@ -125,6 +128,7 @@ open class DiscordWebSocket(
         while (currentCoroutineContext().isActive && !closed) {
             val url = resumeGatewayUrl ?: gatewayUrl
             var connected = false
+            var fatal = false
             try {
                 logger.info("Connecting to Discord Gateway at $url")
                 val session = client.webSocketSession(url) {
@@ -145,6 +149,7 @@ open class DiscordWebSocket(
                     }
                 }
                 val reason = session.closeReason.await()
+                fatal = reason?.code in FATAL_CLOSE_CODES
                 logger.warning(
                     "Gateway closed with code: ${reason?.code}, reason: ${reason?.message}",
                 )
@@ -157,6 +162,13 @@ open class DiscordWebSocket(
             }
 
             if (closed) break
+
+            if (fatal) {
+                // Bad token or intents: retrying cannot succeed. The next presence push starts a fresh loop.
+                logger.warning("Gateway: closed for good; not reconnecting")
+                forgetSession()
+                break
+            }
 
             if (!connected) forgetSession()
 
@@ -310,7 +322,15 @@ open class DiscordWebSocket(
                     return@launch
                 }
                 awaitingAck = true
-                sendHeartBeat()
+                try {
+                    sendHeartBeat()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // The socket closed between the isActive check and the write.
+                    dropSocket("heartbeat could not be sent: ${e.message}")
+                    return@launch
+                }
                 delay(interval)
             }
         }
@@ -408,6 +428,9 @@ open class DiscordWebSocket(
         private val SESSION_WAIT_TIMEOUT = 20.seconds
 
         private val CLOSE_TIMEOUT = 2.seconds
+
+        // Authentication failed, invalid shard, sharding required, invalid API version, invalid or disallowed intents.
+        private val FATAL_CLOSE_CODES = setOf<Short>(4004, 4010, 4011, 4012, 4013, 4014)
     }
 }
 
