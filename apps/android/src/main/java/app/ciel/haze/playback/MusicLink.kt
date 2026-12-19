@@ -1,10 +1,14 @@
 package app.ciel.haze.playback
 
-import app.ciel.haze.data.links.CielShareLinks
 import android.app.SearchManager
 import android.content.Intent
 import android.net.Uri
 import android.provider.MediaStore
+import app.ciel.haze.data.ai.AiMusic
+import app.ciel.haze.data.canvas.AppleArtistArtRepository
+import app.ciel.haze.data.canvas.CanvasRepository
+import app.ciel.haze.data.links.CielShareLinks
+import app.ciel.haze.data.model.Song
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,16 +34,19 @@ object MusicLink {
 
     val pending: StateFlow<LinkRequest?> = _pending.asStateFlow()
 
-    fun shareUrl(song: app.ciel.haze.data.model.Song): String {
-        return if (song.localUri == null && song.localPath == null &&
-            app.ciel.haze.data.ai.AiMusic.isYouTubeId(song.videoId)
-        ) {
-            CielShareLinks.watch(song.videoId)
+    // Discord buttons and canvas submissions use the short, canonical URL.
+    fun shareUrl(song: Song, preview: Boolean = false): String {
+        return if (song.localUri == null && song.localPath == null && AiMusic.isYouTubeId(song.videoId)) {
+            if (preview) CielShareLinks.song(song, CanvasRepository.cached(song)?.url)
+            else CielShareLinks.watch(song.videoId)
         } else {
             val query = listOf(song.title, song.artist).filter { it.isNotBlank() }.joinToString(" ")
             CielShareLinks.search(query)
         }
     }
+
+    fun artistShareUrl(id: String, title: String, thumbnailUrl: String?): String =
+        CielShareLinks.artist(id, title, AppleArtistArtRepository.cached(id)?.heroUrl ?: thumbnailUrl)
 
     fun consume(intent: Intent?): Boolean {
         if (intent == null || intent.getBooleanExtra(EXTRA_CONSUMED, false)) return false
