@@ -52,6 +52,17 @@ class CielShareLinksTest {
         )
     }
 
+    @Test fun playlistsDescribeThemselvesWithoutASignedCoverThatWouldNotLoad() {
+        assertEquals(
+            "https://ciel.party/playlist?list=PL1&title=Late%20night&by=haze&art=https%3A%2F%2Fi.scdn.co%2Fimage%2Fcover",
+            CielShareLinks.playlist("VLPL1", "Late night", "haze", "https://i.scdn.co/image/cover"),
+        )
+        assertEquals(
+            "https://ciel.party/playlist?list=PL1&title=Mix",
+            CielShareLinks.playlist("PL1", "Mix", null, "https://i.ytimg.com/pl_c/PL1/studio_square_thumbnail.jpg?sqp=a&rs=b"),
+        )
+    }
+
     @Test fun privateOrMalformedArtworkAndNonCatalogAlbumIdsAreOmitted() {
         for (art in listOf(
             "content://device/cover", "file:///home/cover.jpg", "http://i.ytimg.com/cover",

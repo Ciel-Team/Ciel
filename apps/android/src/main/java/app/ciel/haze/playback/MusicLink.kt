@@ -9,6 +9,7 @@ import app.ciel.haze.data.canvas.AppleArtistArtRepository
 import app.ciel.haze.data.canvas.CanvasRepository
 import app.ciel.haze.data.links.CielShareLinks
 import app.ciel.haze.data.model.Song
+import app.ciel.haze.ui.screens.parseDetailSubtitle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,6 +48,17 @@ object MusicLink {
 
     fun artistShareUrl(id: String, title: String, thumbnailUrl: String?): String =
         CielShareLinks.artist(id, title, AppleArtistArtRepository.cached(id)?.heroUrl ?: thumbnailUrl)
+
+    fun playlistShareUrl(id: String, title: String, subtitle: String, thumbnailUrl: String?, songs: List<Song>): String {
+        // The subtitle can also hold counts such as "23 songs" or "1.2M views".
+        val creator = parseDetailSubtitle(subtitle).credit.split(", ")
+            .filterNot(COUNT::containsMatchIn).joinToString(", ")
+        val cover = thumbnailUrl?.takeUnless { "/pl_c/" in it } ?: songs.firstOrNull()?.thumbnailUrl
+        return CielShareLinks.playlist(id, title, creator, cover)
+    }
+
+    // Counts continue in lower case, unlike a name such as "50 Cent".
+    private val COUNT = Regex("""^\d\S*\s\p{Ll}""")
 
     fun consume(intent: Intent?): Boolean {
         if (intent == null || intent.getBooleanExtra(EXTRA_CONSUMED, false)) return false

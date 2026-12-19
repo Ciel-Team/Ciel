@@ -4582,7 +4582,9 @@ private fun CielApp(
                                         .ifBlank { target.songs.firstOrNull()?.artist.orEmpty() },
                                     artwork = target.thumbnailUrl ?: target.songs.firstOrNull()?.thumbnailUrl,
                                 )
-                                BrowseType.PLAYLIST -> CielShareLinks.playlist(id)
+                                BrowseType.PLAYLIST -> MusicLink.playlistShareUrl(
+                                    id, target.title, target.subtitle, target.thumbnailUrl, target.songs,
+                                )
                                 BrowseType.OTHER -> CielShareLinks.browse(id)
                             }
                             val sendIntent = Intent(Intent.ACTION_SEND).apply {

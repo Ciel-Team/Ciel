@@ -10,7 +10,9 @@ object CielShareLinks {
     const val ORIGIN = "https://ciel.party"
 
     fun watch(videoId: String) = "$ORIGIN/watch?v=${encode(videoId)}"
-    fun playlist(id: String) = "$ORIGIN/playlist?list=${encode(id.removePrefix("VL"))}"
+    /** Private playlists cannot be looked up by the website, so the link describes them. */
+    fun playlist(id: String, title: String = "", by: String? = null, artwork: String? = null): String =
+        "$ORIGIN/playlist?list=${encode(id.removePrefix("VL"))}".preview(title, by, artwork.cover())
     fun browse(id: String) = "$ORIGIN/browse/${encode(id)}"
     fun channel(id: String) = "$ORIGIN/channel/${encode(id)}"
     fun search(query: String) = "$ORIGIN/search?q=${encode(query)}"
@@ -47,6 +49,8 @@ object CielShareLinks {
     // Only expose public catalogue art. Private image URLs and request parameters stay on-device.
     private fun publicArt(artwork: String?): String? {
         val url = artwork?.substringBefore('?')?.substringBefore('#') ?: return null
+        // Custom playlist covers only load with YouTube's signature, which was just dropped.
+        if (url.startsWith(SIGNED_COVER)) return null
         return url.takeIf { it.length <= 512 && ART.matches(it) && !VIDEO.containsMatchIn(it) }
     }
 
@@ -75,6 +79,7 @@ object CielShareLinks {
     private fun String.label() = replace(WHITESPACE, " ").trim().take(120).dropLastWhile { it.isHighSurrogate() }
 
     private val WHITESPACE = Regex("""[\s\u0000-\u001F\u007F]+""")
+    private const val SIGNED_COVER = "https://i.ytimg.com/pl_c/"
     private val ALBUM_ID = Regex("""MPREb_[A-Za-z0-9_-]{1,122}""")
     private val ART = Regex(
         """https://(?:(?:lh3|yt3)\.googleusercontent\.com|yt3\.ggpht\.com|i\.ytimg\.com|img\.youtube\.com|""" +

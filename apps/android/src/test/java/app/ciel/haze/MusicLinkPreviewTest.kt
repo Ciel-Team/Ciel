@@ -35,6 +35,21 @@ class MusicLinkPreviewTest {
         )
     }
 
+    @Test fun playlistUsesItsCreatorAndFallsBackToTheFirstSongCover() {
+        assertEquals(
+            "https://ciel.party/playlist?list=PL1&title=Mix&by=haze&art=https%3A%2F%2Fi.scdn.co%2Fimage%2Ffirst",
+            MusicLink.playlistShareUrl(
+                "VLPL1", "Mix", "Playlist • haze • 23 songs • 1.2M views • 2026",
+                "https://i.ytimg.com/pl_c/PL1/studio_square_thumbnail.jpg?sqp=a&rs=b",
+                listOf(song.copy(thumbnailUrl = "https://i.scdn.co/image/first")),
+            ),
+        )
+        assertEquals(
+            "https://ciel.party/playlist?list=PL1&title=Mix&by=50%20Cent",
+            MusicLink.playlistShareUrl("PL1", "Mix", "50 Cent", null, emptyList()),
+        )
+    }
+
     @Test fun albumCreditMatchesTheDetailHeader() {
         assertEquals("Artist", parseDetailSubtitle("Album • Artist · 2025").credit)
         assertEquals("", parseDetailSubtitle("Single · 2026").credit)
