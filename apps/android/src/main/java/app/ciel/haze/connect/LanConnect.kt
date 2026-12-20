@@ -391,6 +391,8 @@ object LanConnect {
         scope.launch {
             val started = listOf(ConnectProtocol.DEFAULT_PORT, 0).firstNotNullOfOrNull { candidate ->
                 runCatching {
+                    // CIO binds on its own coroutine, where a taken port crashes the app: fail here instead.
+                    java.net.ServerSocket(candidate).close()
                     embeddedServer(CIO, port = candidate, host = "0.0.0.0") {
                         install(WebSockets) {
                             pingPeriod = 10.seconds

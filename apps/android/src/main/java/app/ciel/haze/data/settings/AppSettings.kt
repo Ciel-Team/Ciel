@@ -242,7 +242,7 @@ object AppSettings {
 
     val performanceRefreshRate = MutableStateFlow(DEFAULT_PERFORMANCE_REFRESH_RATE)
 
-    val stopOnTaskRemoved = MutableStateFlow(true)
+    val stopOnTaskRemoved = MutableStateFlow(false)
 
     val hideVolumeBar = MutableStateFlow(false)
 
@@ -689,7 +689,7 @@ object AppSettings {
         performanceRefreshRate.value = normalizePerformanceRefreshRate(
             prefs.getInt(KEY_PERFORMANCE_REFRESH_RATE, DEFAULT_PERFORMANCE_REFRESH_RATE),
         )
-        stopOnTaskRemoved.value = prefs.getBoolean(KEY_STOP_ON_TASK_REMOVED, true)
+        stopOnTaskRemoved.value = prefs.getBoolean(KEY_STOP_ON_TASK_REMOVED, false)
         hideVolumeBar.value = prefs.getBoolean(KEY_HIDE_VOLUME_BAR, false)
         hidePlayerHandle.value = prefs.getBoolean(KEY_HIDE_PLAYER_HANDLE, false)
         miniPlayerPrevious.value = prefs.getBoolean(KEY_MINI_PLAYER_PREVIOUS, false)
