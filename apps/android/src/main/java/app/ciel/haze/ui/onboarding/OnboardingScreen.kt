@@ -179,6 +179,7 @@ fun OnboardingScreen(
                     ConnectPage(onBack = back, onSignIn = onSignIn, onSkip = next)
                 }
                 WelcomePage.TASTE -> OnboardingPage { TastePage(onBack = back, onNext = next, last = last) }
+                WelcomePage.ARTISTS -> OnboardingPage { ArtistsPage(onBack = back, onNext = next, last = last) }
                 WelcomePage.IMPORT -> OnboardingPage { ImportPage(onBack = back, onFinish = onFinish) }
             }
         }
@@ -189,6 +190,7 @@ private enum class WelcomePage {
     NAME,
     CONNECT,
     TASTE,
+    ARTISTS,
     IMPORT,
 }
 
@@ -539,7 +541,7 @@ private fun ColumnScope.ConnectPage(
 }
 
 @Composable
-private fun Title(text: String) {
+internal fun Title(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.displayLarge.copy(
@@ -643,7 +645,7 @@ internal fun PillButton(
 }
 
 @Composable
-private fun BackButton(onClick: () -> Unit) {
+internal fun BackButton(onClick: () -> Unit) {
     Box(
         Modifier
             .size(40.dp)

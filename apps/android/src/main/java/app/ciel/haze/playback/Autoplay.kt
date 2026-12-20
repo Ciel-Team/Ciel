@@ -70,7 +70,10 @@ suspend fun loadAutoplayTracks(
         val fallback = SourceFeeds.continuation(seedSong, existing, limit)
         if (fallback.isNotEmpty()) return Result.success(fallback.map { it.asQueueEntry(QueueTier.AUTOPLAY) })
     }
-    val related = radio.getOrElse { return Result.failure(it) }
+    val related = QueueBuilder.varyStart(
+        radio.getOrElse { return Result.failure(it) },
+        queuedIds = existing.mapTo(HashSet()) { it.videoId } + seed,
+    )
     val extra = QueueBuilder.extend(existing, related, limit, preferVideos = videos)
     if (extra.isEmpty()) return Result.success(emptyList())
 

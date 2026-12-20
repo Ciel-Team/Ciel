@@ -9,9 +9,11 @@ import app.ciel.haze.data.model.AccountChannel
 import app.ciel.haze.data.model.isExactArtistMatch
 import app.ciel.haze.data.model.normalizedArtistName
 import app.ciel.haze.data.model.ArtistPage
+import app.ciel.haze.data.model.BrowseItem
 import app.ciel.haze.data.model.BrowseType
 import app.ciel.haze.data.model.HomeFeed
 import app.ciel.haze.data.model.HomeShelf
+import app.ciel.haze.data.model.ShelfLayout
 import app.ciel.haze.data.model.KeyedMix
 import app.ciel.haze.data.model.LibraryPage
 import app.ciel.haze.data.model.LibraryState
@@ -116,15 +118,16 @@ object YtMusicRepository {
     suspend fun home(chipParams: String? = null): Result<HomeFeed> =
         call(if (chipParams == null) "home" else "home:chip") {
             val countries = ContentCountries.effective
+            val withoutFiller = chipParams == null && Innertube.cookie == null
             val feeds = regional(countries) { country ->
                 val response = Innertube.browse("FEmusic_home", chipParams, region = country)
                 HomeFeed(
-                    shelves = InnertubeParser.parseHome(response),
+                    shelves = InnertubeParser.parseHome(response, withoutGuestFiller = withoutFiller),
                     continuation = InnertubeParser.continuationToken(response),
                     chips = InnertubeParser.parseHomeChips(response),
                 )
             }
-            AiMusic.visible(HomeFeed(
+            clean(HomeFeed(
                 shelves = feeds.flatMap { (country, feed) -> labelCountry(feed.shelves, country, countries.size > 1) },
                 continuation = if (countries.size == 1) feeds.first().second.continuation else
                     regionTokens(feeds.mapNotNull { (country, feed) -> feed.continuation?.let { country to it } }),
@@ -137,23 +140,65 @@ object YtMusicRepository {
     suspend fun homeSupplement(browseId: String): Result<List<HomeShelf>> = call("home:$browseId") {
         val countries = ContentCountries.effective
         regional(countries) { country ->
-            InnertubeParser.parseHome(Innertube.browse(browseId, region = country))
+            // Explore's chart playlist is its Trending shelf; Apple's worldwide chart replaces it.
+            InnertubeParser.parseHome(Innertube.browse(browseId, region = country), withoutChartPlaylists = browseId == "FEmusic_explore")
         }.flatMap { (country, shelves) -> labelCountry(shelves, country, countries.size > 1) }
             .let(AiMusic::visibleShelves)
+            .let(FeedQuality::shelves)
     }
 
+    /** Apple Music's most-played albums worldwide, as YT Music albums; empty when too few match. */
+    suspend fun topAlbums(title: String): Result<List<HomeShelf>> = call("home:topAlbums") {
+        AppleCharts.topAlbums().takeIf { it.size >= MIN_CHART_ITEMS }
+            ?.let { AiMusic.visibleShelves(listOf(HomeShelf(title, it))) }
+            .orEmpty()
+    }
+
+    /** Apple Music's most-played songs across several countries, as YT Music songs. Replaces YouTube's Trending. */
+    suspend fun trendingWorldwide(title: String): Result<List<HomeShelf>> = call("home:trendingWorldwide") {
+        AppleCharts.globalSongs().takeIf { it.size >= MIN_CHART_ITEMS }
+            ?.let { AiMusic.visibleShelves(listOf(HomeShelf(title, it, layout = ShelfLayout.LIST))) }
+            .orEmpty()
+    }
+
+    /** Apple Music's top charting artists (global stars, then the user's country) as YT Music artists, for onboarding. */
+    suspend fun topArtists(limit: Int): Result<List<BrowseItem>> = call("home:topArtists") {
+        AppleCharts.topArtists(limit, ContentCountries.primary).map { BrowseItem(it.browseId!!, it.title, it.subtitle, it.thumbnailUrl, BrowseType.ARTIST) }
+    }
+
+    /** Artist search without fan channels and same-name lookalikes; English so the audience labels can be read. */
+    suspend fun searchArtists(query: String): Result<List<BrowseItem>> = call("search:artistPicker") {
+        InnertubeParser.parseSearchPage(Innertube.search(query, SearchFilter.ARTISTS.params, language = "en")).rows
+            .mapNotNull { (it as? SearchResult.Browse)?.item?.takeIf { item -> item.type == BrowseType.ARTIST } }
+            .let(FeedQuality::establishedArtists)
+    }
+
+    private const val MIN_CHART_ITEMS = 5
+
+    // FEmusic_new_releases is left out: its albums shelf is dropped and its videos repeat Explore's "New music videos".
     val HOME_SUPPLEMENT_BROWSE_IDS = listOf(
-        "FEmusic_new_releases",
         "FEmusic_explore",
     )
 
     private const val REGION_TOKEN_PREFIX = "ciel-regions:"
 
-    suspend fun moreHome(token: String): Result<HomeFeed> = call("home:more") {
+    /** [chip] pages keep YouTube's playlist rows: they are what a mood chip is for. */
+    suspend fun moreHome(token: String, chip: Boolean = false): Result<HomeFeed> = call("home:more") {
+        // A page of nothing but filtered shelves would end Home's paging, so read on to the next one.
+        var page = morePage(token, chip)
+        repeat(MAX_EMPTY_PAGES) {
+            val next = page.continuation?.takeIf { page.shelves.isEmpty() } ?: return@call page
+            page = morePage(next, chip)
+        }
+        page
+    }
+
+    private suspend fun morePage(token: String, chip: Boolean): HomeFeed {
+        val withoutFiller = !chip && Innertube.cookie == null
         if (!token.startsWith(REGION_TOKEN_PREFIX)) {
             val response = Innertube.browseContinuation(token)
-            return@call AiMusic.visible(HomeFeed(
-                shelves = InnertubeParser.parseHomeContinuation(response),
+            return clean(HomeFeed(
+                shelves = InnertubeParser.parseHomeContinuation(response, withoutFiller),
                 continuation = InnertubeParser.continuationToken(response),
             ))
         }
@@ -161,13 +206,17 @@ object YtMusicRepository {
         require(tokens.isNotEmpty())
         val pages = regional(tokens.map { it.first }) { country ->
             val response = Innertube.browseContinuation(tokens.first { it.first == country }.second, country)
-            InnertubeParser.parseHomeContinuation(response) to InnertubeParser.continuationToken(response)
+            InnertubeParser.parseHomeContinuation(response, withoutFiller) to InnertubeParser.continuationToken(response)
         }
-        AiMusic.visible(HomeFeed(
+        return clean(HomeFeed(
             shelves = pages.flatMap { (country, page) -> labelCountry(page.first, country, ContentCountries.effective.size > 1) },
             continuation = regionTokens(pages.mapNotNull { (country, page) -> page.second?.let { country to it } }),
         ))
     }
+
+    private const val MAX_EMPTY_PAGES = 4
+
+    private fun clean(feed: HomeFeed): HomeFeed = AiMusic.visible(feed).let { it.copy(shelves = FeedQuality.shelves(it.shelves)) }
 
     private suspend fun recentlyPlayed(): HomeShelf? {
         val ytSongs = if (Innertube.cookie != null) {
@@ -205,6 +254,10 @@ object YtMusicRepository {
     private const val HISTORY_SHARE_MS = 5_000L
 
     suspend fun history(): Result<List<Song>> = call("history") { fetchHistory() }
+
+    /** The signed-in account's YouTube Music history, newest first; empty when signed out or on failure. */
+    suspend fun accountHistory(): List<Song> =
+        if (Innertube.cookie == null) emptyList() else history().getOrNull().orEmpty()
 
     suspend fun recents(): Result<List<Song>> = call("recents") {
         if (Innertube.cookie != null) {
@@ -271,7 +324,9 @@ object YtMusicRepository {
         excludeSongIds: Set<String> = emptySet(),
         shelves: List<HomeShelf>? = null,
     ): Result<List<Song>> = call("quickPicks") {
-        val home = shelves ?: runCatching { InnertubeParser.parseHome(Innertube.browse("FEmusic_home")) }.getOrDefault(emptyList())
+        val home = FeedQuality.shelves(
+            shelves ?: runCatching { InnertubeParser.parseHome(Innertube.browse("FEmusic_home")) }.getOrDefault(emptyList()),
+        )
 
         val fromHome = quickPicksFromHome(home, excludeSongIds)
         if (fromHome.size >= MIN_QUICK_PICKS) return@call fromHome
@@ -292,7 +347,7 @@ object YtMusicRepository {
         val uniqueAllHome = (fromHome + allHomeTrackSongs.filterNot { it.videoId in excludeSongIds }).distinctBy { it.videoId }
         if (uniqueAllHome.size >= MIN_QUICK_PICKS) return@call uniqueAllHome
 
-        val explore = runCatching { shelvesOf("FEmusic_new_releases") }.getOrDefault(emptyList())
+        val explore = FeedQuality.shelves(runCatching { shelvesOf("FEmusic_new_releases") }.getOrDefault(emptyList()))
         val exploreSongs = explore.flatMap { shelf ->
             shelf.items.mapNotNull { item ->
                 item.videoId?.takeUnless { it in excludeSongIds }?.let { vid ->
@@ -310,7 +365,7 @@ object YtMusicRepository {
         if (topped.isNotEmpty()) return@call topped
 
         allHomeTrackSongs.ifEmpty { exploreSongs }
-    }.map(AiMusic::visible)
+    }.map(AiMusic::visible).map { FeedQuality.songs(it) }
 
     private const val HISTORY = "FEmusic_history"
     const val RECENT_TITLE = "Recents"
@@ -541,7 +596,10 @@ object YtMusicRepository {
 
     suspend fun radio(videoId: String, preferVideo: Boolean = false): Result<List<Song>> =
         call("radio:$videoId:$preferVideo") {
-            AiMusic.visible(InnertubeParser.parseWatchQueue(Innertube.next(videoId), preferVideo = preferVideo))
+            FeedQuality.songs(
+                AiMusic.visible(InnertubeParser.parseWatchQueue(Innertube.next(videoId), preferVideo = preferVideo)),
+                keepVideoId = videoId,
+            )
         }
 
     suspend fun findArtistPageId(name: String): Result<String?> = call("artistByName:$name") {

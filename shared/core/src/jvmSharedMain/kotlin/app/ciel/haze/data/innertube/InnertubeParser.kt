@@ -147,14 +147,25 @@ object InnertubeParser {
         )
     }
 
-    fun parseHome(response: JsonObject): List<HomeShelf> {
+    /**
+     * [withoutChartPlaylists] drops carousels whose "More" opens a playlist: on Explore, that is the Trending chart.
+     * [withoutGuestFiller] drops YouTube's regional defaults that Ciel's own shelves replace (see [isGuestFiller]).
+     */
+    fun parseHome(
+        response: JsonObject,
+        withoutChartPlaylists: Boolean = false,
+        withoutGuestFiller: Boolean = false,
+    ): List<HomeShelf> {
         val sections = response.o("contents")
             .o("singleColumnBrowseResultsRenderer").a("tabs")?.firstOrNull()
             .o("tabRenderer").o("content").o("sectionListRenderer").a("contents")
             .orEmpty()
 
         return sections.mapNotNull { section ->
-            section.o("musicCarouselShelfRenderer")?.let(::carouselShelf)
+            section.o("musicCarouselShelfRenderer")
+                ?.takeUnless { withoutChartPlaylists && it.morePageType() == "MUSIC_PAGE_TYPE_PLAYLIST" }
+                ?.takeUnless { withoutGuestFiller && it.isGuestFiller() }
+                ?.let(::carouselShelf)
                 ?: section.o("musicShelfRenderer")?.let(::plainShelf)
         }
     }
@@ -208,12 +219,13 @@ object InnertubeParser {
         }
     }
 
-    fun parseHomeContinuation(root: JsonElement): List<HomeShelf> {
+    fun parseHomeContinuation(root: JsonElement, withoutGuestFiller: Boolean = false): List<HomeShelf> {
         val out = mutableListOf<HomeShelf>()
         fun walk(node: JsonElement) {
             when (node) {
                 is JsonObject -> {
                     (node["musicCarouselShelfRenderer"] as? JsonObject)
+                        ?.takeUnless { withoutGuestFiller && it.isGuestFiller() }
                         ?.let(::carouselShelf)?.let(out::add)
                     (node["musicShelfRenderer"] as? JsonObject)
                         ?.let(::plainShelf)?.let(out::add)
@@ -227,16 +239,46 @@ object InnertubeParser {
         return out
     }
 
+    /**
+     * What signed-out Home is padded with: song lists played with "Play all" ("Song mixes", "Trending songs for you")
+     * and editorial playlist rows with no "More" ("Cosy season", "Old School Romance"). Both are the same regional
+     * picks for everyone; Ciel's Quick picks and history shelves take their place.
+     */
+    private fun JsonObject.isGuestFiller(): Boolean {
+        val more = o("header").o("musicCarouselShelfBasicHeaderRenderer").o("moreContentButton").o("buttonRenderer")
+            .o("navigationEndpoint")
+        if (more.o("watchEndpoint") != null) return true
+        val items = a("contents").orEmpty()
+        return more == null && items.isNotEmpty() && items.all {
+            it.o("musicTwoRowItemRenderer").o("navigationEndpoint").o("browseEndpoint")
+                .o("browseEndpointContextSupportedConfigs").o("browseEndpointContextMusicConfig")
+                .s("pageType") == "MUSIC_PAGE_TYPE_PLAYLIST"
+        }
+    }
+
+    private fun JsonObject.morePageType(): String? =
+        o("header").o("musicCarouselShelfBasicHeaderRenderer").o("moreContentButton").o("buttonRenderer")
+            .o("navigationEndpoint").o("browseEndpoint").o("browseEndpointContextSupportedConfigs")
+            .o("browseEndpointContextMusicConfig").s("pageType")
+
     private fun carouselShelf(carousel: JsonObject): HomeShelf? {
         val header = carousel.o("header").o("musicCarouselShelfBasicHeaderRenderer")
+        // YouTube's newest albums & singles, mostly fresh distributor uploads in some regions; Apple's chart replaces it.
+        if (header.o("moreContentButton").o("buttonRenderer").o("navigationEndpoint")
+                .o("browseEndpoint").s("browseId") == NEW_ALBUMS_BROWSE_ID
+        ) return null
         val title = header.o("title").runs()
+        // "Trending songs for you" is YouTube's regional mass-market chart (Apple's "Trending worldwide" replaces it);
+        // "From the community" is low-view playlists by random accounts, shown to signed-in users.
+        // shortcut: matches the English titles only (the shelves look like others otherwise), add translations if other locales see them.
+        if (DROPPED_SHELF_TITLES.any { title.equals(it, ignoreCase = true) }) return null
         val strapline = header.o("strapline").runs()
         val contents = carousel.a("contents").orEmpty()
         val parsed = contents.mapNotNull { item ->
             parseTwoRowItem(item.o("musicTwoRowItemRenderer"))
                 ?: parseResponsiveListItem(item.o("musicResponsiveListItemRenderer"))
                     ?.let { song ->
-                        ShelfItem(song.title, song.artist, song.thumbnailUrl, song.videoId, null, isVideo = song.isVideo)
+                        ShelfItem(song.title, song.artist, song.thumbnailUrl, song.videoId, null, isVideo = song.isVideo, isUgc = song.isUgc)
                     }
                 ?: parseArtistRow(item.o("musicResponsiveListItemRenderer"))
         }
@@ -251,7 +293,7 @@ object InnertubeParser {
         val title = shelf.o("title").runs()
         val items = shelf.a("contents").orEmpty().mapNotNull {
             parseResponsiveListItem(it.o("musicResponsiveListItemRenderer"))
-        }.map { ShelfItem(it.title, it.artist, it.thumbnailUrl, it.videoId, null, isVideo = it.isVideo) }
+        }.map { ShelfItem(it.title, it.artist, it.thumbnailUrl, it.videoId, null, isVideo = it.isVideo, isUgc = it.isUgc) }
         if (items.isEmpty()) return null
         val shelfTitle = title.ifBlank { "For you" }
         return HomeShelf(shelfTitle, items, layout = shelfLayoutFor(shelfTitle, items, fromList = true))
@@ -550,6 +592,7 @@ object InnertubeParser {
             isPodcast = episode,
             isExplicit = renderer.hasExplicitBadge(),
             feedbackToken = extractFeedbackToken(renderer),
+            isUgc = renderer.musicVideoType() == MUSIC_VIDEO_TYPE_UGC,
         )
     }
 
@@ -963,6 +1006,7 @@ object InnertubeParser {
             isVideo = byline.any { it.contains("views", ignoreCase = true) },
             isPodcast = renderer.musicVideoType() == MUSIC_VIDEO_TYPE_PODCAST_EPISODE,
             isExplicit = renderer.hasExplicitBadge(),
+            isUgc = renderer.musicVideoType() == MUSIC_VIDEO_TYPE_UGC,
         )
     }
 
@@ -1160,6 +1204,7 @@ object InnertubeParser {
             videoId = videoId,
             browseId = resolvedBrowseId,
             isVideo = isVideo,
+            isUgc = resolvedBrowseId == null && renderer.musicVideoType() == MUSIC_VIDEO_TYPE_UGC,
         )
     }
 
@@ -1196,6 +1241,9 @@ object InnertubeParser {
         "musicDetailHeaderRenderer",
     )
     private val HEADER_CREDIT_LINES = listOf("straplineTextOne", "subtitle")
+    private const val NEW_ALBUMS_BROWSE_ID = "FEmusic_new_releases_albums"
+    private val DROPPED_SHELF_TITLES = listOf("Trending songs for you", "From the community")
+
     private val TYPE_WORDS = setOf(
         "song", "video", "album", "single", "ep", "artist",
         "playlist", "podcast", "episode",

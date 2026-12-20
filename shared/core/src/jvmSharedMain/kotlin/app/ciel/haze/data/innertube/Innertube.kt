@@ -101,6 +101,15 @@ object Innertube {
     @Volatile
     private var visitorDataIsSessionBound = false
 
+    /** Told each new guest visitor id, so the app can keep it across restarts and recommendations can build up. */
+    @Volatile
+    var onGuestVisitorData: ((String) -> Unit)? = null
+
+    /** A guest visitor id kept from an earlier run. Ignored once signed in: a session brings its own. */
+    fun restoreGuestVisitorData(value: String) {
+        if (cookie == null && visitorData == null && VISITOR_DATA.matches(value)) visitorData = value
+    }
+
     suspend fun ensureVisitorData(refresh: Boolean = false): String? {
         if (!refresh && visitorData != null) return visitorData
         runCatching { fetchVisitorData() }
@@ -110,6 +119,7 @@ object Innertube {
                 if (refresh || !visitorDataIsSessionBound) {
                     visitorData = it
                     visitorDataIsSessionBound = false
+                    if (cookie == null) onGuestVisitorData?.invoke(it)
                 }
             }
         return visitorData
@@ -436,14 +446,14 @@ object Innertube {
         put("params", Base64.getEncoder().encodeToString(bytes))
     }
 
-    suspend fun search(query: String, params: String? = null, anonymous: Boolean = true): JsonObject =
+    suspend fun search(query: String, params: String? = null, anonymous: Boolean = true, language: String? = null): JsonObject =
         if (anonymous) {
-            postMusicAnonymous("search", region = searchRegion) {
+            postMusicAnonymous("search", region = searchRegion, language = language) {
                 put("query", query)
                 params?.let { put("params", it) }
             }
         } else {
-            postMusic("search", region = searchRegion) {
+            postMusic("search", region = searchRegion, language = language) {
                 put("query", query)
                 params?.let { put("params", it) }
             }
@@ -800,6 +810,7 @@ object Innertube {
         clientId: String = WEB_REMIX_CLIENT_ID,
         clientName: String = "WEB_REMIX",
         clientVersion: String = webRemixVersion,
+        language: String? = null,
         bodyExtras: JsonObjectBuilder.() -> Unit,
     ): JsonObject {
         return withRetry {
@@ -812,7 +823,7 @@ object Innertube {
                 header("X-YouTube-Client-Name", clientId)
                 header("X-YouTube-Client-Version", clientVersion)
                 header("Accept-Language", acceptLanguageHeader)
-                parameter("hl", currentLanguage)
+                parameter("hl", language ?: currentLanguage)
                 visitorData?.let { header("X-Goog-Visitor-Id", it) }
                 setBody(
                     buildJsonObject {
@@ -820,7 +831,7 @@ object Innertube {
                             putJsonObject("client") {
                                 put("clientName", clientName)
                                 put("clientVersion", clientVersion)
-                                put("hl", currentLanguage)
+                                put("hl", language ?: currentLanguage)
                                 region?.let { put("gl", it) }
                                 visitorData?.let { put("visitorData", it) }
                             }
