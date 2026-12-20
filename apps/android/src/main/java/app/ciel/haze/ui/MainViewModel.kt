@@ -24,12 +24,14 @@ import app.ciel.haze.data.LocalMediaRepository
 import app.ciel.haze.data.LikeState
 import app.ciel.haze.data.YtMusicRepository
 import app.ciel.haze.data.YouTubeSearch
+import app.ciel.haze.data.PersonalFeed
 import app.ciel.haze.data.TopPicks
 import app.ciel.haze.data.AppleArtistPhotos
 import app.ciel.haze.data.model.ArtistRef
 import app.ciel.haze.data.model.TopPick
 import app.ciel.haze.data.stats.ListeningStats
 import app.ciel.haze.data.stats.ReplayPeriod
+import app.ciel.haze.data.stats.TasteProfile
 import android.util.Log
 import java.io.File
 import java.time.LocalDate
@@ -187,7 +189,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val explore: StateFlow<UiState<List<MoodGenreSection>>> = _explore.asStateFlow()
 
     private val _exploreReleases = MutableStateFlow<List<HomeShelf>>(emptyList())
-    val exploreReleases: StateFlow<List<HomeShelf>> = _exploreReleases.withoutAi(AiMusic::visibleShelves)
+    // Radios of the listener's seeds that Home has no room for, shown above Explore's chart shelves.
+    private val _explorePersonal = MutableStateFlow<List<HomeShelf>>(emptyList())
+    val exploreReleases: StateFlow<List<HomeShelf>> =
+        combine(_explorePersonal, _exploreReleases, AiMusicStore.revision) { personal, releases, _ ->
+            AiMusic.visibleShelves(personal + releases)
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private val _recentStations = MutableStateFlow<List<ShelfItem>>(emptyList())
     val recentStations: StateFlow<List<ShelfItem>> = _recentStations.withoutAi { items -> items.filterNot(AiMusic::hides) }
@@ -1250,6 +1257,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 loadExplore()
             }
         }
+        viewModelScope.launch {
+            // Home loads behind onboarding; the artists picked there seed the personal shelves.
+            TasteProfile.seedArtists.drop(1).collect { loadHome() }
+        }
         startSearchPipeline()
         viewModelScope.launch {
             SourceRegistry.configs
@@ -1457,8 +1468,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun fetchExplore() {
         val countries = ContentCountries.effective
         viewModelScope.launch {
+            val topAlbums = async { YtMusicRepository.topAlbums(text(R.string.home_top_albums)).getOrNull().orEmpty() }
             YtMusicRepository.homeSupplement("FEmusic_new_releases").onSuccess {
-                if (countries == ContentCountries.effective) _exploreReleases.value = it
+                if (countries == ContentCountries.effective) _exploreReleases.value = topAlbums.await() + it
             }
         }
         val state = YtMusicRepository.moodAndGenres().fold(
@@ -1535,7 +1547,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         clearHomeChip()
         _homeLoadingMore.value = false
         _homeRecentlyPlayedLoading.value = _signedIn.value
-        _homePendingShelves.value = 1 + YtMusicRepository.HOME_SUPPLEMENT_BROWSE_IDS.size
+        _homePendingShelves.value = 3 + YtMusicRepository.HOME_SUPPLEMENT_BROWSE_IDS.size
         loadTopPicks(identity, rebuild = false)
         viewModelScope.launch {
             launch {
@@ -1568,6 +1580,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         .onFailure {
                             if (isCurrentHomeLoad(identity, generation)) _homeRecentlyPlayedLoading.value = false
                         }
+                }
+            }
+            launch {
+                val personal = personalShelves()
+                // After YouTube's first page: Top Picks reads that page and must not see only these.
+                _home.first { it !is UiState.Loading }
+                if (personal.isNotEmpty() && isCurrentHomeLoad(identity, generation)) {
+                    publishHomeShelves(personal, prepend = true)
+                }
+            }
+            launch {
+                try {
+                    YtMusicRepository.trendingWorldwide(text(R.string.home_trending_worldwide)).onSuccess { shelves ->
+                        if (isCurrentHomeLoad(identity, generation)) publishHomeShelves(shelves)
+                    }
+                } finally {
+                    homeShelfRequestSettled(identity, generation)
+                }
+            }
+            launch {
+                try {
+                    YtMusicRepository.topAlbums(text(R.string.home_top_albums)).onSuccess { shelves ->
+                        if (isCurrentHomeLoad(identity, generation)) publishHomeShelves(shelves)
+                    }
+                } finally {
+                    homeShelfRequestSettled(identity, generation)
                 }
             }
             YtMusicRepository.HOME_SUPPLEMENT_BROWSE_IDS.forEach { browseId ->
@@ -1664,7 +1702,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun localTaste(): TopPicks.LocalTaste {
         val month = runCatching { ListeningStats.summary(ReplayPeriod.THIS_MONTH) }.getOrNull()
-            ?: return TopPicks.LocalTaste()
+        // No history yet: start from the artists picked in onboarding.
+        if (month == null || month.artists.isEmpty()) return TopPicks.LocalTaste(artists = TasteProfile.seedArtists.value)
         return TopPicks.LocalTaste(
             artists = month.artists.take(10).map { ArtistRef(name = it.title, browseId = it.browseId) },
             songs = month.songs.take(5).map { it.song },
@@ -1698,8 +1737,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (added.isNotEmpty()) _home.value = UiState.Success(existing + added)
     }
 
+    private suspend fun personalShelves(): List<HomeShelf> {
+        val res = getApplication<Application>().resources
+        return try {
+            PersonalFeed.build(
+                PersonalFeed.Titles(
+                    quickPicks = res.getString(R.string.shelf_quick_picks),
+                    becauseYouPlayed = { res.getString(R.string.home_because_you_played, it) },
+                    mix = res.getString(R.string.home_your_mix),
+                    discover = res.getString(R.string.home_discover),
+                    forgotten = res.getString(R.string.home_forgotten_favorites),
+                    similarTo = { res.getString(R.string.home_similar_to, it) },
+                    artistRadio = { res.getString(R.string.home_artist_radio, it) },
+                    artistAndSimilar = { res.getString(R.string.home_artist_and_similar, it) },
+                ),
+            ).also { _explorePersonal.value = it.explore }.home
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("Ciel", "personal shelves failed: ${e.message}")
+            emptyList()
+        }
+    }
+
     private suspend fun refreshHome(identity: String?) = coroutineScope {
         val recent = if (_signedIn.value) async { YtMusicRepository.homeRecentlyPlayed() } else null
+        val personal = async { personalShelves() }
         if (topPicksJob?.isActive != true) loadTopPicks(identity, rebuild = false)
         YtMusicRepository.home().onSuccess { feed ->
             if (identity != listenerKey()) return@onSuccess
@@ -1710,6 +1773,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
             if (shelves.isNotEmpty()) _home.value = UiState.Success(shelves)
         }
+        personal.await().takeIf { it.isNotEmpty() && identity == listenerKey() }
+            ?.let { publishHomeShelves(it, prepend = true) }
         recent?.await()?.onSuccess { shelf ->
             if (identity == listenerKey()) shelf?.let { publishHomeShelves(listOf(it), prepend = true) }
         }
@@ -1790,7 +1855,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _homeChipLoadingMore.value = true
         homeChipJob = viewModelScope.launch {
             try {
-                YtMusicRepository.moreHome(token).onSuccess { feed ->
+                YtMusicRepository.moreHome(token, chip = true).onSuccess { feed ->
                     if (identity != listenerKey() || _selectedHomeChip.value != chip) return@onSuccess
                     val existing = (_homeChipFeed.value as? UiState.Success)?.data.orEmpty()
                     val added = feed.shelves.withoutRepeatsOf(existing)

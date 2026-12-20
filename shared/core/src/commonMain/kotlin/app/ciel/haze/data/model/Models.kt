@@ -47,6 +47,8 @@ data class Song(
     val playbackSourceType: PlaybackSourceType? = null,
     val playbackSourceId: String? = null,
     val feedbackToken: String? = null,
+    /** A fan upload (MUSIC_VIDEO_TYPE_UGC) rather than an official track or video; feeds leave these out. */
+    val isUgc: Boolean = false,
 ) {
     val fromAutoplay: Boolean get() = queueTier == QueueTier.AUTOPLAY
 
@@ -262,6 +264,7 @@ data class ShelfItem(
     val videoId: String?,
     val browseId: String?,
     val isVideo: Boolean = false,
+    val isUgc: Boolean = false,
 )
 
 data class KeyedMix(val item: ShelfItem, val englishTitle: String)

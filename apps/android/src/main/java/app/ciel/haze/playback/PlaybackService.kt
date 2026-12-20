@@ -112,6 +112,7 @@ import app.ciel.haze.data.listentogether.partyUpcomingAfter
 import app.ciel.haze.R
 import app.ciel.haze.data.LocalMediaRepository
 import app.ciel.haze.data.OfflinePlaylists
+import app.ciel.haze.data.PersonalFeed
 import app.ciel.haze.data.offlineKey
 import app.ciel.haze.data.canvas.CanvasRepository
 import app.ciel.haze.data.innertube.InnertubeParser
@@ -336,8 +337,8 @@ class PlaybackService : MediaLibraryService() {
         val recentsIds = snapshotRecents().mapTo(HashSet()) { it.videoId }
         val songs = try {
             withTimeoutOrNull(4000L) {
-                val home = cachedHomeFeed()?.shelves
-                YtMusicRepository.quickPicks(excludeSongIds = recentsIds, shelves = home).getOrNull()
+                withTimeoutOrNull(2500L) { PersonalFeed.quickPicks() }.orEmpty().filterNot { it.videoId in recentsIds }.takeIf { it.size >= 5 }
+                    ?: YtMusicRepository.quickPicks(excludeSongIds = recentsIds, shelves = cachedHomeFeed()?.shelves).getOrNull()
             }
         } catch (_: Exception) {
             null

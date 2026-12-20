@@ -1,0 +1,227 @@
+package app.ciel.haze.ui.onboarding
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.ciel.haze.R
+import app.ciel.haze.data.YtMusicRepository
+import app.ciel.haze.data.model.ArtistRef
+import app.ciel.haze.data.stats.TasteProfile
+import app.ciel.haze.ui.icons.CielIcons
+import app.ciel.haze.ui.icons.Icon
+import coil3.compose.AsyncImage
+import kotlinx.coroutines.delay
+
+private class ArtistChoice(val artist: ArtistRef, val photo: String?)
+
+/** Cold start: a few artists the user loves seed the personal home shelves until there is listening history. */
+@Composable
+internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, last: Boolean) {
+    val focusManager = LocalFocusManager.current
+    var query by rememberSaveable { mutableStateOf("") }
+    var picked by remember {
+        mutableStateOf(TasteProfile.seedArtists.value.map { ArtistChoice(it, null) })
+    }
+    var top by remember { mutableStateOf<List<ArtistChoice>>(emptyList()) }
+    var results by remember { mutableStateOf<List<ArtistChoice>>(emptyList()) }
+    var loadingTop by remember { mutableStateOf(true) }
+    var searching by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        top = YtMusicRepository.topArtists(TOP_ARTISTS).getOrNull().orEmpty()
+            .map { ArtistChoice(ArtistRef(it.title, it.browseId), it.thumbnailUrl) }
+        loadingTop = false
+    }
+    LaunchedEffect(query) {
+        val q = query.trim()
+        if (q.length < 2) {
+            results = emptyList()
+            searching = false
+            return@LaunchedEffect
+        }
+        searching = true
+        delay(SEARCH_DEBOUNCE_MS)
+        results = YtMusicRepository.searchArtists(q).getOrNull().orEmpty()
+            .map { ArtistChoice(ArtistRef(it.title, it.browseId), it.thumbnailUrl) }
+            .take(MAX_RESULTS)
+        searching = false
+    }
+    val pickedIds = picked.map { it.artist.browseId }.toSet()
+    fun toggle(choice: ArtistChoice) {
+        picked = if (choice.artist.browseId in pickedIds) {
+            picked.filterNot { it.artist.browseId == choice.artist.browseId }
+        } else if (picked.size < MAX_PICKS) picked + choice else picked
+    }
+
+    Spacer(Modifier.height(16.dp))
+    BackButton(onBack)
+    Spacer(Modifier.height(20.dp))
+    Title(stringResource(R.string.onboarding_artists_title))
+    Spacer(Modifier.height(10.dp))
+    Text(
+        text = stringResource(R.string.onboarding_artists_body, picked.size, MAX_PICKS),
+        style = MaterialTheme.typography.bodyLarge,
+        fontSize = 17.sp,
+        lineHeight = 23.sp,
+        color = Color.White.copy(alpha = 0.72f),
+    )
+    Spacer(Modifier.height(18.dp))
+    SearchField(query, onChange = { query = it }, onDone = { focusManager.clearFocus() })
+    Spacer(Modifier.height(12.dp))
+    // Picked artists stay first so they can be removed after the search changes; no search shows the charts.
+    val browsing = query.trim().length < 2
+    val candidates = (if (browsing) top else results).filterNot { it.artist.browseId in pickedIds }
+    val shown = picked + candidates
+    Box(Modifier.weight(1f).fillMaxWidth()) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(GRID_COLUMNS),
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            items(shown, key = { it.artist.browseId ?: it.artist.name }) { choice ->
+                ArtistTile(choice, on = choice.artist.browseId in pickedIds, onClick = { toggle(choice) })
+            }
+        }
+        if (candidates.isEmpty() && (if (browsing) loadingTop else searching)) {
+            CircularProgressIndicator(
+                modifier = Modifier.align(Alignment.Center).size(32.dp),
+                color = Color.White.copy(alpha = 0.8f),
+                strokeWidth = 2.5.dp,
+            )
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    PillButton(
+        label = stringResource(if (last) R.string.onboarding_start else R.string.onboarding_next),
+        onClick = {
+            TasteProfile.setSeedArtists(picked.map { it.artist })
+            onNext()
+        },
+        primary = true,
+        enabled = picked.size >= MIN_PICKS,
+    )
+    Spacer(Modifier.height(12.dp))
+    PillButton(label = stringResource(R.string.onboarding_skip_sign_in), onClick = onNext, primary = false)
+    Spacer(Modifier.height(16.dp))
+}
+
+@Composable
+private fun SearchField(value: String, onChange: (String) -> Unit, onDone: () -> Unit) {
+    val style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, color = Color.White)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.14f))
+            .padding(horizontal = 20.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        if (value.isEmpty()) {
+            Text(stringResource(R.string.onboarding_artists_search), style = style, color = Color.White.copy(alpha = 0.45f))
+        }
+        BasicTextField(
+            value = value,
+            onValueChange = onChange,
+            singleLine = true,
+            textStyle = style,
+            cursorBrush = SolidColor(Color.White),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { onDone() }),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun ArtistTile(choice: ArtistChoice, on: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            AsyncImage(
+                model = choice.photo,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(88.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.1f))
+                    .then(if (on) Modifier.border(3.dp, Color.White, CircleShape) else Modifier),
+            )
+            if (on) {
+                Box(
+                    Modifier.size(88.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.35f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(CielIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = choice.artist.name,
+            style = MaterialTheme.typography.titleSmall,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.W600,
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+    }
+}
+
+private const val MIN_PICKS = 3
+private const val MAX_PICKS = 12
+private const val MAX_RESULTS = 12
+private const val TOP_ARTISTS = 48
+private const val GRID_COLUMNS = 3
+private const val SEARCH_DEBOUNCE_MS = 300L

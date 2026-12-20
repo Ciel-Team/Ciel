@@ -2,6 +2,7 @@ package app.ciel.haze.playback
 
 import app.ciel.haze.data.model.Song
 import java.util.Locale
+import kotlin.random.Random
 
 object QueueBuilder {
 
@@ -10,6 +11,24 @@ object QueueBuilder {
     const val SEED_ARTIST_LIMIT = 4
 
     const val MIN_VIDEO_STATION = 3
+
+    const val VARIED_START_WINDOW = 6
+
+    /**
+     * YouTube returns the same radio for the same song, so the same track always came next. Move one of the first few
+     * songs not already queued to the front; the rest keep YouTube's order.
+     */
+    fun varyStart(
+        candidates: List<Song>,
+        queuedIds: Set<String>,
+        window: Int = VARIED_START_WINDOW,
+        random: Random = Random.Default,
+    ): List<Song> {
+        val fresh = candidates.withIndex().filter { it.value.videoId !in queuedIds }.take(window)
+        if (fresh.size < 2) return candidates
+        val lead = fresh[random.nextInt(fresh.size)].index
+        return listOf(candidates[lead]) + candidates.filterIndexed { i, _ -> i != lead }
+    }
 
     fun extend(existing: List<Song>, candidates: List<Song>, limit: Int, preferVideos: Boolean = false): List<Song> {
         val taken = existing.toMutableList()

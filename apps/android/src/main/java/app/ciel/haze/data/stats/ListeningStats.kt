@@ -519,6 +519,7 @@ object ListeningStats {
                         ),
                         ms = ms,
                         plays = plays,
+                        last = entry.last,
                     )
                 }
 
@@ -850,7 +851,8 @@ data class ReplayMonthTop(val month: YearMonth, val song: RankedSong)
 
 private const val LONG_LISTEN_MS = 20 * 60_000L
 
-data class RankedSong(val song: Song, val ms: Long, val plays: Int)
+/** [last] is when the song was last played, in epoch milliseconds (0 when unknown). */
+data class RankedSong(val song: Song, val ms: Long, val plays: Int, val last: Long = 0L)
 
 internal fun <T> List<T>.rankedByTimeAndPlays(ms: (T) -> Long, plays: (T) -> Int): List<T> {
     if (isEmpty()) return this

@@ -41,6 +41,8 @@ import app.ciel.haze.data.settings.SearchHistory
 import app.ciel.haze.data.sources.SourceRegistry
 import app.ciel.haze.data.stats.ArtistFacts
 import app.ciel.haze.data.stats.ListeningStats
+import app.ciel.haze.data.stats.RadioStore
+import app.ciel.haze.data.stats.TasteProfile
 import app.ciel.haze.download.Downloads
 import app.ciel.haze.download.PlaylistSync
 import androidx.work.Configuration
@@ -107,6 +109,9 @@ class CielApplication : Application(), SingletonImageLoader.Factory, Configurati
         }
         authStore.cookie = restoredSession?.cookie
         Innertube.cookie = restoredSession?.cookie
+        val guest = getSharedPreferences(GUEST_PREFS, MODE_PRIVATE)
+        guest.getString(KEY_GUEST_VISITOR, null)?.let(Innertube::restoreGuestVisitorData)
+        Innertube.onGuestVisitorData = { guest.edit().putString(KEY_GUEST_VISITOR, it).apply() }
         if (restoredSession != null) {
             restoredSession.profiles.firstOrNull { it.profileId == restoredSession.activeProfileId }
                 ?.let { Innertube.selectChannel(it.pageId, it.dataSyncId, it.authUser) }
@@ -130,6 +135,8 @@ class CielApplication : Application(), SingletonImageLoader.Factory, Configurati
             Downloads.init(this)
         }
         ListeningStats.init(this)
+        TasteProfile.init(this)
+        RadioStore.init(this)
         ArtistFacts.init(this)
         AudioCache.init(this)
         SpotifyToken.init(this)
@@ -216,6 +223,9 @@ class CielApplication : Application(), SingletonImageLoader.Factory, Configurati
     companion object {
         lateinit var authStore: AuthStore
             private set
+
+        private const val GUEST_PREFS = "innertube_guest"
+        private const val KEY_GUEST_VISITOR = "visitor_data"
 
         private fun migrateScriptOnlyAppLocale() {
             val current = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()

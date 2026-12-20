@@ -99,11 +99,11 @@ object CustomizationSchema {
         int("crossfade_seconds", au, 0, 0, 12, PHONE_WEB)
         listOf("smart_fade_enabled", "skip_silence", "prefer_usb_dac", "usb_allow_fixed_volume", "convert_for_limited_dac",
             "direct_source_stream", "spatial_audio", "audio_8d_enabled", "audio_reverb_enabled", "equalizer_enabled",
-            "auto_play_on_bluetooth_connection", "dont_repeat_suggestions",
+            "auto_play_on_bluetooth_connection", "dont_repeat_suggestions", "stop_on_task_removed",
         ).forEach { bool(it, au, false) }
         bool("shuffle_enabled", au, false, PHONE_WEB); bool("prefer_music_only", au, false, PHONE_WEB)
         bool("youtube_premium_audio", au, false, PHONE_WEB)
-        listOf("sleep_timer_fade_out", "loudness_normalization", "loudness_off_on_speaker", "dolby_atmos", "stop_on_task_removed",
+        listOf("sleep_timer_fade_out", "loudness_normalization", "loudness_off_on_speaker", "dolby_atmos",
             "smart_version_alignment", "filter_non_music_audio", "discord_show_audio_quality",
         ).forEach { bool(it, au, true) }
         bool("autoplay", au, true, PHONE_WEB)

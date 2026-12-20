@@ -335,6 +335,7 @@ import app.ciel.haze.ui.components.HomeLayoutDialog
 import app.ciel.haze.ui.components.LyricsSourcesDialog
 import app.ciel.haze.ui.components.ServerEditorHost
 import app.ciel.haze.ui.components.UpdateAvailableDialog
+import app.ciel.haze.ui.components.CommunityPrompt
 import app.ciel.haze.ui.components.WebDavConflictAlert
 import app.ciel.haze.ui.components.FieldConfig
 import app.ciel.haze.ui.icons.CielIcons
@@ -725,6 +726,8 @@ private fun CielApp(
 
     val navigator = viewModel.navigator
     fun openSearchPresentation(focus: Boolean) {
+        // A Search-tab tap starts a fresh search; reopening from a played result keeps it.
+        if (focus) viewModel.onQueryChange("")
         if (popupSearch) {
             focusSearchPopup = focus
             searchPopupOpen = true
@@ -732,10 +735,7 @@ private fun CielApp(
             navigator.clear()
             viewModel.closeMoodGenre()
             selectedTab = TAB_SEARCH
-            if (focus) {
-                viewModel.onQueryChange("")
-                searchFocusRequested = true
-            }
+            if (focus) searchFocusRequested = true
         }
     }
 
@@ -794,6 +794,8 @@ private fun CielApp(
 
     var updateDialogShown by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
+    var communityPromptClosed by rememberSaveable { mutableStateOf(false) }
+    val communityPromptHidden by AppSettings.communityPromptHidden.collectAsStateWithLifecycle()
     var showStudio by rememberSaveable { mutableStateOf(false) }
     var showRecognition by remember { mutableStateOf(false) }
     val updateAvailable by viewModel.updateAvailable.collectAsStateWithLifecycle()
@@ -4911,6 +4913,11 @@ private fun CielApp(
             updateNotice?.let { update ->
                 UpdateDialogHost(update, hazeState, onClose = { showUpdateDialog = false })
             }
+        }
+
+        // Once per launch, after onboarding and never on top of the update sheet.
+        if (onboardingComplete && !communityPromptHidden && !communityPromptClosed && !showUpdateDialog) {
+            CommunityPrompt(onClose = { communityPromptClosed = true })
         }
 
         if (showLyricsSources) {
