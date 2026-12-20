@@ -36,6 +36,9 @@
     <string name="not_signed_in">Giriş yapılmadı</string>
     <string name="retry">Yeniden dene</string>
     <string name="join_community">Topluluğa katıl</string>
+    <string name="community_prompt_body">Deneyimlerini, fikirlerini ve geri bildirimlerini diğer dinleyicilerle ve Ciel\'i geliştirenlerle paylaş.</string>
+    <string name="community_join_discord">Discord\'a katıl</string>
+    <string name="dont_show_again">Bir daha gösterme</string>
     <string name="home_because_you_played">%1$s benzeri</string>
     <string name="home_similar_to">%1$s benzeri</string>
     <string name="home_artist_radio">%1$s Radyosu</string>

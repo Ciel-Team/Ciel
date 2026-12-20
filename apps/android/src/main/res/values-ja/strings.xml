@@ -35,6 +35,9 @@
     <string name="not_signed_in">未ログイン</string>
     <string name="retry">再試行</string>
     <string name="join_community">コミュニティに参加</string>
+    <string name="community_prompt_body">体験やアイデア、フィードバックを他のリスナーや Ciel の開発者と共有しましょう。</string>
+    <string name="community_join_discord">Discord に参加</string>
+    <string name="dont_show_again">今後表示しない</string>
     <string name="home_because_you_played">%1$s に似た曲</string>
     <string name="home_similar_to">%1$s に似ている曲</string>
     <string name="home_artist_radio">%1$s ラジオ</string>

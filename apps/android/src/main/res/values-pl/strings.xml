@@ -39,6 +39,9 @@
     <string name="not_signed_in">Nie zalogowano</string>
     <string name="retry">Spróbuj ponownie</string>
     <string name="join_community">Dołącz do społeczności</string>
+    <string name="community_prompt_body">Dziel się wrażeniami, pomysłami i opiniami z innymi słuchaczami i twórcami Ciel.</string>
+    <string name="community_join_discord">Dołącz do Discorda</string>
+    <string name="dont_show_again">Nie pokazuj ponownie</string>
     <string name="home_because_you_played">Więcej takich jak %1$s</string>
     <string name="home_similar_to">Podobne do %1$s</string>
     <string name="home_artist_radio">Radio %1$s</string>

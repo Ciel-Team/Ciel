@@ -298,6 +298,7 @@ object AppSettings {
 
     val homeRecognitionButton = MutableStateFlow(false)
     val searchPopup = MutableStateFlow(true)
+    val communityPromptHidden = MutableStateFlow(false)
 
     val glassPerformance = MutableStateFlow(true)
 
@@ -723,6 +724,7 @@ object AppSettings {
         homeStudioButton.value = prefs.getBoolean(KEY_HOME_STUDIO_BUTTON, true)
         homeRecognitionButton.value = prefs.getBoolean(KEY_HOME_RECOGNITION_BUTTON, false)
         searchPopup.value = prefs.getBoolean(KEY_SEARCH_POPUP, true)
+        communityPromptHidden.value = prefs.getBoolean(KEY_COMMUNITY_PROMPT_HIDDEN, false)
         glassPerformance.value = prefs.getBoolean(KEY_GLASS_PERFORMANCE, true)
         tintedPopups.value = prefs.getBoolean(KEY_TINTED_POPUPS, false)
         glassTuning.value = GlassTuning(
@@ -1399,6 +1401,11 @@ object AppSettings {
     fun setSearchPopup(value: Boolean) {
         searchPopup.value = value
         prefs.edit().putBoolean(KEY_SEARCH_POPUP, value).apply()
+    }
+
+    fun setCommunityPromptHidden(value: Boolean) {
+        communityPromptHidden.value = value
+        prefs.edit().putBoolean(KEY_COMMUNITY_PROMPT_HIDDEN, value).apply()
     }
 
     fun setLiquidGlass(value: Boolean) {
@@ -2235,6 +2242,7 @@ object AppSettings {
     private const val KEY_HOME_STUDIO_BUTTON = "home_studio_button"
     private const val KEY_HOME_RECOGNITION_BUTTON = "home_recognition_button"
     private const val KEY_SEARCH_POPUP = "search_popup"
+    private const val KEY_COMMUNITY_PROMPT_HIDDEN = "community_prompt_hidden"
     private const val KEY_GLASS_PERFORMANCE = "glass_performance"
     private const val KEY_TINTED_POPUPS = "tinted_popups"
     private const val KEY_GLASS_BLUR = "glass_blur_dp"

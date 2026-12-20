@@ -2342,7 +2342,7 @@ fun SettingsScreen(
         if (section == null && searchQuery.isBlank()) {
         val uriHandler = LocalUriHandler.current
         TextButton(
-            onClick = { uriHandler.openUri("https://discord.gg/SErc8vKExE") },
+            onClick = { uriHandler.openUri(app.ciel.haze.ui.components.DISCORD_INVITE) },
             modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
         ) {
             Icon(painterResource(R.drawable.ic_discord), contentDescription = null, modifier = Modifier.size(18.dp))

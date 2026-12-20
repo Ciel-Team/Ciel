@@ -36,6 +36,9 @@
     <string name="not_signed_in">साइन इन नहीं है</string>
     <string name="retry">फिर कोशिश करें</string>
     <string name="join_community">समुदाय से जुड़ें</string>
+    <string name="community_prompt_body">अपना अनुभव, सुझाव और फ़ीडबैक दूसरे श्रोताओं और Ciel बनाने वालों के साथ साझा करें।</string>
+    <string name="community_join_discord">Discord से जुड़ें</string>
+    <string name="dont_show_again">फिर से न दिखाएं</string>
     <string name="home_because_you_played">%1$s जैसे और गाने</string>
     <string name="home_similar_to">%1$s के समान</string>
     <string name="home_artist_radio">%1$s रेडियो</string>

@@ -37,6 +37,9 @@
     <string name="not_signed_in">Non connecté</string>
     <string name="retry">Réessayer</string>
     <string name="join_community">Rejoindre la communauté</string>
+    <string name="community_prompt_body">Partagez votre expérience, vos idées et vos retours avec d\'autres auditeurs et l\'équipe qui crée Ciel.</string>
+    <string name="community_join_discord">Rejoindre Discord</string>
+    <string name="dont_show_again">Ne plus afficher</string>
     <string name="home_because_you_played">Plus de titres comme %1$s</string>
     <string name="home_similar_to">Similaire à %1$s</string>
     <string name="home_artist_radio">Radio %1$s</string>

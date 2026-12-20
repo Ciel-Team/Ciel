@@ -39,6 +39,9 @@
     <string name="not_signed_in">로그인하지 않음</string>
     <string name="retry">재시도</string>
     <string name="join_community">커뮤니티 참여하기</string>
+    <string name="community_prompt_body">다른 청취자, Ciel 개발자와 경험, 아이디어, 피드백을 나눠 보세요.</string>
+    <string name="community_join_discord">Discord 참여하기</string>
+    <string name="dont_show_again">다시 보지 않기</string>
     <string name="home_because_you_played">%1$s 비슷한 곡</string>
     <string name="home_similar_to">%1$s와 비슷한 음악</string>
     <string name="home_artist_radio">%1$s 라디오</string>
