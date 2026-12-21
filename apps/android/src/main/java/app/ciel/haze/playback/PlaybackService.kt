@@ -2058,31 +2058,37 @@ class PlaybackService : MediaLibraryService() {
     private var versionSwapJob: Job? = null
     private var versionSwapGeneration = 0
 
+    /**
+     * Fades the current track into [targetMediaItem] on the spare player. Returns false when it declines
+     * (party, remote speaker, Automix mid-transition), so a caller that must swap can do it another way.
+     * [align] measures the offset between two YouTube versions; a same-song source upgrade has none to measure.
+     */
     private fun smoothSwapCurrentTrackVersion(
         targetMediaItem: MediaItem,
         onSwapCommitted: (() -> Unit)? = null,
-    ) {
-        val activePlayer = player ?: return
+        align: Boolean = true,
+    ): Boolean {
+        val activePlayer = player ?: return false
         val currentIndex = activePlayer.currentMediaItemIndex
-        if (currentIndex !in 0 until activePlayer.mediaItemCount) return
-        val currentItem = activePlayer.currentMediaItem ?: return
+        if (currentIndex !in 0 until activePlayer.mediaItemCount) return false
+        val currentItem = activePlayer.currentMediaItem ?: return false
         if (ListenTogether.state.value.inParty) {
             TrackLog.d("Ciel", "version swap ignored: in a Listen Together party", about = currentItem.mediaId)
-            return
+            return false
         }
         if (crossfade?.isTransitioning() == true) {
             TrackLog.d("Ciel", "version swap deferred: Automix is mid-transition", about = currentItem.mediaId)
-            return
+            return false
         }
         if (shouldDeferVersionSwap(remoteSpeakerActive = speakers.active)) {
             TrackLog.d("Ciel", "version swap deferred: remote speaker is active", about = currentItem.mediaId)
-            return
+            return false
         }
 
         val sourceSong = currentItem.toSong()
         val targetSong = targetMediaItem.toSong()
-        val officialMap = YtMusicRepository.versionTimeMap(sourceSong.videoId, targetSong.videoId)
-        val measureAlignment = officialMap == null && AppSettings.smartVersionAlignment.value
+        val officialMap = if (align) YtMusicRepository.versionTimeMap(sourceSong.videoId, targetSong.videoId) else null
+        val measureAlignment = align && officialMap == null && AppSettings.smartVersionAlignment.value
         val holdsSwitchBar = measureAlignment || officialMap != null
 
         versionSwapJob?.cancel()
@@ -2279,6 +2285,7 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
         }
+        return true
     }
 
     private val versionAlignmentMeasurements = ConcurrentHashMap<Pair<String, String>, Deferred<Long?>>()
@@ -4298,42 +4305,51 @@ class PlaybackService : MediaLibraryService() {
             }
 
             val previousFormat = NerdStats.declaredFormat(mediaId)
-            swappingMediaId = mediaId
-            swapCutAt = SystemClock.elapsedRealtime()
             val upgradedMetadata = now.item.mediaMetadata.buildUpon()
                 .setExtras(Bundle(now.item.mediaMetadata.extras ?: Bundle()).apply {
                     putBoolean(EXTRA_QUALITY_UPGRADED, true)
                 })
                 .build()
-            player.replaceMediaItem(
-                player.currentMediaItemIndex,
-                now.item.buildUpon()
-                    .setUri(upgradedUri)
-                    .setMediaMetadata(upgradedMetadata)
-                    .withResolvedStreamType(stream.url)
-                    .build(),
-            )
+            val upgradedItem = now.item.buildUpon()
+                .setUri(upgradedUri)
+                .setMediaMetadata(upgradedMetadata)
+                .withResolvedStreamType(stream.url)
+                .build()
             val upgradedSourceName = stream.sourceConfigId?.let { SourceRegistry.config(it)?.displayName }
                 ?: "Upgrade"
-            NerdStats.onSourceStream(mediaId, stream.format, upgradedSourceName)
-            NerdStats.recordSource(mediaId, upgradedSourceName)
+            // Runs once the new source is the one being heard, whichever way it got there.
+            val committed = {
+                NerdStats.onSourceStream(mediaId, stream.format, upgradedSourceName)
+                NerdStats.recordSource(mediaId, upgradedSourceName)
+                QualityUpgrade.unshelve(mediaId)
+                // After a fade the spare player is now the live one, so read it afresh.
+                val live = this@PlaybackService.player
+                val landedAt = live?.currentPosition ?: now.position
+                TrackLog.d("Ciel", "upgraded to ${stream.format.summary} at ${landedAt}ms ($upgradedSourceName)")
+                watchUpgrade(mediaId, now.uri, landedAt, now.duration, previousFormat)
+                if (live != null && QualityUpgrade.continueAfterLossySwap(mediaId)) {
+                    val firstPass = upgradeJob
+                    scope.launch {
+                        firstPass?.join()
+                        lookForBetterCopy(live)
+                    }
+                }
+                if (!ListenTogether.state.value.inParty) {
+                    scope.launch(Dispatchers.IO) {
+                        AudioCache.warmRange(Uri.parse(upgradedUri), 0, ANALYSIS_HEAD_BYTES)
+                    }
+                }
+            }
+            // Fade the better copy in on the spare player so the music never stops; a hard cut is the fallback.
+            if (smoothSwapCurrentTrackVersion(upgradedItem, onSwapCommitted = committed, align = false)) {
+                return@withContext
+            }
+            swappingMediaId = mediaId
+            swapCutAt = SystemClock.elapsedRealtime()
+            player.replaceMediaItem(player.currentMediaItemIndex, upgradedItem)
             player.seekTo(player.currentMediaItemIndex, now.position)
             player.prepare()
-            QualityUpgrade.unshelve(mediaId)
-            TrackLog.d("Ciel", "upgraded to ${stream.format.summary} at ${now.position}ms ($upgradedSourceName)")
-            watchUpgrade(mediaId, now.uri, now.position, now.duration, previousFormat)
-            if (QualityUpgrade.continueAfterLossySwap(mediaId)) {
-                val firstPass = upgradeJob
-                scope.launch {
-                    firstPass?.join()
-                    lookForBetterCopy(player)
-                }
-            }
-            if (!ListenTogether.state.value.inParty) {
-                launch(Dispatchers.IO) {
-                    AudioCache.warmRange(Uri.parse(upgradedUri), 0, ANALYSIS_HEAD_BYTES)
-                }
-            }
+            committed()
         }
     }
 
