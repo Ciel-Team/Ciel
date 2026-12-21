@@ -147,7 +147,7 @@ The current build resolves artifacts from Google Maven, Maven Central, Gradle Pl
 | Google Sans | `apps/tv/src/main/res/font/google_sans_*.ttf` | No source or license copy found in Ciel. See special-care warning above. |
 | Minecraft font | `apps/tv/src/main/res/font/minecraft*.otf` | No source or license copy found in Ciel. See special-care warning above. |
 | Spotify logo | `shared/ui/src/commonMain/composeResources/drawable/spotify_logo.webp` | Source/permission not recorded; Spotify branding is subject to Spotify's rights and brand guidance. |
-| Ciel wave/logo assets | `apps/android/src/main/assets/Logo*.svg`, `docs/assets/ciel-mark-*.svg` | Appear to be project artwork; no third-party origin is recorded in the current source tree. |
+| Ciel wave/logo assets | `apps/android/src/main/assets/Logo*.svg`, `docs/assets/ciel-mark-*.svg` | Project Artwork. |
 
 ## 6. Online music, lyrics and platform integrations
 
