@@ -1718,6 +1718,8 @@
     <string name="hide_long_songs_subtitle">Uzun parçaları Ana Sayfa, arama, mix\'ler, radyo ve otomatik oynatmadan uzak tutar. Michael Jackson ve Queen gibi efsaneler kalır.</string>
     <string name="mini_player_previous">Oynatma çubuğunda önceki düğmesi</string>
     <string name="mini_player_previous_subtitle">Sekmelerin üzerindeki çubukta oynat düğmesinden önce bir önceki düğmesi ekler</string>
+    <string name="swipe_down_hides_player">Oynatıcıyı gizlemek için aşağı kaydır</string>
+    <string name="swipe_down_hides_player_subtitle">Sekmelerin üstündeki çubuğu aşağı kaydırmak müziği durdurur ve çubuğu gizler</string>
     <string name="content_countries">Akış ülkeleri</string>
     <string name="content_countries_auto">Cihaz bölgesini kullan</string>
     <string name="content_countries_description">Ana Sayfa ve Keşfet için ülkeleri seçin. İlk ülke diğer müzik isteklerinin bölgesini de belirler.</string>
@@ -1762,4 +1764,5 @@
     <string name="connect_addon_failed">%1$s eklenemedi</string>
     <string name="connect_footer">Aynı Wi-Fi veya Ethernet ağında, telefonun erişim noktasında ve USB bağlantısında çalışır. Eşleşen PC yeniden başlatma veya IP değişiminden sonra otomatik bağlanır.</string>
     <string name="search_addons_verify">Ciel, korumalı eklentiler için bu cihazı doğrulayamadı. Yeniden deneyin veya Kaynaklar bölümünde eşleştirin.</string>
+    <string name="app_icon_christmas">Noel</string>
 </resources>

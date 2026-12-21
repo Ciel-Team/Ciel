@@ -1736,6 +1736,8 @@
     <string name="hide_long_songs_subtitle">長い曲をホーム、検索、ミックス、ラジオ、自動再生から外します。マイケル・ジャクソンやクイーンなどのレジェンドは残ります。</string>
     <string name="mini_player_previous">再生バーの前の曲ボタン</string>
     <string name="mini_player_previous_subtitle">タブの上のバーで再生ボタンの前に前の曲ボタンを追加します</string>
+    <string name="swipe_down_hides_player">下にスワイプしてプレーヤーを隠す</string>
+    <string name="swipe_down_hides_player_subtitle">タブの上のバーを下にスワイプすると、音楽が止まりバーが消えます</string>
     <string name="content_countries">フィードの国</string>
     <string name="content_countries_auto">デバイスの地域を使用</string>
     <string name="content_countries_description">ホームと探索の国を選択します。最初の国は他の音楽リクエストの地域にも使用されます。</string>
@@ -1780,4 +1782,5 @@
     <string name="connect_addon_failed">%1$s を追加できませんでした</string>
     <string name="connect_footer">同じ Wi-Fi または Ethernet、電話のホットスポット、USB テザリングで利用できます。ペア設定済み PC は再起動や IP 変更後も自動で再接続します。</string>
     <string name="search_addons_verify">保護されたアドオン用にこの端末を確認できませんでした。再試行するか、ソースで端末をペアリングしてください。</string>
+    <string name="app_icon_christmas">クリスマス</string>
 </resources>

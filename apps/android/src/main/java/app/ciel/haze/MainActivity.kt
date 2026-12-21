@@ -794,7 +794,8 @@ private fun CielApp(
 
     var updateDialogShown by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
-    var communityPromptClosed by rememberSaveable { mutableStateOf(false) }
+    // Ask on about one launch in twenty; the roll is saved so rotating the screen does not re-roll it.
+    var communityPromptClosed by rememberSaveable { mutableStateOf(kotlin.random.Random.nextFloat() >= COMMUNITY_PROMPT_CHANCE) }
     val communityPromptHidden by AppSettings.communityPromptHidden.collectAsStateWithLifecycle()
     var showStudio by rememberSaveable { mutableStateOf(false) }
     var showRecognition by remember { mutableStateOf(false) }
@@ -3632,6 +3633,11 @@ private fun CielApp(
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
 
+                val swipeDownHidesPlayer by AppSettings.swipeDownHidesPlayer.collectAsStateWithLifecycle()
+                // Stopping and clearing the queue is what takes the mini player away.
+                val hidePlayerOnSwipe: (() -> Unit)? = if (swipeDownHidesPlayer && !controlsLocked) {
+                    { controller?.stop(); controller?.clearMediaItems() }
+                } else null
                 val onTabSelected: (Int) -> Unit = { index ->
                     if (index == TAB_SEARCH) {
                         openSearchPresentation(focus = true)
@@ -3690,6 +3696,7 @@ private fun CielApp(
                         onBlockedControl = showHostOnlyNotice,
                         dock = activeDock,
                         pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                        onDismiss = hidePlayerOnSwipe,
                         modifier = Modifier.fillMaxWidth(),
                         onActiveTabTap = onActiveTabTap,
                         autoMixArtwork = miniArtwork,
@@ -3726,6 +3733,7 @@ private fun CielApp(
                             onBlockedControl = showHostOnlyNotice,
                             dock = activeDock,
                             pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                            onDismiss = hidePlayerOnSwipe,
                             modifier = Modifier.fillMaxWidth(),
                             autoMixArtwork = miniArtwork,
                         )
@@ -4915,7 +4923,7 @@ private fun CielApp(
             }
         }
 
-        // Once per launch, after onboarding and never on top of the update sheet.
+        // On a lucky launch, after onboarding and never on top of the update sheet.
         if (onboardingComplete && !communityPromptHidden && !communityPromptClosed && !showUpdateDialog) {
             CommunityPrompt(onClose = { communityPromptClosed = true })
         }
@@ -5711,6 +5719,7 @@ private const val TAB_EXPLORE = 1
 private const val TAB_RADIO = 2
 private const val TAB_LIBRARY = 3
 private const val TAB_SEARCH = 4
+private const val COMMUNITY_PROMPT_CHANCE = 0.05f
 
 private suspend fun LazyListState.scrollToTopEased() {
     val firstIndex = this.firstVisibleItemIndex

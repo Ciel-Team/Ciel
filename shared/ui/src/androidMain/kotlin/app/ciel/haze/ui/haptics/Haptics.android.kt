@@ -4,6 +4,8 @@ import android.content.Context
 import android.database.ContentObserver
 import android.media.AudioAttributes
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
@@ -126,30 +128,26 @@ private class HapticDevice private constructor(
     private val canScaleAmplitude: Boolean,
     private val systemHapticsEnabled: () -> Boolean,
 ) {
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val compiled = HashMap<Haptic, VibrationEffect>()
     private var compiledStrength = Float.NaN
 
     fun playSplashPulse(elapsedMs: Float): Boolean {
         if (!systemHapticsEnabled() || !elapsedMs.isFinite() || elapsedMs < 0f ||
             elapsedMs >= SplashPulseEnvelope.DURATION_MS) return false
-        val effect = if (canScaleAmplitude) {
-            // Match the visual envelope, including frames skipped before the pulse began.
-            val start = elapsedMs.toInt()
-            val timings = (start until SplashPulseEnvelope.DURATION_MS step 10).map {
-                minOf(10, SplashPulseEnvelope.DURATION_MS - it).toLong()
-            }.toLongArray()
-            val amplitudes = IntArray(timings.size) { i ->
-                val midpoint = start + i * 10 + timings[i] / 2f
-                (155f * HapticsSettings.strength * SplashPulseEnvelope.valueAt(midpoint)).toInt().coerceIn(1, 255)
-            }
-            VibrationEffect.createWaveform(timings, amplitudes, -1)
-        } else {
-            // Devices without amplitude control get one click at the visual peak.
-            if (elapsedMs > SplashPulseEnvelope.PEAK_MS + 40) return false
-            val delay = (SplashPulseEnvelope.PEAK_MS - elapsedMs).toInt().coerceAtLeast(0)
-            if (canCompose && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        // One crisp click at the visual peak: a 220 ms envelope per beat blurred the three beats into one buzz.
+        if (elapsedMs > SplashPulseEnvelope.PEAK_MS + 40) return false
+        val delay = (SplashPulseEnvelope.PEAK_MS - elapsedMs).toInt().coerceAtLeast(0)
+        val effect = when {
+            canCompose && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
                 Primitives.splashClick(delay, (0.5f * HapticsSettings.strength).coerceIn(0.05f, 1f))
-            } else VibrationEffect.createWaveform(longArrayOf(delay.toLong(), 25L), -1)
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> {
+                // The system's prebaked click is the crisp tap; a raw waveform buzzes on motors without composition.
+                val click = VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+                if (delay == 0) send(click) else mainHandler.postDelayed({ send(click) }, delay.toLong())
+                return true
+            }
+            else -> VibrationEffect.createWaveform(longArrayOf(delay.toLong(), 25L), -1)
         }
         send(effect)
         return true

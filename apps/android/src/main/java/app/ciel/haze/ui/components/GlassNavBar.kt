@@ -90,6 +90,7 @@ fun GlassNavBar(
     onBlockedControl: () -> Unit = {},
     dock: PlayerDock? = null,
     pull: MiniPlayerPull? = null,
+    onDismiss: (() -> Unit)? = null,
     animationsActive: Boolean = true,
     modifier: Modifier = Modifier,
     onActiveTabTap: () -> Unit = {},
@@ -133,6 +134,7 @@ fun GlassNavBar(
                     onBlockedControl = onBlockedControl,
                     dock = dock,
                     pull = pull,
+                    onDismiss = onDismiss,
                     modifier = accessoryModifier.then(glassSurface()),
                     autoMixArtwork = autoMixArtwork,
                 )
@@ -155,6 +157,7 @@ fun GlassNavBar(
                     onBlockedControl = onBlockedControl,
                     dock = dock,
                     pull = pull,
+                    onDismiss = onDismiss,
                     modifier = accessoryModifier.fillMaxWidth().then(glassSurface()),
                     autoMixArtwork = autoMixArtwork,
                 )
@@ -239,6 +242,7 @@ private fun GlassNowPlaying(
     onBlockedControl: () -> Unit,
     dock: PlayerDock?,
     pull: MiniPlayerPull?,
+    onDismiss: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     autoMixArtwork: (@Composable (String?, Modifier) -> Unit)?,
 ) {
@@ -277,6 +281,7 @@ private fun GlassNowPlaying(
         modifier = Modifier
             .miniPlayerGestures(
                 pull = pull,
+                onDismiss = onDismiss,
                 onNext = {
                     haptics.play(Haptic.SkipNext)
                     onNext()

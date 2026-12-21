@@ -133,6 +133,7 @@ fun StudioScreen(
                         stringResource(R.string.studio_draft_count, state.draft.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
                     val short = (state.brief?.songCount ?: 0) > state.draft.size
@@ -147,7 +148,8 @@ fun StudioScreen(
         itemsIndexed(state.draft, key = { _, t -> t.song.videoId }) { i, track ->
             Column {
                 SongRow(
-                    song = track.song,
+                    // Square art for every row, so music videos line up with songs in the draft.
+                    song = track.song.copy(isVideo = false),
                     onClick = { onPlay(i) },
                     onLongPress = { menuTrack = track },
                     trailing = {
@@ -155,7 +157,6 @@ fun StudioScreen(
                             AppleIconButton(if (track.locked) Glyphs.Lock else Glyphs.LockOpen,
                                 stringResource(if (track.locked) R.string.studio_unlock else R.string.studio_lock),
                                 { onLock(track) }, if (track.locked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                            AppleIconButton(Glyphs.MoreVert, stringResource(R.string.more), { menuTrack = track })
                         }
                     },
                 )

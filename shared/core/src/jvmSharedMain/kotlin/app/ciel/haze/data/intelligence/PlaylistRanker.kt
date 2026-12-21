@@ -2,6 +2,7 @@ package app.ciel.haze.data.intelligence
 
 import app.ciel.haze.data.model.Song
 import app.ciel.haze.data.sources.TrackMatcher
+import kotlin.math.ceil
 
 object PlaylistRanker {
 
@@ -24,6 +25,12 @@ object PlaylistRanker {
         val perArtist = HashMap<String, Int>()
         picked.forEach { perArtist.merge(artistKey(it.song), 1, Int::plus) }
         val remaining = scored.toMutableList()
+        // When the listener's own words were searched, about 70% of the draft comes from that search and the
+        // keyword searches fill the rest; once the prompt search runs dry, keyword songs fill what is left.
+        val fromPrompt = pool.filter { c -> c.hits.any { it.query.fullPrompt } }.map { identity(it.song) }.toSet()
+        val supplementCap = if (fromPrompt.isEmpty()) Int.MAX_VALUE
+            else ceil(brief.songCount * SUPPLEMENT_SHARE).toInt()
+        var supplements = 0
         val lambda = if (brief.maxPerArtist <= 1) 0.6f else 0.35f
         var minutes = picked.sumOf { seconds(it.song) ?: AVERAGE_SECONDS } / 60.0
 
@@ -32,12 +39,16 @@ object PlaylistRanker {
             var bestValue = Float.NEGATIVE_INFINITY
             remaining.forEachIndexed { i, t ->
                 if ((perArtist[artistKey(t.song)] ?: 0) >= brief.maxPerArtist) return@forEachIndexed
+                if (supplements >= supplementCap && identity(t.song) !in fromPrompt &&
+                    remaining.any { identity(it.song) in fromPrompt && (perArtist[artistKey(it.song)] ?: 0) < brief.maxPerArtist }
+                ) return@forEachIndexed
                 val value = t.score - lambda * picked.maxOfOrNull { similarity(it, t) }.orZero()
                 if (value > bestValue) { bestValue = value; bestIndex = i }
             }
             if (bestIndex < 0) break
             val t = remaining.removeAt(bestIndex)
             picked += t
+            if (identity(t.song) !in fromPrompt) supplements++
             perArtist.merge(artistKey(t.song), 1, Int::plus)
             minutes += (seconds(t.song) ?: AVERAGE_SECONDS) / 60.0
         }
@@ -90,16 +101,29 @@ object PlaylistRanker {
 
         val sem = semantic?.let { 0.6f * it }?.also { if (it > 0.35f) reasons += "Close to what you described" } ?: 0f
         val video = if (c.song.isVideo) -0.25f else 0f
+        val reupload = if (isReupload(c.song)) REUPLOAD_PENALTY else 0f
         val energy = analysed
             ?: c.hits.mapNotNull { it.query.energy }.takeIf { it.isNotEmpty() }?.average()?.toFloat()
             ?: Lexicon.energyOf(brief.moods) ?: 0.5f
-        return DraftTrack(c.song, relevance + familiarity + mainstream + sem + video, energy, best.provider, reasons.take(3))
+        return DraftTrack(c.song, relevance + familiarity + mainstream + sem + video + reupload, energy, best.provider, reasons.take(3))
     }
 
     private fun similarity(a: DraftTrack, b: DraftTrack): Float = when {
         artistKey(a.song) == artistKey(b.song) -> 1f
         a.song.albumId != null && a.song.albumId == b.song.albumId -> 0.7f
         else -> 0f
+    }
+
+    /**
+     * "Kylie Minogue - Can't Get You Out of My Head" posted by a channel that isn't Kylie Minogue: a fan upload
+     * that credits likes and history to the uploader. It is ranked down, not removed, so it can still fill gaps.
+     */
+    internal fun isReupload(song: Song): Boolean {
+        val named = UPLOAD_TITLE.find(song.title)?.groupValues?.get(1) ?: return false
+        val credited = TrackMatcher.foldLatin(TrackMatcher.normalize(named)).replace(NON_WORD, "")
+        val channel = artistKey(song)
+        if (credited.isEmpty() || channel.isEmpty()) return false
+        return credited !in channel && channel !in credited
     }
 
     fun identity(song: Song): String =
@@ -120,6 +144,9 @@ object PlaylistRanker {
     private val NON_WORD = Regex("""[^\p{L}\p{N}]""")
     private val VARIANT = Regex("""\b(live|remix|rmx|sped up|slowed|reverb|nightcore|8d|karaoke|cover|acoustic version|bootleg|mashup|club version|club mix|extended mix|dub mix)\b|[-(\[][^-(\[]*\bmix\b[^)\]]*[)\]]?\s*$""")
     private val COMPILATION = Regex("""\s\|\s|\b\d+\s*(?:hours?|hrs?)\b|\b(?:full album|compilation|playlist|nonstop|non-stop|megamix|dj set|live set)\b|\bmix\s*(?:\||-|\d)""")
+    private const val SUPPLEMENT_SHARE = 0.3f
+    private const val REUPLOAD_PENALTY = -0.5f
+    private val UPLOAD_TITLE = Regex("""^\s*([^-–—]{2,60}?)\s+[-–—]\s+\S""")
     private const val MIN_SECONDS = 70
     private const val MAX_SECONDS = 15 * 60
     private const val AVERAGE_SECONDS = 216

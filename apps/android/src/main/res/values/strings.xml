@@ -1,11 +1,4 @@
 <resources>
-    <string name="ciel_pair_title" translatable="false">Pair Ciel device</string>
-    <string name="ciel_pair_description" translatable="false">Enter the one-time code issued by your Ciel administrator to use protected add-ons.</string>
-    <string name="ciel_pair_code" translatable="false">One-time pairing code</string>
-    <string name="ciel_pair_action" translatable="false">Pair</string>
-    <string name="ciel_pair_working" translatable="false">Pairing…</string>
-    <string name="ciel_pair_success" translatable="false">Device paired</string>
-    <string name="ciel_pair_failed" translatable="false">Pairing failed. Please try again.</string>
     <string name="app_name">Ciel</string>
     <string name="playback_channel_name">Playing now</string>
     <string name="download_notification_title">Saving songs</string>
@@ -430,6 +423,8 @@
     <string name="hide_player_handle_subtitle">Takes the small bar off the top of the player</string>
     <string name="mini_player_previous">Previous button in the playback bar</string>
     <string name="mini_player_previous_subtitle">Adds a back button before play in the bar above the tabs</string>
+    <string name="swipe_down_hides_player">Swipe down to hide the player</string>
+    <string name="swipe_down_hides_player_subtitle">Swiping down on the bar above the tabs stops the music and hides it</string>
     <string name="hide_status_bar_in_player">Hide the status bar in the player</string>
     <string name="hide_status_bar_in_player_subtitle">Hides the time, battery and notifications while the player is open</string>
     <string name="hide_song_status">Hide where it\'s playing from</string>
@@ -1630,4 +1625,5 @@
     <string name="content_countries_search">Search countries</string>
     <string name="content_countries_cancel">Cancel</string>
     <string name="content_countries_apply">Apply</string>
+    <string name="app_icon_christmas">Christmas</string>
 </resources>

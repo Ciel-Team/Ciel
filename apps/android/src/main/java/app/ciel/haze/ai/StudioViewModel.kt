@@ -93,7 +93,7 @@ class StudioViewModel : ViewModel() {
             val engine = PlaylistEngine(
                 providers = listOf(YtSongProvider, YtPlaylistProvider, YtArtistRadioProvider) + MusicSourceProvider.active(),
                 taste = localTaste(),
-                semantic = null,
+                semantic = TextEmbedder,
             )
             engine.generate(brief, locked, excluded).collect { p ->
                 _state.update { it.copy(progress = p, draft = restoreLocks(p, keepLockFlags), running = !p.done) }

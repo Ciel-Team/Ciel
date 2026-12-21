@@ -1619,7 +1619,7 @@ fun NowPlayingScreen(
                     mainPane = { compact ->
                         LandscapeMainPane(
                             compact = compact,
-                            caption = if (hideSongStatus) null else playbackOriginText(song, playedBy),
+                            caption = if (hideSongStatus || hidePlayerHandle) null else playbackOriginText(song, playedBy),
                             onOpenCaption = openPlaybackOrigin,
                             credits = {
                                 LandscapeCredits(
@@ -2125,7 +2125,7 @@ fun NowPlayingScreen(
                                 .additiveChrome(LocalPlayerChrome.current)
                                 .background(chromeWhite(0.70f)),
                         )
-                        if (!hideSongStatus) {
+                        if (!hideSongStatus && !hidePlayerHandle) {
                             WhileShown({ !collapseAlmostDone }) {
                                 PlaybackOriginCaption(
                                     text = playbackOriginText(song, playedBy),

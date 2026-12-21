@@ -266,10 +266,10 @@ object AddonAuth {
         } catch (e: Exception) {
             if (newKey) deleteKey(alias)
             if (automatic && e is AttestRefused) {
-                throw AttestRefused("Automatic Ciel verification failed. Pair this device in Settings.")
+                throw AttestRefused("Ciel couldn't verify this app automatically. Official Ciel builds verify on their own.")
             }
             if (automatic && e !is AttestRefused && e !is java.io.IOException && e !is CancellationException) {
-                throw AttestRefused("This device cannot verify Ciel automatically. Pair it in Settings.")
+                throw AttestRefused("This device can't verify Ciel automatically, so protected Ciel addons are unavailable on it.")
             }
             throw e
         }

@@ -1605,6 +1605,8 @@
     <string name="hide_long_songs_subtitle">Håller långa spår borta från Hem, sök, mixar, radio och autouppspelning. Legender som Michael Jackson och Queen stannar.</string>
     <string name="mini_player_previous">Föregående-knapp i uppspelningsfältet</string>
     <string name="mini_player_previous_subtitle">Lägger till en föregående-knapp före spela i fältet ovanför flikarna</string>
+    <string name="swipe_down_hides_player">Svep nedåt för att dölja spelaren</string>
+    <string name="swipe_down_hides_player_subtitle">Svep nedåt på fältet ovanför flikarna för att stoppa musiken och dölja det</string>
     <string name="content_countries">Flödesländer</string>
     <string name="content_countries_auto">Använd enhetens region</string>
     <string name="content_countries_description">Välj länder för Hem och Utforska. Det första landet styr även regionen för andra musikförfrågningar.</string>
@@ -1649,4 +1651,5 @@
     <string name="connect_addon_failed">Kunde inte lägga till %1$s</string>
     <string name="connect_footer">Fungerar på samma Wi-Fi- eller Ethernet-nätverk, telefonens hotspot och via USB. En parkopplad dator återansluter automatiskt efter omstart eller IP-byte.</string>
     <string name="search_addons_verify">Ciel kunde inte verifiera enheten för skyddade tillägg. Försök igen eller parkoppla den i Källor.</string>
+    <string name="app_icon_christmas">Jul</string>
 </resources>

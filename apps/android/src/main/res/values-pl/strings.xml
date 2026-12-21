@@ -1819,6 +1819,8 @@
     <string name="hide_long_songs_subtitle">Trzyma długie utwory z dala od strony głównej, wyszukiwania, miksów, radia i autoodtwarzania. Legendy jak Michael Jackson i Queen zostają.</string>
     <string name="mini_player_previous">Przycisk poprzedni na pasku odtwarzania</string>
     <string name="mini_player_previous_subtitle">Dodaje przycisk poprzedni przed przyciskiem odtwarzania na pasku nad kartami</string>
+    <string name="swipe_down_hides_player">Przesuń w dół, aby ukryć odtwarzacz</string>
+    <string name="swipe_down_hides_player_subtitle">Przesunięcie paska nad kartami w dół zatrzymuje muzykę i go ukrywa</string>
     <string name="content_countries">Kraje kanału</string>
     <string name="content_countries_auto">Użyj regionu urządzenia</string>
     <string name="content_countries_description">Wybierz kraje dla ekranu głównego i Eksploruj. Pierwszy kraj ustala też region pozostałych zapytań muzycznych.</string>
@@ -1863,4 +1865,5 @@
     <string name="connect_addon_failed">Nie udało się dodać %1$s</string>
     <string name="connect_footer">Działa w tej samej sieci Wi-Fi lub Ethernet, w hotspocie telefonu i przez USB. Sparowany komputer łączy się ponownie po restarcie lub zmianie IP.</string>
     <string name="search_addons_verify">Ciel nie mógł zweryfikować tego urządzenia dla chronionych dodatków. Spróbuj ponownie lub sparuj je w Źródłach.</string>
+    <string name="app_icon_christmas">Boże Narodzenie</string>
 </resources>

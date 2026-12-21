@@ -1741,6 +1741,8 @@
     <string name="hide_long_songs_subtitle">กันเพลงยาวออกจากหน้าแรก การค้นหา มิกซ์ วิทยุ และเล่นอัตโนมัติ ตำนานอย่าง Michael Jackson และ Queen ยังอยู่</string>
     <string name="mini_player_previous">ปุ่มก่อนหน้าในแถบเล่นเพลง</string>
     <string name="mini_player_previous_subtitle">เพิ่มปุ่มก่อนหน้าก่อนปุ่มเล่นในแถบเหนือแท็บ</string>
+    <string name="swipe_down_hides_player">ปัดลงเพื่อซ่อนเครื่องเล่น</string>
+    <string name="swipe_down_hides_player_subtitle">ปัดแถบเหนือแท็บลงเพื่อหยุดเพลงและซ่อนแถบนั้น</string>
     <string name="content_countries">ประเทศของฟีด</string>
     <string name="content_countries_auto">ใช้ภูมิภาคของอุปกรณ์</string>
     <string name="content_countries_description">เลือกประเทศสำหรับหน้าหลักและสำรวจ ประเทศแรกยังกำหนดภูมิภาคสำหรับคำขอเพลงอื่นด้วย</string>
@@ -1785,4 +1787,5 @@
     <string name="connect_addon_failed">เพิ่ม %1$s ไม่ได้</string>
     <string name="connect_footer">ใช้งานได้บนเครือข่าย Wi-Fi หรือ Ethernet เดียวกัน ฮอตสปอตของโทรศัพท์ และ USB tethering PC ที่จับคู่จะเชื่อมต่อใหม่อัตโนมัติหลังรีสตาร์ตหรือเปลี่ยน IP</string>
     <string name="search_addons_verify">Ciel ไม่สามารถยืนยันอุปกรณ์นี้สำหรับส่วนเสริมที่ได้รับการป้องกันได้ โปรดลองอีกครั้งหรือจับคู่ในแหล่งที่มา</string>
+    <string name="app_icon_christmas">คริสต์มาส</string>
 </resources>

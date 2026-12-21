@@ -181,6 +181,7 @@ class CielApplication : Application(), SingletonImageLoader.Factory, Configurati
             .components {
                 add(WebDavCoilAuth())
                 add(YouTubeThumbnailFallback())
+                add(app.ciel.haze.ai.ArtworkUpscaleInterceptor())
                 add(SmbCoverFetcher.Factory())
                 add(SvgDecoder.Factory())
                 add(OkHttpNetworkFetcherFactory(callFactory = { coilHttpClient }))

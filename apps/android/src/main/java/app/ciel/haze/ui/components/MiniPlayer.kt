@@ -122,8 +122,10 @@ internal fun Modifier.miniPlayerGestures(
     onPrevious: () -> Unit,
     locked: Boolean = false,
     onBlocked: () -> Unit = {},
+    onDismiss: (() -> Unit)? = null,
 ): Modifier {
     val currentPull by rememberUpdatedState(pull)
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
     val currentOnNext by rememberUpdatedState(onNext)
     val currentOnPrevious by rememberUpdatedState(onPrevious)
     val currentLocked by rememberUpdatedState(locked)
@@ -147,6 +149,26 @@ internal fun Modifier.miniPlayerGestures(
                 val moved = change.position - down.position
                 if (moved.getDistance() < viewConfiguration.touchSlop) continue
                 vertical = moved.y < 0f && abs(moved.x) < -moved.y * PULL_BIAS
+                val downward = moved.y > 0f && abs(moved.x) < moved.y * PULL_BIAS
+                if (downward) {
+                    val dismiss = currentOnDismiss ?: return@awaitEachGesture
+                    change.consume()
+                    settle[0]?.cancel()
+                    var dropped = moved.y
+                    val finished = drag(pointer) { next ->
+                        dropped += next.positionChange().y
+                        next.consume()
+                        lift.floatValue = -dropped.coerceAtLeast(0f)
+                    }
+                    if (finished && dropped >= trackThreshold) dismiss()
+                    val from = lift.floatValue
+                    settle[0] = scope.launch {
+                        animate(from, 0f, animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium)) { value, _ ->
+                            lift.floatValue = value
+                        }
+                    }
+                    return@awaitEachGesture
+                }
                 if (!vertical && abs(moved.x) < abs(moved.y)) return@awaitEachGesture
                 if (vertical && currentPull == null) return@awaitEachGesture
                 change.consume()
@@ -236,6 +258,7 @@ fun MiniPlayer(
     onBlockedControl: () -> Unit = {},
     dock: PlayerDock? = null,
     pull: MiniPlayerPull? = null,
+    onDismiss: (() -> Unit)? = null,
     animationsActive: Boolean = true,
     modifier: Modifier = Modifier,
     autoMixArtwork: (@Composable (String?, Modifier) -> Unit)? = null,
@@ -257,6 +280,7 @@ fun MiniPlayer(
             .padding(horizontal = BAR_GUTTER)
             .miniPlayerGestures(
                 pull = pull,
+                onDismiss = onDismiss,
                 onNext = {
                     haptics.play(Haptic.SkipNext)
                     onNext()

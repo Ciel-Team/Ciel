@@ -134,6 +134,7 @@ import app.ciel.haze.data.lyrics.CharGrowth
 import app.ciel.haze.data.lyrics.isGeniusSectionHeader
 import app.ciel.haze.data.lyrics.GrowingWord
 import app.ciel.haze.data.lyrics.LyricAlignment
+import app.ciel.haze.data.lyrics.withEstimatedWords
 import app.ciel.haze.data.lyrics.LyricLine
 import app.ciel.haze.data.lyrics.LyricsSource
 import app.ciel.haze.data.lyrics.translationLanguageName
@@ -383,6 +384,8 @@ internal fun CurrentLyricStrip(
     loadingText: String,
     onClick: () -> Unit,
 ) {
+    @Suppress("NAME_SHADOWING")
+    val lines = remember(lines) { lines.withEstimatedWords() }
     val isSynced = remember(lines) { lines.any { it.timeMs > 0L } }
     var stripRtl by remember { mutableStateOf(false) }
     var activeText by remember { mutableStateOf("") }
@@ -1224,6 +1227,8 @@ internal fun LyricsPanel(
     centerFocus: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    @Suppress("NAME_SHADOWING")
+    val lines = remember(lines) { lines.withEstimatedWords() }
     val panelPlaying = isPlaying && active
     val clock = rememberLyricClock(trackKey, playhead, isPlaying, active)
     val subReveal = rememberSubLyricsReveal(subLines, trackKey)

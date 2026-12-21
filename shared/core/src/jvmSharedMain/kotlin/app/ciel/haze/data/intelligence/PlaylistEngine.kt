@@ -15,7 +15,8 @@ import kotlin.math.max
 
 enum class QueryKind { SONGS, PLAYLISTS, ARTIST_RADIO }
 
-data class DiscoveryQuery(val text: String, val kind: QueryKind, val energy: Float?, val weight: Float)
+/** [fullPrompt] marks the search for the listener's own words, whose songs get most of the draft. */
+data class DiscoveryQuery(val text: String, val kind: QueryKind, val energy: Float?, val weight: Float, val fullPrompt: Boolean = false)
 
 interface DiscoveryProvider {
     val id: String
@@ -82,10 +83,11 @@ object QueryPlanner {
         brief.seedArtists.take(MAX_SEEDS).forEach { a ->
             out += DiscoveryQuery(a, QueryKind.ARTIST_RADIO, moodEnergy, 0.95f)
         }
-        if (out.isEmpty() && brief.prompt.isNotBlank()) {
-            out += DiscoveryQuery(brief.prompt.take(80), QueryKind.PLAYLISTS, null, 1f)
-            out += DiscoveryQuery(brief.prompt.take(80), QueryKind.SONGS, null, 0.8f)
-        }
+        // With no genre or artist to go on, words the lexicon lacks ("bike riding") would be lost; search the prompt itself too.
+        val sparse = brief.genres.isEmpty() && brief.seedArtists.isEmpty()
+        val nothingKnown = out.isEmpty()
+        if (sparse && brief.prompt.isNotBlank()) out += DiscoveryQuery(brief.prompt.take(80), QueryKind.PLAYLISTS, moodEnergy, 1f, fullPrompt = true)
+        if (nothingKnown && brief.prompt.isNotBlank()) out += DiscoveryQuery(brief.prompt.take(80), QueryKind.SONGS, null, 0.8f)
         return out.filter { it.text.isNotBlank() }.distinctBy { it.kind to it.text.lowercase() }
     }
 

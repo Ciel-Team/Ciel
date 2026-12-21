@@ -1779,4 +1779,7 @@
     <string name="connect_addon_failed">無法新增 %1$s</string>
     <string name="connect_footer">可在同一 Wi-Fi 或乙太網路、手機熱點和 USB 網路共用下使用。已配對的電腦在重新啟動或 IP 位址變更後會自動重新連線。</string>
     <string name="search_addons_verify">Ciel 無法為受保護的外掛程式驗證此裝置。請重試或在「來源」中配對。</string>
+    <string name="swipe_down_hides_player">向下滑動隱藏播放器</string>
+    <string name="swipe_down_hides_player_subtitle">在分頁上方的播放列向下滑動即可停止播放並隱藏它</string>
+    <string name="app_icon_christmas">聖誕節</string>
 </resources>

@@ -1761,6 +1761,8 @@
     <string name="hide_long_songs_subtitle">लंबे ट्रैक होम, खोज, मिक्स, रेडियो और ऑटोप्ले से दूर रहते हैं। Michael Jackson और Queen जैसे दिग्गज बने रहते हैं।</string>
     <string name="mini_player_previous">प्लेबैक बार में पिछला बटन</string>
     <string name="mini_player_previous_subtitle">टैब के ऊपर बार में प्ले से पहले पिछला बटन जोड़ता है</string>
+    <string name="swipe_down_hides_player">प्लेयर छिपाने के लिए नीचे स्वाइप करें</string>
+    <string name="swipe_down_hides_player_subtitle">टैब के ऊपर वाली बार को नीचे स्वाइप करने से संगीत रुक जाता है और बार छिप जाती है</string>
     <string name="content_countries">फ़ीड के देश</string>
     <string name="content_countries_auto">डिवाइस का क्षेत्र इस्तेमाल करें</string>
     <string name="content_countries_description">होम और एक्सप्लोर के लिए देश चुनें। पहला देश अन्य संगीत अनुरोधों का क्षेत्र भी तय करता है।</string>
@@ -1805,4 +1807,5 @@
     <string name="connect_addon_failed">%1$s नहीं जोड़ सके</string>
     <string name="connect_footer">एक ही Wi-Fi या Ethernet नेटवर्क, फ़ोन के हॉटस्पॉट और USB टेथरिंग पर काम करता है। पेयर किया गया PC रीस्टार्ट या IP बदलने के बाद अपने आप जुड़ता है।</string>
     <string name="search_addons_verify">Ciel सुरक्षित ऐड-ऑन के लिए इस डिवाइस को सत्यापित नहीं कर सका। फिर कोशिश करें या स्रोतों में इसे पेयर करें।</string>
+    <string name="app_icon_christmas">क्रिसमस</string>
 </resources>

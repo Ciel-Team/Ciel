@@ -22,6 +22,7 @@ object Lexicon {
 
     private val MOODS = linkedMapOf(
         "late-night drive" to 0.4f, "late night drive" to 0.4f, "late-night" to 0.3f, "late night" to 0.3f, "night drive" to 0.45f, "drive" to 0.5f, "driving" to 0.55f, "road trip" to 0.6f,
+        "bike ride" to 0.7f, "bike riding" to 0.7f, "biking" to 0.7f, "cycling" to 0.7f, "riding" to 0.7f, "ride" to 0.65f,
         "rainy" to 0.25f, "rain" to 0.25f, "night" to 0.35f, "midnight" to 0.3f, "sunset" to 0.4f, "sunrise" to 0.35f, "morning" to 0.4f,
         "summer" to 0.65f, "winter" to 0.3f, "autumn" to 0.3f,
         "mellow" to 0.2f, "chill" to 0.25f, "calm" to 0.15f, "relaxing" to 0.15f, "relaxed" to 0.2f, "soft" to 0.2f, "gentle" to 0.15f,
@@ -44,7 +45,29 @@ object Lexicon {
 
     fun energyOf(mood: String): Float? = MOODS[mood.lowercase()]
 
-    fun energyOf(words: List<String>): Float? = words.mapNotNull { energyOf(it) }.takeIf { it.isNotEmpty() }?.average()?.toFloat()
+    /**
+     * Energy for a whole prompt, not an average of its words: what you are doing or feeling ("riding", "relaxing")
+     * sets it, and when and where ("night", "rain") only nudges it, so "night bike riding" stays lively and
+     * "late-night relaxing" stays calm. Phrases like "night drive" are matched whole and keep their own value.
+     */
+    fun energyOf(words: List<String>): Float? {
+        val (scene, drivers) = words.filter { energyOf(it) != null }.partition { it.lowercase() in SETTINGS }
+        val sceneEnergy = scene.mapNotNull { energyOf(it) }.takeIf { it.isNotEmpty() }?.average()?.toFloat()
+        val driverEnergy = drivers.mapNotNull { energyOf(it) }.takeIf { it.isNotEmpty() }?.average()?.toFloat()
+        return when {
+            driverEnergy == null -> sceneEnergy
+            sceneEnergy == null -> driverEnergy
+            else -> DRIVER_SHARE * driverEnergy + (1 - DRIVER_SHARE) * sceneEnergy
+        }
+    }
+
+    private const val DRIVER_SHARE = 0.75f
+
+    /** Time, weather and season words: they colour a mood but don't set its energy. */
+    private val SETTINGS = setOf(
+        "late-night", "late night", "night", "midnight", "rainy", "rain", "sunset", "sunrise", "morning",
+        "summer", "winter", "autumn",
+    )
 
     private fun find(text: String, phrases: List<String>): List<String> {
         var rest = " " + text.lowercase() + " "
