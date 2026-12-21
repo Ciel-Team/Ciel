@@ -438,6 +438,11 @@ internal fun shouldSkipAfterDislike(
     currentVideoId: String?,
 ): Boolean = previousStatus != LikeStatus.DISLIKE && targetVideoId == currentVideoId
 
+/** Flips once the launch splash is gone (or never played), so pop-ups don't open over it. */
+object SplashGate {
+    val done = kotlinx.coroutines.flow.MutableStateFlow(false)
+}
+
 internal fun inPageOrder(shown: List<String>, page: List<String>): Boolean {
     val rest = page.iterator()
     return shown.all { key -> rest.asSequence().any { it == key } }
@@ -526,6 +531,7 @@ class MainActivity : AppCompatActivity() {
                         windowHeight = maxHeight,
                         appBackdrop = appBackdrop,
                     )
+                    LaunchedEffect(showIntro) { if (!showIntro) SplashGate.done.value = true }
                     if (showIntro) {
                         app.ciel.haze.ui.intro.CielIntro(
                             logo = androidx.compose.ui.graphics.vector.ImageVector.vectorResource(R.drawable.ic_logo),
@@ -795,6 +801,8 @@ private fun CielApp(
     val topPicks by viewModel.topPicks.collectAsStateWithLifecycle()
     val topPicksLoading by viewModel.topPicksLoading.collectAsStateWithLifecycle()
 
+    // Pop-ups that open by themselves wait for the splash to finish.
+    val splashDone by SplashGate.done.collectAsStateWithLifecycle()
     var updateDialogShown by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
     // Ask on about one launch in twenty; the roll is saved so rotating the screen does not re-roll it.
@@ -964,7 +972,7 @@ private fun CielApp(
     val controller = rememberMediaController()
     val player = rememberPlayerState(controller)
     val connectPairing by app.ciel.haze.connect.LanConnect.pairing.collectAsStateWithLifecycle()
-    connectPairing?.let { request ->
+    connectPairing?.takeIf { splashDone }?.let { request ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = app.ciel.haze.connect.LanConnect::declinePairing,
             title = { Text(stringResource(R.string.connect_pair_title, request.name)) },
@@ -4933,14 +4941,14 @@ private fun CielApp(
             }
         }
 
-        if (showUpdateDialog && onboardingComplete) {
+        if (showUpdateDialog && onboardingComplete && splashDone) {
             updateNotice?.let { update ->
                 UpdateDialogHost(update, hazeState, onClose = { showUpdateDialog = false })
             }
         }
 
         // On a lucky launch, after onboarding and never on top of the update sheet.
-        if (onboardingComplete && !communityPromptHidden && !communityPromptClosed && !showUpdateDialog) {
+        if (splashDone && onboardingComplete && !communityPromptHidden && !communityPromptClosed && !showUpdateDialog) {
             CommunityPrompt(onClose = { communityPromptClosed = true })
         }
 
