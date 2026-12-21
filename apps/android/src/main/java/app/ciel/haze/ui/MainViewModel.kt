@@ -238,6 +238,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val addonResults: StateFlow<UiState<List<Song>>?> = _addonResults.withoutAi { it?.mapData(AiMusic::visible) }
     private var addonSearchJob: Job? = null
     private val _videoResults = MutableStateFlow<UiState<List<Song>>?>(null)
+    private val _videoChannels = MutableStateFlow<List<YouTubeSearch.Channel>>(emptyList())
+    val videoChannels: StateFlow<List<YouTubeSearch.Channel>> = _videoChannels.asStateFlow()
+    private val _subscribedChannels = MutableStateFlow<Set<String>>(emptySet())
+    val subscribedChannels: StateFlow<Set<String>> = _subscribedChannels.asStateFlow()
+
+    /** Subscribe from the YouTube search row; flips at once and flips back if YouTube refuses. */
+    fun toggleChannelSubscription(channelId: String) {
+        val target = channelId !in _subscribedChannels.value
+        _subscribedChannels.value = if (target) _subscribedChannels.value + channelId else _subscribedChannels.value - channelId
+        viewModelScope.launch {
+            if (YtMusicRepository.setSubscribed(channelId, target).isSuccess) {
+                libraryStale = true
+            } else {
+                _subscribedChannels.value = if (target) _subscribedChannels.value - channelId else _subscribedChannels.value + channelId
+            }
+        }
+    }
     val videoResults: StateFlow<UiState<List<Song>>?> = _videoResults.withoutAi { it?.mapData(AiMusic::visible) }
     private var videoSearchJob: Job? = null
     private var videoQuery: String? = null
@@ -2166,10 +2183,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             videoSearchJob?.cancel()
             videoQuery = term
             _videoResults.value = UiState.Loading
+            _videoChannels.value = emptyList()
             videoSearchJob = viewModelScope.launch {
-                val result = YouTubeSearch.search(term)
+                val result = YouTubeSearch.searchAll(term)
                 if (videoQuery == term) {
-                    _videoResults.value = result.fold(
+                    _videoChannels.value = result.getOrNull()?.channels.orEmpty()
+                    _videoResults.value = result.map { it.videos }.fold(
                         onSuccess = { UiState.Success(it) },
                         onFailure = { UiState.Error(it.friendly()) },
                     )

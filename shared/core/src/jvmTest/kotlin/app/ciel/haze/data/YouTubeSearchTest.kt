@@ -20,4 +20,26 @@ class YouTubeSearchTest {
         assertEquals("12:34", songs.single().durationText)
         assertTrue(songs.single().isVideo)
     }
+
+    @Test fun parsesChannelsWithTheirSubscriberCount() {
+        val page = Json.parseToJsonElement("""{"contents":[
+            {"channelRenderer":{"channelId":"UCabc","title":{"simpleText":"Lofi Girl"},
+                "thumbnail":{"thumbnails":[{"url":"//yt3.ggpht.com/a.jpg"}]},
+                "subscriberCountText":{"simpleText":"@LofiGirl"},"videoCountText":{"simpleText":"15M subscribers"}}},
+            {"channelRenderer":{"channelId":"not-a-channel","title":{"simpleText":"Bad"}}}
+        ]}""")
+        val channel = YouTubeSearch.channels(page).single()
+        assertEquals("Lofi Girl", channel.name)
+        assertEquals("https://yt3.ggpht.com/a.jpg", channel.photo)
+        assertEquals("15M subscribers", channel.subscribers)
+    }
+
+    @Test fun fallsBackToTheOwnerTheSearchNames() {
+        val page = Json.parseToJsonElement("""{"contents":[
+            {"videoRenderer":{"videoId":"abcdefghijk","title":{"simpleText":"beats"},
+                "ownerText":{"runs":[{"text":"Lofi Girl","navigationEndpoint":{"browseEndpoint":{"browseId":"UCSJ"}}}]}}}
+        ]}""")
+        assertEquals("UCSJ", YouTubeSearch.channels(page, "lofi girl").single().channelId)
+        assertTrue(YouTubeSearch.channels(page, "beats").isEmpty())
+    }
 }

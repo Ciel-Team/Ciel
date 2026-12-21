@@ -135,6 +135,7 @@ fun SearchScreen(
     sourceSwitcher: (@Composable () -> Unit)? = null,
     showSourceSwitcherWithQuery: Boolean = false,
     searchingVideos: Boolean = false,
+    videoHeader: (LazyListScope.() -> Unit)? = null,
     categories: List<MoodGenre> = emptyList(),
     onCategoryClick: (MoodGenre) -> Unit = {},
 ) {
@@ -216,7 +217,9 @@ fun SearchScreen(
                 item(key = "search-large-title") { AppleLargeTitle(searchTitle) }
             }
             when {
-                searchingLibrary || searchingAddons -> librarySearchResults(
+                searchingLibrary || searchingAddons -> {
+                    if (searchingVideos) videoHeader?.invoke(this)
+                    librarySearchResults(
                     query = query.trim(),
                     results = if (searchingAddons) addonResults else libraryResults,
                     addons = searchingAddons,
@@ -233,6 +236,7 @@ fun SearchScreen(
                     isBlocked = if (searchingAddons) isBlocked else { _ -> false },
                     onBlockedSongClick = onBlockedSongClick,
                 )
+                }
                 suggesting -> {
                     searchSuggestions(
                         suggestions = suggestions,

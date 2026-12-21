@@ -833,6 +833,8 @@ private fun CielApp(
     val searchSource by viewModel.searchSource.collectAsStateWithLifecycle()
     val libraryResults by viewModel.libraryResults.collectAsStateWithLifecycle()
     val videoResults by viewModel.videoResults.collectAsStateWithLifecycle()
+    val videoChannels by viewModel.videoChannels.collectAsStateWithLifecycle()
+    val subscribedChannels by viewModel.subscribedChannels.collectAsStateWithLifecycle()
     val addonResults by viewModel.addonResults.collectAsStateWithLifecycle()
     val addonCeiling = collectAddonCeiling()
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
@@ -2557,6 +2559,22 @@ private fun CielApp(
             },
             showSourceSwitcherWithQuery = true,
             searchingVideos = searchSource == SearchSource.VIDEO,
+            videoHeader = {
+                videoChannels.forEach { channel ->
+                    item(key = "channel:${channel.channelId}") {
+                        app.ciel.haze.ui.search.ChannelRow(
+                            channel = channel,
+                            subscribed = channel.channelId in subscribedChannels,
+                            canSubscribe = signedIn,
+                            onOpen = {
+                                if (popup) searchPopupOpen = false
+                                viewModel.openDetail(channel.channelId, channel.name, channel.subscribers.orEmpty(), channel.photo, BrowseType.ARTIST)
+                            },
+                            onSubscribe = { viewModel.toggleChannelSubscription(channel.channelId) },
+                        )
+                    }
+                }
+            },
             searchingLibrary = searchSource == SearchSource.LIBRARY || searchSource == SearchSource.VIDEO,
             libraryResults = if (searchSource == SearchSource.VIDEO) videoResults else libraryResults,
             searchingAddons = searchSource == SearchSource.ADDONS,
