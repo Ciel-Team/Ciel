@@ -81,6 +81,8 @@ object AiModels {
                         done += f.bytes
                     }
                     set(id, settled(model))
+                    // Both models run on the downloadable AI engine; asking for it fetches it if it is missing.
+                    app.ciel.haze.playback.smart.OrtNative.ready()
                 } catch (e: Exception) {
                     Log.w(TAG, "Download of ${model.id} failed", e)
                     set(id, State.Failed(e.message ?: "unknown error"))

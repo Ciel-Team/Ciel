@@ -114,7 +114,7 @@ object AutomixModels {
     fun path(model: Model): String {
         val file = fileFor(model) ?: throw FileNotFoundException("AutomixModels.install was never called")
         if (isPresent(model)) return file.absolutePath
-        request(if (model in KARAOKE) KARAOKE else AUTOMIX, force = false)
+        request(if (model == ENGINE) listOf(model) else if (model in KARAOKE) KARAOKE else AUTOMIX, force = false)
         throw FileNotFoundException("${model.fileName} has not been downloaded yet")
     }
 
