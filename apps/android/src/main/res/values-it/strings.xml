@@ -1787,4 +1787,10 @@
     <string name="reset_taste_done">Gusti azzerati. %1$d voci della cronologia YouTube rimosse.</string>
     <string name="reset_taste_failed">Ciel ha dimenticato i tuoi gusti, ma la cronologia YouTube non è stata cancellata. Controlla la connessione e riprova.</string>
     <string name="accent_multi">Multicolore</string>
+    <string name="live_motion">Sfondo animato</string>
+    <string name="live_motion_subtitle">Cosa si muove dietro la schermata iniziale e le schede Replay</string>
+    <string name="live_motion_cobalt">Cobalto</string>
+    <string name="live_motion_lines">Linee</string>
+    <string name="live_motion_ink">Inchiostro</string>
+    <string name="live_motion_ribbon">Nastro</string>
 </resources>

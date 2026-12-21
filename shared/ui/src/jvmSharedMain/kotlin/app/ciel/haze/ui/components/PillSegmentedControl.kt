@@ -45,6 +45,9 @@ import kotlin.math.roundToInt
 /** The app's accent behind the selected pill; null keeps the plain pill. */
 val LocalAccentFill = staticCompositionLocalOf<(@Composable () -> Modifier)?> { null }
 
+/** The accent as one colour, for text, outlines and thin fills; null outside the app's theme. */
+val LocalAccentColor = staticCompositionLocalOf<androidx.compose.ui.graphics.Color?> { null }
+
 @Composable
 fun PillSegmentedControl(
     options: List<String>,

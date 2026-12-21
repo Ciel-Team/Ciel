@@ -1666,4 +1666,10 @@
     <string name="reset_taste_done">Musiksmaken återställd. %1$d poster i YouTube-historiken togs bort.</string>
     <string name="reset_taste_failed">Ciel glömde din smak, men YouTube-historiken kunde inte rensas. Kontrollera anslutningen och försök igen.</string>
     <string name="accent_multi">Flerfärgad</string>
+    <string name="live_motion">Levande bakgrund</string>
+    <string name="live_motion_subtitle">Det som rör sig bakom välkomstvyn och Replay-korten</string>
+    <string name="live_motion_cobalt">Kobolt</string>
+    <string name="live_motion_lines">Linjer</string>
+    <string name="live_motion_ink">Bläck</string>
+    <string name="live_motion_ribbon">Band</string>
 </resources>

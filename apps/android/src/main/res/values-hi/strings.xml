@@ -1823,4 +1823,10 @@
     <string name="reset_taste_done">संगीत पसंद रीसेट हुई। YouTube इतिहास की %1$d प्रविष्टियाँ हटाई गईं।</string>
     <string name="reset_taste_failed">Ciel आपकी पसंद भूल गया, पर YouTube इतिहास साफ़ नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।</string>
     <string name="accent_multi">बहुरंगी</string>
+    <string name="live_motion">लाइव बैकग्राउंड</string>
+    <string name="live_motion_subtitle">शुरुआती स्क्रीन और Replay कार्ड के पीछे क्या चलता है</string>
+    <string name="live_motion_cobalt">कोबाल्ट</string>
+    <string name="live_motion_lines">रेखाएँ</string>
+    <string name="live_motion_ink">स्याही</string>
+    <string name="live_motion_ribbon">रिबन</string>
 </resources>

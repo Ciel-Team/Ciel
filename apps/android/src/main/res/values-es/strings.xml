@@ -1820,4 +1820,10 @@
     <string name="reset_taste_done">Gustos restablecidos. %1$d entradas del historial de YouTube eliminadas.</string>
     <string name="reset_taste_failed">Ciel olvidó tus gustos, pero no se pudo borrar el historial de YouTube. Comprueba la conexión e inténtalo de nuevo.</string>
     <string name="accent_multi">Multicolor</string>
+    <string name="live_motion">Fondo animado</string>
+    <string name="live_motion_subtitle">Lo que se mueve tras la bienvenida y las tarjetas de Replay</string>
+    <string name="live_motion_cobalt">Cobalto</string>
+    <string name="live_motion_lines">Líneas</string>
+    <string name="live_motion_ink">Tinta</string>
+    <string name="live_motion_ribbon">Cinta</string>
 </resources>

@@ -1353,7 +1353,7 @@ private fun InlineQueueRow(
                     Modifier
                         .size(22.dp)
                         .clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(if (selectionChecked) Color(0xFF0A84FF) else Color.Transparent)
+                        .background(if (selectionChecked) app.ciel.haze.ui.components.LocalAccentColor.current ?: Color(0xFF0A84FF) else Color.Transparent)
                         .border(
                             1.5.dp,
                             if (selectionChecked) Color.Transparent else Color.White.copy(alpha = 0.5f),

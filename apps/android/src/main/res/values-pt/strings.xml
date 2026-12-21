@@ -1853,4 +1853,10 @@
     <string name="reset_taste_done">Gosto redefinido. %1$d itens do histórico do YouTube removidos.</string>
     <string name="reset_taste_failed">O Ciel esqueceu seu gosto, mas o histórico do YouTube não foi apagado. Verifique a conexão e tente de novo.</string>
     <string name="accent_multi">Multicor</string>
+    <string name="live_motion">Fundo animado</string>
+    <string name="live_motion_subtitle">O que se move atrás da tela inicial e dos cartões do Replay</string>
+    <string name="live_motion_cobalt">Cobalto</string>
+    <string name="live_motion_lines">Linhas</string>
+    <string name="live_motion_ink">Tinta</string>
+    <string name="live_motion_ribbon">Fita</string>
 </resources>

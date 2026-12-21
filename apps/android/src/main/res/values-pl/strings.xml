@@ -1881,4 +1881,10 @@
     <string name="reset_taste_done">Gust zresetowany. Usunięto %1$d wpisów historii YouTube.</string>
     <string name="reset_taste_failed">Ciel zapomniał twój gust, ale nie udało się wyczyścić historii YouTube. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="accent_multi">Wielobarwny</string>
+    <string name="live_motion">Animowane tło</string>
+    <string name="live_motion_subtitle">Co porusza się za ekranem startowym i kartami Replay</string>
+    <string name="live_motion_cobalt">Kobalt</string>
+    <string name="live_motion_lines">Linie</string>
+    <string name="live_motion_ink">Atrament</string>
+    <string name="live_motion_ribbon">Wstęga</string>
 </resources>

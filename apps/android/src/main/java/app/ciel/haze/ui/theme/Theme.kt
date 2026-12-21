@@ -162,6 +162,7 @@ fun CielTheme(
                 LocalIndication provides CielPressIndication,
                 LocalRippleConfiguration provides null,
                 app.ciel.haze.ui.components.LocalAccentFill provides { Modifier.accent() },
+                app.ciel.haze.ui.components.LocalAccentColor provides accentColor(),
                 content = content,
             )
         },

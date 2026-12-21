@@ -1849,4 +1849,10 @@
     <string name="reset_taste_done">Goûts réinitialisés. %1$d entrées d’historique YouTube supprimées.</string>
     <string name="reset_taste_failed">Ciel a oublié vos goûts, mais l’historique YouTube n’a pas pu être effacé. Vérifiez la connexion et réessayez.</string>
     <string name="accent_multi">Multicolore</string>
+    <string name="live_motion">Fond animé</string>
+    <string name="live_motion_subtitle">Ce qui bouge derrière l’accueil et les cartes Replay</string>
+    <string name="live_motion_cobalt">Cobalt</string>
+    <string name="live_motion_lines">Lignes</string>
+    <string name="live_motion_ink">Encre</string>
+    <string name="live_motion_ribbon">Ruban</string>
 </resources>

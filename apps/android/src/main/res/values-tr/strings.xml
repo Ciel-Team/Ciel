@@ -1780,4 +1780,10 @@
     <string name="reset_taste_done">Müzik zevki sıfırlandı. %1$d YouTube geçmişi kaydı silindi.</string>
     <string name="reset_taste_failed">Ciel zevkini unuttu ama YouTube geçmişi silinemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="accent_multi">Çok renkli</string>
+    <string name="live_motion">Canlı arka plan</string>
+    <string name="live_motion_subtitle">Karşılama ekranı ve Replay kartlarının arkasında hareket eden</string>
+    <string name="live_motion_cobalt">Kobalt</string>
+    <string name="live_motion_lines">Çizgiler</string>
+    <string name="live_motion_ink">Mürekkep</string>
+    <string name="live_motion_ribbon">Kurdele</string>
 </resources>

@@ -1862,4 +1862,10 @@
     <string name="reset_taste_done">Вкусы сброшены. Удалено записей истории YouTube: %1$d.</string>
     <string name="reset_taste_failed">Ciel забыл ваши вкусы, но историю YouTube очистить не удалось. Проверьте соединение и повторите.</string>
     <string name="accent_multi">Разноцветный</string>
+    <string name="live_motion">Живой фон</string>
+    <string name="live_motion_subtitle">Что движется за приветствием и карточками Replay</string>
+    <string name="live_motion_cobalt">Кобальт</string>
+    <string name="live_motion_lines">Линии</string>
+    <string name="live_motion_ink">Чернила</string>
+    <string name="live_motion_ribbon">Лента</string>
 </resources>

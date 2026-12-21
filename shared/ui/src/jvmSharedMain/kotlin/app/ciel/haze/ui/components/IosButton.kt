@@ -34,7 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val buttonBlue: Color
-    @Composable get() = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFF007AFF) else Color(0xFF0A84FF)
+    @Composable get() = app.ciel.haze.ui.components.LocalAccentColor.current
+        ?: if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFF007AFF) else Color(0xFF0A84FF)
 
 @Composable
 fun IosButton(
@@ -54,7 +55,12 @@ fun IosButton(
             .scale(scale)
             .alpha(if (enabled) 1f else 0.4f)
             .clip(CircleShape)
-            .background(if (prominent) blue else blue.copy(alpha = 0.14f))
+            .then(
+                when {
+                    !prominent -> Modifier.background(blue.copy(alpha = 0.14f))
+                    else -> LocalAccentFill.current?.invoke() ?: Modifier.background(blue)
+                },
+            )
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button) {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()

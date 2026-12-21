@@ -1657,4 +1657,10 @@
     <string name="reset_taste_done">취향을 초기화했습니다. YouTube 기록 %1$d개를 삭제했습니다.</string>
     <string name="reset_taste_failed">Ciel은 취향을 잊었지만 YouTube 기록은 지우지 못했습니다. 연결을 확인하고 다시 시도하세요.</string>
     <string name="accent_multi">멀티 컬러</string>
+    <string name="live_motion">라이브 배경</string>
+    <string name="live_motion_subtitle">시작 화면과 Replay 카드 뒤에서 움직이는 배경</string>
+    <string name="live_motion_cobalt">코발트</string>
+    <string name="live_motion_lines">라인</string>
+    <string name="live_motion_ink">잉크</string>
+    <string name="live_motion_ribbon">리본</string>
 </resources>

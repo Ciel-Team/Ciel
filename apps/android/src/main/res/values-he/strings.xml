@@ -1853,4 +1853,10 @@
     <string name="reset_taste_done">הטעם אופס. %1$d רשומות היסטוריה ב-YouTube נמחקו.</string>
     <string name="reset_taste_failed">Ciel שכחה את הטעם שלך, אבל לא ניתן היה למחוק את היסטוריית YouTube. בדוק חיבור ונסה שוב.</string>
     <string name="accent_multi">צבעוני</string>
+    <string name="live_motion">רקע חי</string>
+    <string name="live_motion_subtitle">מה שזז מאחורי מסך הפתיחה וכרטיסי Replay</string>
+    <string name="live_motion_cobalt">קובלט</string>
+    <string name="live_motion_lines">קווים</string>
+    <string name="live_motion_ink">דיו</string>
+    <string name="live_motion_ribbon">סרט</string>
 </resources>

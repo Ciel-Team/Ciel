@@ -1797,4 +1797,10 @@
     <string name="reset_taste_done">Selera musik diatur ulang. %1$d entri riwayat YouTube dihapus.</string>
     <string name="reset_taste_failed">Ciel melupakan seleramu, tapi riwayat YouTube tidak bisa dihapus. Periksa koneksi lalu coba lagi.</string>
     <string name="accent_multi">Warna-warni</string>
+    <string name="live_motion">Latar bergerak</string>
+    <string name="live_motion_subtitle">Yang bergerak di balik layar awal dan kartu Replay</string>
+    <string name="live_motion_cobalt">Kobalt</string>
+    <string name="live_motion_lines">Garis</string>
+    <string name="live_motion_ink">Tinta</string>
+    <string name="live_motion_ribbon">Pita</string>
 </resources>

@@ -1738,4 +1738,10 @@
     <string name="reset_taste_done">Đã đặt lại gu. Đã xóa %1$d mục lịch sử YouTube.</string>
     <string name="reset_taste_failed">Ciel đã quên gu của bạn nhưng không xóa được lịch sử YouTube. Kiểm tra kết nối rồi thử lại.</string>
     <string name="accent_multi">Nhiều màu</string>
+    <string name="live_motion">Nền động</string>
+    <string name="live_motion_subtitle">Thứ chuyển động phía sau màn hình chào và thẻ Replay</string>
+    <string name="live_motion_cobalt">Coban</string>
+    <string name="live_motion_lines">Đường</string>
+    <string name="live_motion_ink">Mực</string>
+    <string name="live_motion_ribbon">Dải lụa</string>
 </resources>

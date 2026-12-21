@@ -1797,4 +1797,10 @@
     <string name="reset_taste_done">品味已重置，删除了 %1$d 条 YouTube 记录。</string>
     <string name="reset_taste_failed">Ciel 已忘记你的品味，但无法清除 YouTube 记录。请检查网络后重试。</string>
     <string name="accent_multi">多色</string>
+    <string name="live_motion">动态背景</string>
+    <string name="live_motion_subtitle">欢迎页和 Replay 卡片后面的动态</string>
+    <string name="live_motion_cobalt">钴蓝</string>
+    <string name="live_motion_lines">线条</string>
+    <string name="live_motion_ink">墨水</string>
+    <string name="live_motion_ribbon">丝带</string>
 </resources>

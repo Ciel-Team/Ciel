@@ -38,7 +38,8 @@ import androidx.compose.ui.unit.sp
 import java.util.Locale
 
 private val appleBlue: Color
-    @Composable get() = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFF007AFF) else Color(0xFF0A84FF)
+    @Composable get() = app.ciel.haze.ui.components.LocalAccentColor.current
+        ?: if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFF007AFF) else Color(0xFF0A84FF)
 
 @Composable
 internal fun PopupSection(

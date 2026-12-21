@@ -1474,6 +1474,26 @@ fun SettingsScreen(
                     onClick = { AppSettings.setShowTotalDuration(!showTotalDuration) },
                 )
             }
+            val liveMotionTitle = stringResource(R.string.live_motion)
+            row(liveMotionTitle, "live", "motion", "background", "animation", "onboarding", "replay", "cobalt", "ribbon") {
+                val liveMotion by AppSettings.liveMotion.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = SfIcons.Gradient,
+                    title = liveMotionTitle,
+                    subtitle = stringResource(R.string.live_motion_subtitle),
+                )
+                SegmentedControl(
+                    options = listOf(
+                        stringResource(R.string.live_motion_ribbon),
+                        stringResource(R.string.live_motion_cobalt),
+                        stringResource(R.string.live_motion_lines),
+                        stringResource(R.string.live_motion_ink),
+                    ),
+                    selectedIndex = app.ciel.haze.data.settings.LiveMotion.entries.indexOf(liveMotion),
+                    onSelect = { AppSettings.setLiveMotion(app.ciel.haze.data.settings.LiveMotion.entries[it]) },
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 12.dp),
+                )
+            }
             val accentTitle = stringResource(R.string.accent_style)
             row(accentTitle, "accent", "colour", "color", "gradient", "mesh", "single", "ink") {
                 val accentStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
