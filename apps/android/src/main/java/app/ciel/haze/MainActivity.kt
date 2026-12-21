@@ -3650,13 +3650,13 @@ private fun CielApp(
                 }
 
                 val gradedBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
-                // Main tabs only, and only under the status bar: the page's own header stays sharp.
+                // Main tabs only, and only the status bar: any taller and it covers the header drawn below it.
                 if (gradedBlur && route == null && detail == null) {
                     app.ciel.haze.ui.components.ProgressiveTopBlur(
                         hazeState,
                         MaterialTheme.colorScheme.background,
                         Modifier.align(Alignment.TopCenter).height(
-                            WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 20.dp,
+                            WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
                         ),
                     )
                 }
