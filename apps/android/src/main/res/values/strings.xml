@@ -1071,6 +1071,7 @@
 
     <string name="vietnamese">Vietnamese</string>
     <string name="swedish">Swedish</string>
+    <string name="persian">Persian</string>
 
     <string name="keep_screen_on">Screen stays on</string>
     <string name="keep_screen_on_subtitle">Stops the screen sleeping while the player is open; your usual timeout is untouched</string>
