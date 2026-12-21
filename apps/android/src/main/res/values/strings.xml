@@ -146,14 +146,14 @@
         <item quantity="one">Saving %1$d song</item>
         <item quantity="other">Saving %1$d songs</item>
     </plurals>
-    <string name="source">Sources</string>
+    <string name="source">Music sources</string>
     <string name="direct_source_stream">Stream straight from the source</string>
     <string name="direct_source_stream_in_party">Off during a Listen Together party</string>
     <string name="remove_source">Remove source</string>
     <string name="test">Test</string>
     <string name="testing">Testing…</string>
     <string name="connected">Connected</string>
-    <string name="account_integrations">Account &amp; integrations</string>
+    <string name="account_integrations">Accounts and connected apps</string>
     <string name="youtube_premium_audio">YouTube Premium audio</string>
     <string name="youtube_premium_audio_subtitle">For Premium members: stream about 256 kbps Opus instead of the usual 160 kbps</string>
     <string name="spotify">Spotify</string>
@@ -274,11 +274,11 @@
     <string name="appearance">Appearance</string>
     <string name="storage">Storage</string>
     <string name="your_data">Back up and restore</string>
-    <string name="miscellaneous">More</string>
+    <string name="miscellaneous">Player and other options</string>
     <string name="on_wifi">On Wi-Fi</string>
     <string name="on_mobile_data">On mobile data</string>
     <string name="in_use">In use</string>
-    <string name="blocking">Holding back</string>
+    <string name="blocking">Waiting for Wi-Fi</string>
     <string name="crossfade">Crossfade</string>
     <string name="crossfade_subtitle">Fades each song into the next</string>
     <string name="automix">Automix</string>
@@ -300,12 +300,12 @@
     <string name="skip_silence">Skip quiet gaps</string>
     <string name="skip_silence_subtitle">Cuts silences longer than a second</string>
     <string name="skip_silence_float_subtitle">Not available with 32-bit float output</string>
-    <string name="content_preferences">What you see</string>
+    <string name="content_preferences">Home and feeds</string>
     <string name="hide_recents">Hide recently played</string>
     <string name="hide_home_videos">No videos on Home</string>
     <string name="hide_home_videos_subtitle">Removes video-only shelves too. Videos still appear in search, artists and playlists</string>
     <string name="hide_top_picks">Hide Top Picks</string>
-    <string name="speed_dial">Speed dial</string>
+    <string name="speed_dial">Listen again grid</string>
     <string name="speed_dial_subtitle">Put YouTube\'s Listen again in a grid at the top of Home</string>
     <string name="hide_home_chips">Hide the category buttons</string>
     <string name="hide_home_moods">Hide moods</string>
@@ -363,7 +363,7 @@
     <string name="eq_preset_custom">Custom</string>
     <string name="show_best_part">Best part button</string>
     <string name="show_best_part_subtitle">A button on the cover that jumps to the section people replay most</string>
-    <string name="show_nerd_stats">Technical details</string>
+    <string name="show_nerd_stats">Audio format details</string>
     <string name="show_nerd_stats_subtitle">Show codec, bitrate and sample rate in the player</string>
     <string name="show_listen_together_button">Listen Together button</string>
     <string name="show_listen_together_button_subtitle">When off, only the audio output button sits between lyrics and queue</string>
@@ -375,19 +375,19 @@
     <string name="font_default_subtitle">SF Pro Display · the weights Apple Music uses</string>
     <string name="font_legacy_subtitle">SF Pro Display · heavier, tighter weights</string>
     <string name="font_footer">Bold Display sets text in heavier, tighter lettering.</string>
-    <string name="reduce_animation">Less motion</string>
-    <string name="reduce_animation_subtitle">Holds the player\'s background still</string>
-    <string name="reduce_dynamic_blur">Less blur</string>
+    <string name="reduce_animation">Reduce motion</string>
+    <string name="reduce_animation_subtitle">Holds backgrounds and icons still</string>
+    <string name="reduce_dynamic_blur">Reduce blur</string>
     <string name="reduce_dynamic_blur_subtitle">Uses solid colours where the app would use frosted glass</string>
     <string name="disable_blend_effects">Plain player colours</string>
     <string name="disable_blend_effects_subtitle">Draws player icons, text and dark menus in white rather than tinting them from the cover</string>
-    <string name="liquid_glass">Liquid Glass</string>
+    <string name="liquid_glass">Glass tab bar</string>
     <string name="liquid_glass_subtitle">Glass that bends light on the floating tab bar. Needs Android 12 and works the GPU harder.</string>
-    <string name="progressive_blur">Graded blur</string>
-    <string name="glass_performance">Faster glass</string>
+    <string name="progressive_blur">Progressive blur at the top</string>
+    <string name="glass_performance">Lighter glass (faster)</string>
     <string name="liquid_glass_unavailable">Needs Android 12 or later</string>
     <string name="full_screen_cover_art">Edge-to-edge cover</string>
-    <string name="accent_style">Accent</string>
+    <string name="accent_style">Accent colour</string>
     <string name="accent_style_subtitle">The ink blue from the welcome, on buttons, switches and highlights</string>
     <string name="accent_single">Single colour</string>
     <string name="accent_gradient">Gradient</string>
@@ -454,7 +454,7 @@
     <string name="filter_non_music_audio">Leave out non-music files</string>
     <string name="filter_non_music_audio_subtitle">Skips clips shorter than 30 seconds, WAV files, voice memos, recordings and system sounds</string>
     <string name="performance">Performance</string>
-    <string name="high_performance_mode">Full performance</string>
+    <string name="high_performance_mode">Maximum smoothness</string>
     <string name="high_performance_subtitle">Turns on every animation and blur and asks for a faster screen refresh</string>
     <string name="high_performance_active">Asked for %1$d Hz. Android may drop it when it needs to.</string>
     <string name="beta">Beta</string>
@@ -1084,11 +1084,11 @@
     <string name="playlist_sync_done_title">%2$d added to %1$s</string>
     <string name="playlist_updates_channel">Playlist changes</string>
 
-    <string name="output_precision">Output accuracy</string>
+    <string name="output_precision">Audio output</string>
 
     <string name="prefer_usb_dac">Use a USB DAC when there is one</string>
 
-    <string name="bit_perfect_output">Untouched output</string>
+    <string name="bit_perfect_output">Bit-perfect output</string>
     <string name="bit_perfect_bypassed_footer">Untouched output is active, so the greyed-out settings are skipped and Dolby Atmos versions aren\'t asked for. They return once the DAC is unplugged or this is off.</string>
     <string name="bit_perfect_sheet_warning">Passes the song to the DAC exactly as it is. Equalizer, loudness levelling, crossfade, Automix, speed and Ciel\'s volume are all skipped.</string>
     <string name="bit_perfect_mode_off_subtitle">Sound goes through Android\'s mixer and Ciel\'s effects.</string>
@@ -1460,7 +1460,7 @@
     <string name="sign_in_gate_title">Sign in first</string>
     <string name="sign_in_gate_body">Sign in to YouTube Music to %1$s. Ciel carries on with what you tapped once you\'re in.</string>
     <string name="not_now">Not now</string>
-    <string name="customization_profile">Your look and sound</string>
+    <string name="customization_profile">Saved setups</string>
     <string name="customization_profile_subtitle">Save, load or reset how Ciel looks and sounds</string>
     <string name="customization_export">Save profile</string>
     <string name="customization_import">Load profile</string>
@@ -1514,7 +1514,7 @@
     <string name="netease_upload">Send to NetEase cloud</string>
     <string name="netease_features">NetEase extras</string>
     <string name="netease_features_summary">NetEase charts and today\'s picks on Home, plus NetEase scrobbling and cloud upload. Needs the NetEase source; picks, scrobbling and upload also need you signed in to NetEase.</string>
-    <string name="glass_tuning">Fine-tune glass</string>
+    <string name="glass_tuning">Adjust glass</string>
     <string name="glass_tuning_summary">Presets, blur, lens and colour</string>
     <string name="netease_error_verify">NetEase needs to check this sign-in. Open the NetEase Cloud Music app, then try again.</string>
     <string name="netease_error_throttled">NetEase is getting too many requests. Give it a few minutes.</string>
@@ -1529,10 +1529,10 @@
     <string name="ciel_account_code_expired">That code ran out. Try again.</string>
     <string name="haptic_strength">Vibration strength</string>
     <string name="haptic_strength_subtitle">How firmly taps and playback changes buzz</string>
-    <string name="haptic_splash">Spin on opening</string>
+    <string name="haptic_splash">Spinning logo at launch</string>
     <string name="haptic_splash_subtitle">The opening logo spins under your finger</string>
-    <string name="ciel_intelligence">Ciel Intelligence</string>
-    <string name="ciel_intelligence_subtitle">Playlist Studio and on-device models</string>
+    <string name="ciel_intelligence">AI features</string>
+    <string name="ciel_intelligence_subtitle">Playlist Studio and the AI models that run on this phone</string>
     <string name="ai_models_footer">The models are optional downloads that run on this phone, so nothing you type leaves it. Text understanding helps Playlist Studio rank songs by what you describe. Artwork sharpening makes low-resolution covers crisp. Tap a model to download it, and tap it again to remove it.</string>
     <string name="spotify_library_subtitle_signed_out">Sign in, or bring in a playlist by link</string>
     <string name="spotify_import_link_subtitle">Paste a link to a public playlist</string>
@@ -1616,11 +1616,11 @@
     <string name="ai_music_hide_subtitle">Keeps songs YouTube labels Made with AI, and songs named as AI, out of Home, Explore, search, mixes, radio and autoplay. Reporting a song as AI always hides that artist entirely.</string>
     <string name="onboarding_taste_title">Make Ciel yours</string>
     <string name="onboarding_hide_ai_subtitle">Keep AI-made songs out of your feed</string>
-    <string name="tinted_popups">Tinted popups</string>
+    <string name="tinted_popups">Frosted menus and sheets</string>
     <string name="tinted_popups_summary">Frosted, tinted panels instead of liquid glass on menus, sheets and dialogs</string>
     <string name="hide_long_songs">Skip songs over 5 minutes</string>
     <string name="hide_long_songs_subtitle">Keeps long tracks out of Home, search, mixes, radio and autoplay. Legends like Michael Jackson and Queen stay.</string>
-    <string name="content_countries">Feed countries</string>
+    <string name="content_countries">Countries for Home and Explore</string>
     <string name="content_countries_auto">Use device region</string>
     <string name="content_countries_description">Choose countries for Home and Explore. The first selected country also sets the region for other music requests.</string>
     <string name="content_countries_search">Search countries</string>

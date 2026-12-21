@@ -73,6 +73,21 @@ fun TopFadeBlur(
     )
 }
 
+/** A blur that's strongest at the top edge and fades to nothing at the bottom of [modifier]'s height. */
+@Composable
+fun ProgressiveTopBlur(hazeState: HazeState, pageColor: Color, modifier: Modifier = Modifier) {
+    val style = remember(pageColor) {
+        HazeBlurStyle {
+            backgroundColor(pageColor)
+            colorEffects(emptyList())
+            blurRadius(BLUR_MAX)
+            noiseFactor(0f)
+            progressive(HazeProgressive.verticalGradient(easing = EaseInOut, startIntensity = 1f, endIntensity = 0f))
+        }
+    }
+    Box(modifier.fillMaxWidth().optimizedHazeEffect(state = hazeState, style = style))
+}
+
 @Composable
 fun TopBarBlur(
     hazeState: HazeState,

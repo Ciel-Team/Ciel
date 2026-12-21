@@ -2,6 +2,7 @@
 
 package app.ciel.haze
 
+import app.ciel.haze.ui.components.TopFadeBlur
 import app.ciel.haze.ui.icons.Glyphs
 import app.ciel.haze.ui.components.LocalSheetBackdrop
 import app.ciel.haze.ui.components.SettingsGlassBackdrop
@@ -3648,6 +3649,11 @@ private fun CielApp(
                     }
                 }
 
+                val gradedBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
+                // Main tabs only: settings pages pin their own header with its own graded blur.
+                if (gradedBlur && route == null && detail == null) {
+                    TopFadeBlur(hazeState, MaterialTheme.colorScheme.background, Modifier.align(Alignment.TopCenter))
+                }
                 val haptics = rememberHaptics()
                 val scrollScope = rememberCoroutineScope()
                 var scrollJob by remember { mutableStateOf<Job?>(null) }

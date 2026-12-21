@@ -2,6 +2,10 @@
 
 package app.ciel.haze.ui.screens
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import dev.chrisbanes.haze.hazeSource
+import androidx.compose.ui.graphics.Brush
 import app.ciel.haze.ui.components.IosTextField
 import androidx.compose.runtime.mutableIntStateOf
 import app.ciel.haze.ui.icons.Glyphs
@@ -434,16 +438,19 @@ fun SettingsScreen(
         contentPadding = contentPadding,
         modifier = modifier,
         scrollState = scrollState,
+        header = {
+            if (section == null) {
+                SearchField(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    onSubmit = {},
+                    placeholder = stringResource(R.string.settings_search_hint),
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp),
+                )
+            }
+        },
     ) {
         if (section == null) {
-            SearchField(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it },
-                onSubmit = {},
-                placeholder = stringResource(R.string.settings_search_hint),
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp),
-            )
-
             SearchableSettingsGroup(search) {
                 val accountTitle = stringResource(R.string.account_integrations)
                 row(accountTitle, "scrobbling", "last.fm", "listenbrainz") {
@@ -2948,22 +2955,58 @@ internal fun SettingsScrollingPage(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     scrollState: ScrollState = rememberScrollState(),
+    header: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val direction = LocalLayoutDirection.current
-    Column(
-        modifier.fillMaxWidth().padding(top = contentPadding.calculateTopPadding()),
-    ) {
-        SettingsPageTitle(title)
+    val density = LocalDensity.current
+    val graded by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
+    val haze = remember { dev.chrisbanes.haze.HazeState() }
+    var headerHeight by remember { mutableStateOf(0.dp) }
+    // The title (and the search on the main page) stay pinned; the list scrolls under them.
+    Box(modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(scrollState).padding(
-                start = contentPadding.calculateStartPadding(direction),
-                end = contentPadding.calculateEndPadding(direction),
-                bottom = contentPadding.calculateBottomPadding(),
-            ),
+            Modifier
+                .fillMaxSize()
+                .then(if (graded) Modifier.hazeSource(haze) else Modifier)
+                .verticalScroll(scrollState)
+                .padding(
+                    top = headerHeight,
+                    start = contentPadding.calculateStartPadding(direction),
+                    end = contentPadding.calculateEndPadding(direction),
+                    bottom = contentPadding.calculateBottomPadding(),
+                ),
             content = content,
         )
+        PinnedHeaderBackdrop(graded, haze, Modifier.height(headerHeight + 24.dp))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .onSizeChanged { headerHeight = with(density) { it.height.toDp() } }
+                .padding(top = contentPadding.calculateTopPadding()),
+        ) {
+            SettingsPageTitle(title)
+            header()
+        }
     }
+}
+
+/** Behind a pinned header: the graded (progressive) blur when it's on, else the page colour fading out. */
+@Composable
+private fun PinnedHeaderBackdrop(graded: Boolean, haze: dev.chrisbanes.haze.HazeState, modifier: Modifier) {
+    val page = MaterialTheme.colorScheme.background
+    if (graded) {
+        app.ciel.haze.ui.components.ProgressiveTopBlur(haze, page, modifier)
+    }
+    Box(
+        modifier.fillMaxWidth().background(
+            Brush.verticalGradient(
+                0f to page.copy(alpha = if (graded) 0.55f else 1f),
+                0.8f to page.copy(alpha = if (graded) 0.35f else 1f),
+                1f to page.copy(alpha = 0f),
+            ),
+        ),
+    )
 }
 @Composable
 internal fun SettingsPageTitle(text: String) {
