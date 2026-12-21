@@ -38,8 +38,8 @@ object AutomixModels {
     )
     val STEMS = Model(
         "stems_scnet_q8.onnx",
-        26_844_529,
-        "232235bc4db7dd0d3a8af381a15e17136be11fdd471da190237332da0d2f65c3",
+        26_844_182,
+        "2b7ea1b451dc18a4c51d25ffbd4e4b3d4570bd9a1798425ba421f05b29abede5",
     )
     private val ENGINES = mapOf(
         "arm64-v8a" to Model("libonnxruntime-arm64-v8a.so", 18_344_112, "a4a0bc1aa09e536077a71fa602fd6c3076180c43f0b27a216b1ed044efa37f62"),
