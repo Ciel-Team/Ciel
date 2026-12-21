@@ -25,6 +25,8 @@ import app.ciel.haze.playback.loopmix.LoopMixRenderer
 import app.ciel.haze.playback.loopmix.LoopMixSession
 import app.ciel.haze.playback.loopmix.LoopRegion
 import app.ciel.haze.playback.smart.CrossfadeMode
+import app.ciel.haze.playback.smart.MixOverrides
+import app.ciel.haze.playback.smart.withOverride
 import app.ciel.haze.playback.smart.LoopMix
 import app.ciel.haze.playback.smart.FILTER_ECHO_AT
 import app.ciel.haze.playback.smart.FilterTransitionVariant
@@ -607,6 +609,7 @@ class CrossfadeController(
         val analysisState = AppSettings.smartAnalysis.value
         val advanced = true
 
+        val override = MixOverrides.forPair(currentItem.mediaId, nextItem.mediaId)
         val plan = planTransition(
             analysis = currentAnalysis,
             nextAnalysis = nextAnalysis,
@@ -617,7 +620,7 @@ class CrossfadeController(
             fadeSeconds = fallbackSeconds,
             mode = CrossfadeMode.SMART,
             advanced = advanced,
-        )
+        ).withOverride(override, player.currentPosition / 1000.0, duration / 1000.0, nextDuration / 1000.0)
         val verdict = "${plan.reason}|${plan.transitionStyle}|fade=${plan.fadeMs}" +
             "|cue=${plan.incomingCueTime}|rate=${plan.incomingPlaybackRate}" +
             "|vocalOverlap=${"%.2f".format(Locale.ROOT, plan.vocalOverlap)}" +
@@ -637,7 +640,8 @@ class CrossfadeController(
         lastSmartPlanStartMs = (plan.transitionStart * 1000).roundToLong()
         publishMixPreview(currentItem, nextItem, duration, nextDuration, currentAnalysis, nextAnalysis, analysisState, plan, advanced)
 
-        val loop = loopPlanFor(
+        // A mix the listener set up by hand is played as set, not swapped for a loop mix.
+        val loop = if (override != null) null else loopPlanFor(
             player, currentItem, nextItem, currentAnalysis, nextAnalysis, duration, nextDuration, analysisState,
         )
         if (loop != null && nextStreamReady(nextItem)) {

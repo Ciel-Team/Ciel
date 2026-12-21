@@ -87,6 +87,9 @@ import coil3.compose.LocalPlatformContext
 import coil3.SingletonImageLoader
 import app.ciel.haze.data.settings.MixDeck
 import app.ciel.haze.data.settings.MixTransitionView
+import app.ciel.haze.playback.smart.MixOverride
+import app.ciel.haze.playback.smart.MixOverrides
+import app.ciel.haze.playback.smart.TransitionStyle
 import app.ciel.haze.sharedui.resources.*
 import app.ciel.haze.ui.components.optimizedHazeEffect
 import app.ciel.haze.ui.utils.containSheetGestures
@@ -196,6 +199,7 @@ internal fun MixViewPopup(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 MixViewContent(view ?: PlaceholderView, progress, live)
+                if (!live && view != null) MixControls(view)
             }
         }
     }
@@ -224,6 +228,133 @@ private val PlaceholderView = MixTransitionView(
     fadeOut = FloatArray(0),
     fadeIn = FloatArray(0),
 )
+
+/** Lets the listener reshape the upcoming transition; Automix replans with it live. */
+@Composable
+private fun MixControls(view: MixTransitionView) {
+    val override by MixOverrides.current.collectAsStateWithLifecycle()
+    val now = override ?: MixOverride()
+    val bars = now.lengthBars ?: if (view.beats > 0) {
+        (view.beats / 4f).roundToInt().coerceAtLeast(1)
+    } else {
+        ((view.outEnd - view.outStart) / 2).roundToInt().coerceAtLeast(1)
+    }
+    val auto = stringResource(Res.string.automix_custom_auto)
+    fun signed(n: Int) = if (n == 0) auto else if (n > 0) "+$n" else "\u2212${-n}"
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp)
+            .padding(top = 14.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(PanelColor)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        StepRow(
+            stringResource(Res.string.automix_custom_out), signed(now.outShiftBars),
+            stringResource(Res.string.automix_custom_earlier), stringResource(Res.string.automix_custom_later),
+            onDown = { MixOverrides.edit { it.copy(outShiftBars = it.outShiftBars - 1) } },
+            onUp = { MixOverrides.edit { it.copy(outShiftBars = it.outShiftBars + 1) } },
+        )
+        StepRow(
+            stringResource(Res.string.automix_custom_in), signed(now.cueShiftBars),
+            stringResource(Res.string.automix_custom_earlier), stringResource(Res.string.automix_custom_later),
+            onDown = { MixOverrides.edit { it.copy(cueShiftBars = it.cueShiftBars - 1) } },
+            onUp = { MixOverrides.edit { it.copy(cueShiftBars = it.cueShiftBars + 1) } },
+        )
+        StepRow(
+            stringResource(Res.string.automix_custom_length), bars.toString(),
+            stringResource(Res.string.automix_custom_shorter), stringResource(Res.string.automix_custom_longer),
+            onDown = { MixOverrides.edit { it.copy(lengthBars = MIX_LENGTHS.lastOrNull { l -> l < bars } ?: bars) } },
+            onUp = { MixOverrides.edit { it.copy(lengthBars = MIX_LENGTHS.firstOrNull { l -> l > bars } ?: bars) } },
+        )
+        Text(
+            text = stringResource(Res.string.automix_custom_style),
+            color = SecondaryText,
+            fontSize = 13.sp,
+            modifier = Modifier.padding(top = 6.dp, bottom = 6.dp),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(
+                null to auto,
+                TransitionStyle.EQUAL_POWER to stringResource(Res.string.automix_custom_fade),
+                TransitionStyle.DJ_BLEND to stringResource(Res.string.automix_custom_blend),
+                TransitionStyle.DJ_FILTER to stringResource(Res.string.automix_custom_filter),
+            ).forEach { (style, label) ->
+                val picked = now.style == style
+                Text(
+                    text = label,
+                    color = if (picked) Color.Black else Color.White,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(if (picked) FaderColor else ChipColor)
+                        .clickable { MixOverrides.edit { it.copy(style = style) } }
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                )
+            }
+        }
+        if (override != null) {
+            Text(
+                text = stringResource(Res.string.automix_custom_reset),
+                color = FrameColor,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { MixOverrides.reset() }
+                    .padding(vertical = 6.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun StepRow(
+    label: String,
+    value: String,
+    downLabel: String,
+    upLabel: String,
+    onDown: () -> Unit,
+    onUp: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = SecondaryText, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        StepButton("\u2212", downLabel, onDown)
+        Text(
+            text = value,
+            color = Color.White,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            modifier = Modifier.widthIn(min = 52.dp).padding(horizontal = 6.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+        StepButton("+", upLabel, onUp)
+    }
+}
+
+@Composable
+private fun StepButton(symbol: String, description: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(34.dp)
+            .clip(CircleShape)
+            .background(ChipColor)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(symbol, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+private val MIX_LENGTHS = listOf(1, 2, 4, 8, 16)
 
 @Composable
 internal fun MixViewContent(view: MixTransitionView, progress: State<Float>, live: Boolean = true) {
