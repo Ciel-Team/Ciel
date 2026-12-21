@@ -1646,6 +1646,10 @@
     <string name="haptic_strength_subtitle">टैप और प्लेबैक बदलने पर कितना ज़ोर से वाइब्रेट हो</string>
     <string name="haptic_splash">खुलते समय घूमना</string>
     <string name="haptic_splash_subtitle">शुरुआती लोगो आपकी उँगली के नीचे घूमता है</string>
+    <string name="haptic_splash_strength">शुरुआती पल्स की ताकत</string>
+    <string name="haptic_splash_strength_subtitle">खुलते समय लोगो की पल्स कितनी ज़ोर से लगें। 100% आपके फ़ोन की अधिकतम ताकत है।</string>
+    <string name="splash_screen">शुरुआती एनिमेशन</string>
+    <string name="splash_screen_subtitle">Ciel खोलते समय घूमता लोगो। बंद करने पर ऐप सीधे खुलता है।</string>
     <string name="ciel_intelligence_subtitle">प्लेलिस्ट स्टूडियो और डिवाइस पर चलने वाले मॉडल</string>
     <string name="ai_models_footer">मॉडल वैकल्पिक डाउनलोड हैं जो इसी फ़ोन पर चलते हैं, इसलिए आप जो लिखते हैं वह फ़ोन से बाहर नहीं जाता। टेक्स्ट समझ प्लेलिस्ट स्टूडियो को आपके विवरण के हिसाब से गाने चुनने में मदद करती है। आर्टवर्क शार्पनिंग कम रेज़ोल्यूशन वाले कवर को साफ़ करती है। मॉडल डाउनलोड करने के लिए टैप करें, हटाने के लिए फिर से टैप करें।</string>
     <string name="spotify_library_subtitle_signed_out">साइन इन करें, या लिंक से प्लेलिस्ट लाएँ</string>

@@ -1643,6 +1643,10 @@
     <string name="haptic_strength_subtitle">Con qué fuerza vibran los toques y los cambios de reproducción</string>
     <string name="haptic_splash">Girar al abrir</string>
     <string name="haptic_splash_subtitle">El logo de inicio gira bajo tu dedo</string>
+    <string name="haptic_splash_strength">Fuerza de los pulsos de inicio</string>
+    <string name="haptic_splash_strength_subtitle">Qué tan fuerte vibran los pulsos del logo al abrir. 100 % es lo máximo que da tu teléfono.</string>
+    <string name="splash_screen">Animación de inicio</string>
+    <string name="splash_screen_subtitle">El logo que gira al abrir Ciel. Si la apagas, vas directo a la app.</string>
     <string name="ciel_intelligence_subtitle">Estudio de playlists y modelos en el dispositivo</string>
     <string name="ai_models_footer">Los modelos son descargas opcionales que funcionan en este teléfono, así que nada de lo que escribes sale de él. La comprensión de texto ayuda al Estudio a ordenar canciones según lo que describes. La nitidez de portadas mejora las portadas de baja resolución. Toca un modelo para descargarlo y vuelve a tocarlo para quitarlo.</string>
     <string name="spotify_library_subtitle_signed_out">Inicia sesión o trae una playlist con un enlace</string>

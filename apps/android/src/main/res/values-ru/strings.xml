@@ -1685,6 +1685,10 @@
     <string name="haptic_strength_subtitle">Насколько сильно вибрируют нажатия и смена воспроизведения</string>
     <string name="haptic_splash">Вращение при открытии</string>
     <string name="haptic_splash_subtitle">Логотип при запуске вращается под пальцем</string>
+    <string name="haptic_splash_strength">Сила импульсов при запуске</string>
+    <string name="haptic_splash_strength_subtitle">Насколько сильно вибрирует логотип при запуске. 100% — максимум вашего телефона.</string>
+    <string name="splash_screen">Анимация запуска</string>
+    <string name="splash_screen_subtitle">Вращающийся логотип при открытии Ciel. Если выключить, приложение откроется сразу.</string>
     <string name="ciel_intelligence_subtitle">Студия плейлистов и модели на устройстве</string>
     <string name="ai_models_footer">Модели — это необязательные загрузки, которые работают на этом телефоне, поэтому то, что вы вводите, никуда не уходит. Понимание текста помогает Студии ранжировать треки по вашему описанию. Улучшение обложек делает чёткими обложки низкого разрешения. Нажмите на модель, чтобы скачать её, и ещё раз, чтобы удалить.</string>
     <string name="spotify_library_subtitle_signed_out">Войдите или добавьте плейлист по ссылке</string>

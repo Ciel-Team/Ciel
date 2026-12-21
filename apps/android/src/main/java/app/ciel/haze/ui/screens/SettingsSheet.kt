@@ -204,6 +204,8 @@ fun SettingsScreen(
     val hapticFeedback by AppSettings.hapticFeedbackEnabled.collectAsStateWithLifecycle()
     val hapticStrength by AppSettings.hapticStrength.collectAsStateWithLifecycle()
     val splashHaptic by AppSettings.splashHaptic.collectAsStateWithLifecycle()
+    val splashHapticStrength by AppSettings.splashHapticStrength.collectAsStateWithLifecycle()
+    val splashScreen by AppSettings.splashScreen.collectAsStateWithLifecycle()
     val automixModels by AutomixModels.state.collectAsStateWithLifecycle()
     val automixPerformance by AppSettings.automixPerformanceMode.collectAsStateWithLifecycle()
     val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
@@ -970,8 +972,18 @@ fun SettingsScreen(
                         steps = 5,
                     )
                 }
+                val splashScreenTitle = stringResource(R.string.splash_screen)
+                row(splashScreenTitle, "splash", "opening", "launch", "intro", "logo") {
+                    SettingsRow(
+                        icon = SfIcons.SmartButton,
+                        title = splashScreenTitle,
+                        subtitle = stringResource(R.string.splash_screen_subtitle),
+                        trailing = { IosSwitch(checked = splashScreen, onCheckedChange = AppSettings::setSplashScreen) },
+                        onClick = { AppSettings.setSplashScreen(!splashScreen) },
+                    )
+                }
                 val splashTitle = stringResource(R.string.haptic_splash)
-                row(splashTitle, "haptic", "vibration", "splash", "opening", "spin") {
+                if (splashScreen) row(splashTitle, "haptic", "vibration", "splash", "opening", "spin") {
                     SettingsRow(
                         icon = SfIcons.SmartButton,
                         title = splashTitle,
@@ -980,6 +992,26 @@ fun SettingsScreen(
                             IosSwitch(checked = splashHaptic, onCheckedChange = AppSettings::setSplashHaptic)
                         },
                         onClick = { AppSettings.setSplashHaptic(!splashHaptic) },
+                    )
+                }
+                val splashStrengthTitle = stringResource(R.string.haptic_splash_strength)
+                if (splashScreen && splashHaptic) row(splashStrengthTitle, "haptic", "vibration", "splash", "pulse", "strength", "stronger", "weaker") {
+                    val haptics = rememberHaptics()
+                    SliderRow(
+                        icon = SfIcons.SmartButton,
+                        title = splashStrengthTitle,
+                        subtitle = stringResource(R.string.haptic_splash_strength_subtitle),
+                        value = "${(splashHapticStrength * 100).roundToInt()}%",
+                        sliderValue = splashHapticStrength,
+                        onSliderValue = {
+                            if (it != splashHapticStrength) {
+                                AppSettings.setSplashHapticStrength(it)
+                                // You feel the new strength as you slide.
+                                haptics.playSplashPulse(app.ciel.haze.ui.haptics.SplashPulseEnvelope.PEAK_MS.toFloat())
+                            }
+                        },
+                        valueRange = AppSettings.SPLASH_STRENGTH_MIN..1f,
+                        steps = 8,
                     )
                 }
             }

@@ -1646,6 +1646,10 @@
     <string name="haptic_strength_subtitle">Wie kräftig Tippen und Wiedergabewechsel vibrieren</string>
     <string name="haptic_splash">Drehen beim Öffnen</string>
     <string name="haptic_splash_subtitle">Das Logo beim Start dreht sich unter deinem Finger</string>
+    <string name="haptic_splash_strength">Stärke der Startimpulse</string>
+    <string name="haptic_splash_strength_subtitle">Wie kräftig die Impulse des Logos beim Start sind. 100 % ist das Maximum deines Telefons.</string>
+    <string name="splash_screen">Startanimation</string>
+    <string name="splash_screen_subtitle">Das drehende Logo beim Öffnen von Ciel. Aus öffnet direkt die App.</string>
     <string name="ciel_intelligence_subtitle">Playlist-Studio und Modelle auf dem Gerät</string>
     <string name="ai_models_footer">Die Modelle sind optionale Downloads, die auf diesem Handy laufen, deshalb verlässt nichts, was du eingibst, das Gerät. Textverständnis hilft dem Playlist-Studio, Songs nach deiner Beschreibung zu ordnen. Cover-Schärfung macht Cover mit niedriger Auflösung scharf. Tippe auf ein Modell, um es zu laden, und noch einmal, um es zu entfernen.</string>
     <string name="spotify_library_subtitle_signed_out">Melde dich an oder hol eine Playlist per Link</string>

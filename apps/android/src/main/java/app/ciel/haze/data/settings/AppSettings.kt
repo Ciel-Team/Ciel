@@ -154,6 +154,8 @@ object AppSettings {
     val appLock = MutableStateFlow(false)
     val hapticStrength = MutableStateFlow(HapticsSettings.DEFAULT_STRENGTH)
     val splashHaptic = MutableStateFlow(true)
+    val splashHapticStrength = MutableStateFlow(1f)
+    val splashScreen = MutableStateFlow(true)
 
     private val _autoMixArtwork = MutableStateFlow(AutoMixArtworkPreferences())
     val autoMixArtwork = _autoMixArtwork.asStateFlow()
@@ -610,6 +612,9 @@ object AppSettings {
         HapticsSettings.strength = hapticStrength.value
         splashHaptic.value = prefs.getBoolean(KEY_SPLASH_HAPTIC, true)
         HapticsSettings.splash = splashHaptic.value
+        splashHapticStrength.value = prefs.getFloat(KEY_SPLASH_HAPTIC_STRENGTH, 1f).coerceIn(SPLASH_STRENGTH_MIN, 1f)
+        HapticsSettings.splashStrength = splashHapticStrength.value
+        splashScreen.value = prefs.getBoolean(KEY_SPLASH_SCREEN, true)
         _autoMixArtwork.value = AutoMixArtworkPreferences(
             artTransition = prefs.getBoolean(KEY_AUTOMIX_ART_TRANSITION, false),
             miniPlayerTransition = prefs.getBoolean(KEY_AUTOMIX_MINI_ART_TRANSITION, false),
@@ -1005,6 +1010,18 @@ object AppSettings {
         splashHaptic.value = value
         HapticsSettings.splash = value
         prefs.edit().putBoolean(KEY_SPLASH_HAPTIC, value).apply()
+    }
+
+    fun setSplashHapticStrength(value: Float) {
+        val v = value.coerceIn(SPLASH_STRENGTH_MIN, 1f)
+        splashHapticStrength.value = v
+        HapticsSettings.splashStrength = v
+        prefs.edit().putFloat(KEY_SPLASH_HAPTIC_STRENGTH, v).apply()
+    }
+
+    fun setSplashScreen(value: Boolean) {
+        splashScreen.value = value
+        prefs.edit().putBoolean(KEY_SPLASH_SCREEN, value).apply()
     }
 
     fun setAutoMixArtTransition(value: Boolean) {
@@ -2170,6 +2187,9 @@ object AppSettings {
     private const val KEY_HAPTIC_FEEDBACK = "haptic_feedback_enabled"
     private const val KEY_HAPTIC_STRENGTH = "haptic_strength"
     private const val KEY_SPLASH_HAPTIC = "splash_haptic"
+    private const val KEY_SPLASH_HAPTIC_STRENGTH = "splash_haptic_strength"
+    private const val KEY_SPLASH_SCREEN = "splash_screen"
+    const val SPLASH_STRENGTH_MIN = 0.1f
     private const val KEY_APP_LOCK = "app_lock"
     private const val KEY_AUTOMIX_ART_TRANSITION = "automix_art_transition"
     private const val KEY_AUTOMIX_MINI_ART_TRANSITION = "automix_mini_art_transition"

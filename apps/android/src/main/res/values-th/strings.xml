@@ -1626,6 +1626,10 @@
     <string name="haptic_strength_subtitle">การแตะและการเปลี่ยนเพลงจะสั่นแรงแค่ไหน</string>
     <string name="haptic_splash">หมุนตอนเปิด</string>
     <string name="haptic_splash_subtitle">โลโก้ตอนเปิดจะหมุนใต้นิ้วของคุณ</string>
+    <string name="haptic_splash_strength">ความแรงของการสั่นตอนเปิด</string>
+    <string name="haptic_splash_strength_subtitle">ความแรงของการสั่นของโลโก้ตอนเปิดแอป 100% คือแรงสุดที่โทรศัพท์ของคุณทำได้</string>
+    <string name="splash_screen">แอนิเมชันตอนเปิด</string>
+    <string name="splash_screen_subtitle">โลโก้ที่หมุนตอนเปิด Ciel ถ้าปิดไว้จะเข้าแอปทันที</string>
     <string name="ciel_intelligence_subtitle">สตูดิโอเพลย์ลิสต์และโมเดลในเครื่อง</string>
     <string name="ai_models_footer">โมเดลเป็นการดาวน์โหลดเสริมที่ทำงานบนโทรศัพท์เครื่องนี้ สิ่งที่คุณพิมพ์จึงไม่ออกไปไหน การเข้าใจข้อความช่วยให้สตูดิโอจัดอันดับเพลงตามที่คุณอธิบาย การเพิ่มความคมชัดของปกช่วยให้ปกความละเอียดต่ำคมขึ้น แตะโมเดลเพื่อดาวน์โหลด และแตะอีกครั้งเพื่อลบ</string>
     <string name="spotify_library_subtitle_signed_out">ลงชื่อเข้าใช้ หรือนำเพลย์ลิสต์เข้ามาด้วยลิงก์</string>

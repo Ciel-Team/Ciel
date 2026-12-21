@@ -1603,6 +1603,10 @@
     <string name="haptic_strength_subtitle">Dokunuşlar ve çalma değişiklikleri ne kadar güçlü titresin</string>
     <string name="haptic_splash">Açılışta dönme</string>
     <string name="haptic_splash_subtitle">Açılış logosu parmağının altında döner</string>
+    <string name="haptic_splash_strength">Açılış titreşimi gücü</string>
+    <string name="haptic_splash_strength_subtitle">Açılışta logonun titreşimlerinin gücü. %100 telefonunun verebildiği en yüksek değer.</string>
+    <string name="splash_screen">Açılış animasyonu</string>
+    <string name="splash_screen_subtitle">Ciel açılırken dönen logo. Kapalıyken doğrudan uygulamaya geçer.</string>
     <string name="ciel_intelligence_subtitle">Çalma Listesi Stüdyosu ve cihazdaki modeller</string>
     <string name="ai_models_footer">Modeller bu telefonda çalışan isteğe bağlı indirmelerdir, bu yüzden yazdığın hiçbir şey dışarı çıkmaz. Metin anlama, Stüdyo\'nun şarkıları tarifine göre sıralamasına yardım eder. Kapak netleştirme düşük çözünürlüklü kapakları netleştirir. İndirmek için bir modele dokun, kaldırmak için tekrar dokun.</string>
     <string name="spotify_library_subtitle_signed_out">Giriş yap ya da bağlantıyla çalma listesi getir</string>

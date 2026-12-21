@@ -49,6 +49,9 @@ object HapticsSettings {
 
     @Volatile var splash: Boolean = true
 
+    /** The launch pulses, 0.1 to 1: 1 is the strongest the motor gives. */
+    @Volatile var splashStrength: Float = 1f
+
     const val MIN_STRENGTH = 0.5f
     const val MAX_STRENGTH = 2f
     const val DEFAULT_STRENGTH = 1.5f

@@ -1561,6 +1561,10 @@
     <string name="haptic_strength_subtitle">Mức rung khi chạm và khi đổi bài</string>
     <string name="haptic_splash">Xoay khi mở</string>
     <string name="haptic_splash_subtitle">Logo khi mở xoay dưới ngón tay bạn</string>
+    <string name="haptic_splash_strength">Độ mạnh rung khi mở</string>
+    <string name="haptic_splash_strength_subtitle">Mức rung của logo khi mở ứng dụng. 100% là mức mạnh nhất điện thoại của bạn cho phép.</string>
+    <string name="splash_screen">Hiệu ứng mở đầu</string>
+    <string name="splash_screen_subtitle">Logo xoay khi mở Ciel. Tắt để vào thẳng ứng dụng.</string>
     <string name="ciel_intelligence_subtitle">Studio danh sách phát và mô hình trên thiết bị</string>
     <string name="ai_models_footer">Các mô hình là bản tải tùy chọn chạy trên điện thoại này, nên những gì bạn gõ không rời khỏi máy. Hiểu văn bản giúp Studio xếp bài theo mô tả của bạn. Làm nét ảnh bìa giúp ảnh bìa độ phân giải thấp rõ hơn. Chạm vào mô hình để tải, chạm lần nữa để xóa.</string>
     <string name="spotify_library_subtitle_signed_out">Đăng nhập, hoặc thêm danh sách phát bằng liên kết</string>

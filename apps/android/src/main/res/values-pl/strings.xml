@@ -1704,6 +1704,10 @@
     <string name="haptic_strength_subtitle">Jak mocno wibrują dotknięcia i zmiany odtwarzania</string>
     <string name="haptic_splash">Obrót przy otwieraniu</string>
     <string name="haptic_splash_subtitle">Logo startowe obraca się pod twoim palcem</string>
+    <string name="haptic_splash_strength">Siła impulsów przy starcie</string>
+    <string name="haptic_splash_strength_subtitle">Jak mocno pulsuje logo przy starcie. 100% to maksimum Twojego telefonu.</string>
+    <string name="splash_screen">Animacja otwierania</string>
+    <string name="splash_screen_subtitle">Obracające się logo przy otwieraniu Ciel. Wyłączona – od razu otwiera się aplikacja.</string>
     <string name="ciel_intelligence_subtitle">Studio playlist i modele na urządzeniu</string>
     <string name="ai_models_footer">Modele to opcjonalne pobrania działające na tym telefonie, więc nic, co wpisujesz, go nie opuszcza. Rozumienie tekstu pomaga Studiu układać utwory według twojego opisu. Wyostrzanie okładek poprawia okładki w niskiej rozdzielczości. Dotknij modelu, aby go pobrać, i dotknij ponownie, aby go usunąć.</string>
     <string name="spotify_library_subtitle_signed_out">Zaloguj się albo dodaj playlistę przez link</string>

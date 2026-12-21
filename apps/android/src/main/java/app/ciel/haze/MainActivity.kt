@@ -478,7 +478,8 @@ class MainActivity : AppCompatActivity() {
         consumeAccountCallback(intent)
         AppIcon.ensureOne(applicationContext)
         MusicLink.consume(intent)
-        val playIntro = savedInstanceState == null && intent?.hasCategory(Intent.CATEGORY_LAUNCHER) == true
+        val playIntro = savedInstanceState == null && intent?.hasCategory(Intent.CATEGORY_LAUNCHER) == true &&
+            AppSettings.splashScreen.value
         followReduceMotion()
         setContent {
             var showIntro by rememberSaveable { mutableStateOf(playIntro) }

@@ -1610,6 +1610,10 @@
     <string name="haptic_strength_subtitle">Quanto vibrano tocchi e cambi di riproduzione</string>
     <string name="haptic_splash">Rotazione all’apertura</string>
     <string name="haptic_splash_subtitle">Il logo iniziale ruota sotto il tuo dito</string>
+    <string name="haptic_splash_strength">Intensità degli impulsi all’avvio</string>
+    <string name="haptic_splash_strength_subtitle">Quanto sono forti gli impulsi del logo all’avvio. 100% è il massimo del tuo telefono.</string>
+    <string name="splash_screen">Animazione di apertura</string>
+    <string name="splash_screen_subtitle">Il logo che gira quando apri Ciel. Se è disattivata, vai dritto all’app.</string>
     <string name="ciel_intelligence_subtitle">Studio playlist e modelli sul dispositivo</string>
     <string name="ai_models_footer">I modelli sono download facoltativi che girano su questo telefono, quindi nulla di ciò che scrivi esce dal dispositivo. La comprensione del testo aiuta lo Studio a ordinare i brani in base alla tua descrizione. La nitidezza delle copertine rende nitide le copertine a bassa risoluzione. Tocca un modello per scaricarlo e toccalo di nuovo per rimuoverlo.</string>
     <string name="spotify_library_subtitle_signed_out">Accedi o porta una playlist tramite link</string>

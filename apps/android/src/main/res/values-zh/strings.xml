@@ -1620,6 +1620,10 @@
     <string name="haptic_strength_subtitle">点按和播放切换时振动的强弱</string>
     <string name="haptic_splash">打开时旋转</string>
     <string name="haptic_splash_subtitle">启动标志会在你的手指下旋转</string>
+    <string name="haptic_splash_strength">启动震动强度</string>
+    <string name="haptic_splash_strength_subtitle">启动时标志震动的强度。100% 是你的手机能提供的最大强度。</string>
+    <string name="splash_screen">启动动画</string>
+    <string name="splash_screen_subtitle">打开 Ciel 时旋转的标志。关闭后直接进入应用。</string>
     <string name="ciel_intelligence_subtitle">歌单工作室和设备端模型</string>
     <string name="ai_models_footer">这些模型是可选下载，在这台手机上运行，所以你输入的内容不会离开手机。文本理解帮助歌单工作室按你的描述为歌曲排序。封面锐化让低分辨率封面变清晰。点按模型下载，再点按一次即可移除。</string>
     <string name="spotify_library_subtitle_signed_out">登录，或通过链接导入歌单</string>

@@ -1489,6 +1489,10 @@
     <string name="haptic_strength_subtitle">Hur kraftigt tryck och uppspelningsbyten vibrerar</string>
     <string name="haptic_splash">Snurra vid öppning</string>
     <string name="haptic_splash_subtitle">Startlogotypen snurrar under fingret</string>
+    <string name="haptic_splash_strength">Styrka på startpulserna</string>
+    <string name="haptic_splash_strength_subtitle">Hur kraftigt logotypens pulser känns vid start. 100 % är det mesta din telefon ger.</string>
+    <string name="splash_screen">Startanimation</string>
+    <string name="splash_screen_subtitle">Den snurrande logotypen när du öppnar Ciel. Av går direkt till appen.</string>
     <string name="ciel_intelligence_subtitle">Spellistestudio och modeller på enheten</string>
     <string name="ai_models_footer">Modellerna är valfria nedladdningar som körs på den här telefonen, så inget du skriver lämnar den. Textförståelse hjälper studion att rangordna låtar efter din beskrivning. Omslagsskärpa gör omslag med låg upplösning skarpa. Tryck på en modell för att ladda ner den och tryck igen för att ta bort den.</string>
     <string name="spotify_library_subtitle_signed_out">Logga in, eller hämta en spellista via länk</string>

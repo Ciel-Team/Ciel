@@ -1620,6 +1620,10 @@
     <string name="haptic_strength_subtitle">Seberapa kuat ketukan dan perubahan pemutaran bergetar</string>
     <string name="haptic_splash">Berputar saat dibuka</string>
     <string name="haptic_splash_subtitle">Logo pembuka berputar di bawah jarimu</string>
+    <string name="haptic_splash_strength">Kekuatan getaran pembuka</string>
+    <string name="haptic_splash_strength_subtitle">Seberapa kuat getaran logo saat aplikasi dibuka. 100% adalah maksimal dari ponselmu.</string>
+    <string name="splash_screen">Animasi pembuka</string>
+    <string name="splash_screen_subtitle">Logo berputar saat membuka Ciel. Jika dimatikan, langsung masuk ke aplikasi.</string>
     <string name="ciel_intelligence_subtitle">Studio Playlist dan model di perangkat</string>
     <string name="ai_models_footer">Model adalah unduhan opsional yang berjalan di ponsel ini, jadi apa pun yang kamu ketik tidak keluar. Pemahaman teks membantu Studio Playlist mengurutkan lagu sesuai deskripsimu. Penajaman artwork membuat sampul beresolusi rendah jadi tajam. Ketuk model untuk mengunduh, ketuk lagi untuk menghapus.</string>
     <string name="spotify_library_subtitle_signed_out">Masuk, atau bawa playlist lewat tautan</string>

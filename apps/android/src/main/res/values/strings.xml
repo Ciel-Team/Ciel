@@ -1533,8 +1533,12 @@
     <string name="ciel_account_code_expired">That code ran out. Try again.</string>
     <string name="haptic_strength">Vibration strength</string>
     <string name="haptic_strength_subtitle">How firmly taps and playback changes buzz</string>
-    <string name="haptic_splash">Spinning logo at launch</string>
-    <string name="haptic_splash_subtitle">The opening logo spins under your finger</string>
+    <string name="haptic_splash">Launch pulses</string>
+    <string name="haptic_splash_subtitle">Feel the logo\'s beats under your finger when Ciel opens</string>
+    <string name="haptic_splash_strength">Launch pulse strength</string>
+    <string name="haptic_splash_strength_subtitle">How hard the logo\'s pulses hit at launch. 100% is the most your phone gives.</string>
+    <string name="splash_screen">Opening animation</string>
+    <string name="splash_screen_subtitle">The spinning logo when you open Ciel. Off goes straight to the app.</string>
     <string name="ciel_intelligence">AI features</string>
     <string name="ciel_intelligence_subtitle">Playlist Studio and the AI models that run on this phone</string>
     <string name="ai_models_footer">The models are optional downloads that run on this phone, so nothing you type leaves it. Text understanding helps Playlist Studio rank songs by what you describe. Artwork sharpening makes low-resolution covers crisp. Tap a model to download it, and tap it again to remove it.</string>

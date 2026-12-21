@@ -1449,6 +1449,10 @@
     <string name="haptic_strength_subtitle">ضربه‌ها و تغییرات پخش با چه شدتی بلرزند</string>
     <string name="haptic_splash">لوگوی چرخان هنگام اجرا</string>
     <string name="haptic_splash_subtitle">لوگوی آغازین زیر انگشت شما می‌چرخد</string>
+    <string name="haptic_splash_strength">شدت لرزش‌های شروع</string>
+    <string name="haptic_splash_strength_subtitle">شدت لرزش‌های لوگو هنگام اجرا. ۱۰۰٪ بیشترین مقداری است که گوشی شما می‌دهد.</string>
+    <string name="splash_screen">انیمیشن شروع</string>
+    <string name="splash_screen_subtitle">لوگوی چرخان هنگام باز کردن Ciel. اگر خاموش باشد مستقیم وارد برنامه می‌شوید.</string>
     <string name="ciel_intelligence">امکانات هوش مصنوعی</string>
     <string name="ciel_intelligence_subtitle">استودیوی پلی‌لیست و مدل‌های هوش مصنوعی که روی این گوشی اجرا می‌شوند</string>
     <string name="ai_models_footer">مدل‌ها دانلودهای اختیاری‌اند که روی این گوشی اجرا می‌شوند، پس چیزی که تایپ می‌کنید از آن بیرون نمی‌رود. درک متن به استودیوی پلی‌لیست کمک می‌کند آهنگ‌ها را طبق توصیف شما رتبه‌بندی کند. وضوح‌بخش کاور، کاورهای کم‌وضوح را تیز می‌کند. برای دانلود روی یک مدل ضربه بزنید و برای حذف دوباره بزنید.</string>

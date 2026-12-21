@@ -140,10 +140,12 @@ private class HapticDevice private constructor(
         val delay = (SplashPulseEnvelope.PEAK_MS - elapsedMs).toInt().coerceAtLeast(0)
         val effect = when {
             canCompose && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
-                Primitives.splashClick(delay, (0.5f * HapticsSettings.strength).coerceIn(0.05f, 1f))
+                Primitives.splashClick(delay, HapticsSettings.splashStrength)
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> {
                 // The system's prebaked click is the crisp tap; a raw waveform buzzes on motors without composition.
-                val click = VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+                val click = VibrationEffect.createPredefined(
+                    if (HapticsSettings.splashStrength > 0.5f) VibrationEffect.EFFECT_HEAVY_CLICK else VibrationEffect.EFFECT_CLICK,
+                )
                 if (delay == 0) send(click) else mainHandler.postDelayed({ send(click) }, delay.toLong())
                 return true
             }
@@ -275,9 +277,14 @@ private class HapticDevice private constructor(
 
 @RequiresApi(Build.VERSION_CODES.R)
 private object Primitives {
-    fun splashClick(delayMs: Int, scale: Float): VibrationEffect = VibrationEffect.startComposition()
-        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, scale, delayMs)
-        .compose()
+    /** Full strength is two full clicks back to back, the strongest crisp pulse a motor gives; lower drops the second first. */
+    fun splashClick(delayMs: Int, strength: Float): VibrationEffect {
+        val total = strength.coerceIn(0f, 1f) * 2f
+        var composition = VibrationEffect.startComposition()
+            .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, total.coerceIn(0.05f, 1f), delayMs)
+        if (total > 1.05f) composition = composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, (total - 1f).coerceAtMost(1f), 0)
+        return composition.compose()
+    }
 
     fun supportedBy(vibrator: Vibrator): Boolean = vibrator.areAllPrimitivesSupported(
         VibrationEffect.Composition.PRIMITIVE_TICK,

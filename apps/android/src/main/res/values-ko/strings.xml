@@ -1480,6 +1480,10 @@
     <string name="haptic_strength_subtitle">탭과 재생 변경 시 진동이 얼마나 강할지</string>
     <string name="haptic_splash">열 때 회전</string>
     <string name="haptic_splash_subtitle">시작 로고가 손가락 아래에서 회전합니다</string>
+    <string name="haptic_splash_strength">시작 진동 세기</string>
+    <string name="haptic_splash_strength_subtitle">앱을 열 때 로고 진동의 세기. 100%는 휴대폰이 낼 수 있는 최대치예요.</string>
+    <string name="splash_screen">시작 애니메이션</string>
+    <string name="splash_screen_subtitle">Ciel을 열 때 회전하는 로고. 끄면 바로 앱이 열려요.</string>
     <string name="ciel_intelligence_subtitle">플레이리스트 스튜디오와 기기 내 모델</string>
     <string name="ai_models_footer">모델은 이 휴대폰에서 실행되는 선택 다운로드라서 입력한 내용이 밖으로 나가지 않습니다. 텍스트 이해는 플레이리스트 스튜디오가 설명에 맞게 곡 순위를 정하도록 돕습니다. 아트워크 선명화는 저해상도 커버를 선명하게 만듭니다. 모델을 탭하면 다운로드하고, 다시 탭하면 삭제합니다.</string>
     <string name="spotify_library_subtitle_signed_out">로그인하거나 링크로 플레이리스트 가져오기</string>
