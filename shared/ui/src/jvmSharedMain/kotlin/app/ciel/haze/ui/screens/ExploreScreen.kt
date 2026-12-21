@@ -3,6 +3,7 @@ package app.ciel.haze.ui.screens
 import app.ciel.haze.sharedui.resources.*
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,10 +30,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.lerp
@@ -213,47 +216,65 @@ private fun EditorialCard(item: ShelfItem, width: Dp, onClick: () -> Unit, onLon
 }
 
 private const val HERO_COUNT = 6
+private const val COVER_ZOOM = 1.3f
 
 @Composable
 internal fun CategoryTile(item: MoodGenre, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val ground = remember(item.stripeColor, item.title) { moodTone(item).stripe }
-    val shape = RoundedCornerShape(15.dp)
+    val shape = RoundedCornerShape(12.dp)
     Box(
         modifier
             .aspectRatio(181f / 105f)
             .clip(shape)
+            .border(0.5.dp, Color.White.copy(alpha = .14f), shape)
             .background(ground)
             .clickable(onClick = onClick),
     ) {
         item.thumbnailUrl?.let { art ->
-            AsyncImage(
-                model = art,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.TopCenter,
-                colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
-                modifier = Modifier
+            // A square duotone cover on the right, its left side faded into the tile colour, so it reads
+            // like a cut-out portrait and any text printed on the cover stays clear of our title.
+            Box(
+                Modifier
                     .align(Alignment.CenterEnd)
                     .fillMaxHeight()
-                    .fillMaxWidth(.72f)
-                    .graphicsLayer {
-                        compositingStrategy = CompositingStrategy.Offscreen
-                        blendMode = BlendMode.Multiply
-                    },
-            )
-            Box(Modifier.matchParentSize().background(ground.copy(alpha = .25f)))
+                    .aspectRatio(1f)
+                    .clipToBounds(),
+            ) {
+                AsyncImage(
+                    model = art,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
+                    modifier = Modifier
+                        .matchParentSize()
+                        .graphicsLayer {
+                            // Covers often print their name low down; zoom towards the top to crop it off.
+                            scaleX = COVER_ZOOM
+                            scaleY = COVER_ZOOM
+                            transformOrigin = TransformOrigin(0.5f, 0f)
+                            compositingStrategy = CompositingStrategy.Offscreen
+                            blendMode = BlendMode.Multiply
+                        },
+                )
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .background(Brush.horizontalGradient(0f to ground, .4f to Color.Transparent)),
+                )
+            }
+            Box(Modifier.matchParentSize().background(ground.copy(alpha = .18f)))
         }
         Box(
             Modifier
                 .matchParentSize()
-                .background(Brush.verticalGradient(.45f to Color.Transparent, 1f to Color.Black.copy(alpha = .28f))),
+                .background(Brush.verticalGradient(.5f to Color.Transparent, 1f to Color.Black.copy(alpha = .22f))),
         )
         Text(
             text = item.title,
-            style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, lineHeight = 20.sp),
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 24.sp),
+            fontWeight = FontWeight.Bold,
             color = Color.White,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
         )
