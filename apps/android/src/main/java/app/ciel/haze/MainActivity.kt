@@ -3300,6 +3300,19 @@ private fun CielApp(
                 } else {
                     MaterialTheme.colorScheme.background
                 }
+                val gradedBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
+                // Main tabs only. Drawn before the top bar so the app icon, Replay '26 and the
+                // account button sit sharp on top while the feed blurs under them.
+                if (gradedBlur && route == null && detail == null) {
+                    app.ciel.haze.ui.components.ProgressiveTopBlur(
+                        hazeState,
+                        MaterialTheme.colorScheme.background,
+                        Modifier.align(Alignment.TopCenter).height(
+                            WindowInsets.statusBars.asPaddingValues().calculateTopPadding() +
+                                app.ciel.haze.ui.components.TopBarContentHeight + 16.dp,
+                        ),
+                    )
+                }
                 FrostedTopBar(
                     title = when (route) {
                         AppRoute.Settings, is AppRoute.SettingsSection, is AppRoute.SettingsChoice,
@@ -3649,17 +3662,6 @@ private fun CielApp(
                     }
                 }
 
-                val gradedBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
-                // Main tabs only, and only the status bar: any taller and it covers the header drawn below it.
-                if (gradedBlur && route == null && detail == null) {
-                    app.ciel.haze.ui.components.ProgressiveTopBlur(
-                        hazeState,
-                        MaterialTheme.colorScheme.background,
-                        Modifier.align(Alignment.TopCenter).height(
-                            WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
-                        ),
-                    )
-                }
                 val haptics = rememberHaptics()
                 val scrollScope = rememberCoroutineScope()
                 var scrollJob by remember { mutableStateOf<Job?>(null) }
