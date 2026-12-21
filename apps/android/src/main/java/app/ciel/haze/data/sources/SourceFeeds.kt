@@ -1,5 +1,7 @@
 package app.ciel.haze.data.sources
 
+import app.ciel.haze.data.stats.TasteProfile
+
 import app.ciel.haze.data.sources.addon.AddonAuth
 
 import app.ciel.haze.data.ai.AiMusic
@@ -27,10 +29,14 @@ object SourceFeeds {
     private val _feeds = MutableStateFlow(Feeds())
     val feeds = _feeds.asStateFlow()
 
+    /** Artists from Top Picks, Ciel's recommendations, kept here so the addon rows follow them too. */
+    val recommended = MutableStateFlow<List<String>>(emptyList())
+
     private val lock = Mutex()
-    private var builtFor: List<String>? = null
+    private var builtFor: Pair<List<String>, List<String>>? = null
 
     private const val ROW_SIZE = 15
+    private const val HOME_ARTISTS = 6
     private const val SEARCH_TIMEOUT_MS = 12_000L
     private val FALLBACK_ARTISTS = listOf("Top hits", "New music")
     private val FALLBACK_GENRES = listOf("Pop", "Hip hop", "Rock")
@@ -56,15 +62,21 @@ object SourceFeeds {
         prepareAddons()
         val sources = sources()
         val ids = sources.map { it.configId }
-        if (!force && ids == builtFor) return@withLock
-        if (ids != builtFor) _feeds.value = Feeds()
         if (sources.isEmpty()) {
-            builtFor = ids
+            builtFor = ids to emptyList()
             _feeds.value = Feeds()
             return@withLock
         }
         val taste = runCatching { ListeningStats.summary(ReplayPeriod.ALL_TIME) }.getOrNull()
-        val artists = taste?.artists?.map { it.title }?.filter { it.isNotBlank() }.orEmpty().ifEmpty { FALLBACK_ARTISTS }.take(4)
+        val artists = tasteArtists(
+            picked = TasteProfile.seedArtists.value.map { it.name },
+            played = taste?.artists?.map { it.title }.orEmpty(),
+            recommended = recommended.value,
+        ).take(HOME_ARTISTS)
+        val built = ids to artists
+        if (!force && built == builtFor) return@withLock
+        // A new source empties the rows at once; new taste swaps them when the new ones are ready.
+        if (ids != builtFor?.first) _feeds.value = Feeds()
         val genres = taste?.genres?.map { it.title }?.filter { it.isNotBlank() }.orEmpty().ifEmpty { FALLBACK_GENRES }.take(3)
         coroutineScope {
             val home = sources.flatMap { s -> artists.map { a -> async { row("home:${s.configId}:$a", "$a · ${s.displayName}", s, a) } } }
@@ -72,8 +84,16 @@ object SourceFeeds {
             val radio = sources.flatMap { s -> artists.take(3).map { a -> async { row("radio:${s.configId}:$a", "$a radio · ${s.displayName}", s, a, shuffle = true) } } }
             val result = Feeds(home.awaitAll().filterNotNull(), explore.awaitAll().filterNotNull(), radio.awaitAll().filterNotNull())
             _feeds.value = result
-            if (result.home.isNotEmpty() || result.explore.isNotEmpty() || result.radio.isNotEmpty()) builtFor = ids
+            if (result.home.isNotEmpty() || result.explore.isNotEmpty() || result.radio.isNotEmpty()) builtFor = built
         }
+    }
+
+    /** Takes turns: an artist you picked, one you play most, one recommended; each once, whatever its case. */
+    internal fun tasteArtists(picked: List<String>, played: List<String>, recommended: List<String>): List<String> {
+        val turns = (0 until maxOf(picked.size, played.size, recommended.size)).flatMap { i ->
+            listOfNotNull(picked.getOrNull(i), played.getOrNull(i), recommended.getOrNull(i))
+        }
+        return turns.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }.ifEmpty { FALLBACK_ARTISTS }
     }
 
     suspend fun continuation(seed: Song, existing: List<Song>, limit: Int): List<Song> {

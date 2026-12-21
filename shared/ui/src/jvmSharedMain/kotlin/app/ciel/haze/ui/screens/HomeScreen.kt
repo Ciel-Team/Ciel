@@ -144,7 +144,8 @@ fun HomeScreen(
     selectedChip: HomeChip? = null,
     onChipSelect: ((HomeChip?) -> Unit)? = null,
     homeLayout: HomeLayout = HomeLayout.Default,
-    extraRows: (@Composable () -> Unit)? = null,
+    /** Rows from other sources (addons), mixed in one by one among the shelves below Top Picks. */
+    sourceRows: List<Pair<String, @Composable () -> Unit>> = emptyList(),
 ) {
     val speedDialOn by SpeedDialSetting.enabled.collectAsState()
     val chipFeed = selectedChip != null
@@ -181,7 +182,6 @@ fun HomeScreen(
                     HomeChipRow(chips, selectedChip, onChipSelect)
                 }
             }
-            if (extraRows != null && !chipFeed) item(key = "home-extra") { extraRows() }
             if (state is UiState.Loading && speedDialOn && !chipFeed) {
                 speedDialSkeleton()
             }
@@ -232,6 +232,7 @@ fun HomeScreen(
                         currentSong = currentSong,
                         isPlaying = isPlaying,
                         speedDialGrid = speedDialOn && !chipFeed,
+                        sourceRows = if (chipFeed) emptyList() else sourceRows,
                     )
                     if (loadingMore) feedMoreSkeleton()
                 }
@@ -323,6 +324,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
     currentSong: Song?,
     isPlaying: Boolean,
     speedDialGrid: Boolean,
+    sourceRows: List<Pair<String, @Composable () -> Unit>>,
 ) {
     val speedDialKey = if (speedDialGrid) {
         shelves.firstOrNull { isSpeedDialSource(it.title) && it.items.isNotEmpty() }
@@ -346,7 +348,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
     }.distinctBy { it.key }
     val shelfByKey = shelves.distinctBy { HomeLayout.keyForShelf(it.title, RECENTS_TITLE) }
         .associateBy { HomeLayout.keyForShelf(it.title, RECENTS_TITLE) }
-    layout.arrange(natural).withSpeedDialLeading(speedDialKey, layout).forEach { section ->
+    val mixIn = sourceRows.iterator()
+    var afterShelf = false
+    // Top Picks always lead, whatever the saved layout or Speed dial says; then a shelf and a source row take turns.
+    layout.arrange(natural).withSpeedDialLeading(speedDialKey, layout)
+        .sortedByDescending { it.key == HomeLayout.TOP_PICKS }
+        .forEach { section ->
+        if (afterShelf && mixIn.hasNext()) {
+            val (key, row) = mixIn.next()
+            item(key = "source:$key") { row() }
+        }
+        afterShelf = section.key != HomeLayout.TOP_PICKS
         when (section.key) {
             HomeLayout.TOP_PICKS -> when {
                 !topPicks.isNullOrEmpty() -> item(key = "top-picks") {
@@ -399,6 +411,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
             }
         }
     }
+    mixIn.forEach { (key, row) -> item(key = "source:$key") { row() } }
 }
 
 private fun List<HomeSectionPref>.withSpeedDialLeading(key: String?, layout: HomeLayout): List<HomeSectionPref> {

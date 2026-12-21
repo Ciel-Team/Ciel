@@ -118,6 +118,8 @@ class CielApplication : Application(), SingletonImageLoader.Factory, Configurati
             CoroutineScope(Dispatchers.IO).launch { Innertube.ensureSessionScope() }
         }
         AppSettings.init(this, authStore)
+        // The artist picker's grid loads behind the splash, so it is full by the time onboarding reaches it.
+        if (!AppSettings.onboardingComplete.value) app.ciel.haze.ui.onboarding.ArtistPool.want(app.ciel.haze.ui.onboarding.START_ARTISTS)
         app.ciel.haze.data.AppUpdateChecker.init(this)
         ScrobbleRetry.install(this)
         app.ciel.haze.playback.karaoke.KaraokeDevice.install(this)

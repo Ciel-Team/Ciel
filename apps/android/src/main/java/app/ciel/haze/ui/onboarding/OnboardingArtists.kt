@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,15 +49,70 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ciel.haze.R
+import app.ciel.haze.data.AppleCatalogue
+import app.ciel.haze.data.AppleCharts
+import app.ciel.haze.data.ContentCountries
 import app.ciel.haze.data.YtMusicRepository
 import app.ciel.haze.data.model.ArtistRef
 import app.ciel.haze.data.stats.TasteProfile
 import app.ciel.haze.ui.icons.CielIcons
 import app.ciel.haze.ui.icons.Icon
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-private data class ArtistChoice(val artist: ArtistRef, val photo: String?)
+internal data class ArtistChoice(val artist: ArtistRef, val photo: String?)
+
+/**
+ * The picker's artists, looked up from app start (behind the splash) so the grid is full when the page opens. Each
+ * shows as soon as it is found, and more are looked up as the user picks.
+ */
+internal object ArtistPool {
+    val artists = MutableStateFlow<List<ArtistChoice>>(emptyList())
+    private val wanted = MutableStateFlow(0)
+    private var job: Job? = null
+
+    fun want(count: Int) {
+        wanted.update { maxOf(it, count) }
+        if (job?.isActive != true) job = CoroutineScope(Dispatchers.IO).launch { fill() }
+    }
+
+    private suspend fun fill() {
+        val have = artists.value.map { AppleCatalogue.matchKey(it.artist.name) }.toSet()
+        // The charts can be slow or out of reach: the stars below keep the grid full either way.
+        val names = (AppleCharts.artistNames(ContentCountries.primary) + FALLBACK_ARTISTS)
+            .distinctBy(AppleCatalogue::matchKey)
+            .filterNot { AppleCatalogue.matchKey(it) in have }
+        names.chunked(LOOKUPS_AT_ONCE).forEach { chunk ->
+            wanted.first { it > artists.value.size }
+            coroutineScope {
+                chunk.forEach { name ->
+                    launch {
+                        val found = AppleCharts.findArtist(name) ?: return@launch
+                        val choice = ArtistChoice(ArtistRef(found.title, found.browseId), found.thumbnailUrl)
+                        artists.update { list -> if (list.any { it.artist.browseId == found.browseId }) list else list + choice }
+                    }
+                }
+            }
+        }
+    }
+
+    private const val LOOKUPS_AT_ONCE = 12
+    private val FALLBACK_ARTISTS = listOf(
+        "Taylor Swift", "The Weeknd", "Drake", "Bad Bunny", "Billie Eilish", "Ariana Grande", "Ed Sheeran", "Dua Lipa",
+        "SZA", "Kendrick Lamar", "Bruno Mars", "Lady Gaga", "Post Malone", "Travis Scott", "Rihanna", "Beyoncé",
+        "Coldplay", "Imagine Dragons", "BTS", "BLACKPINK", "Olivia Rodrigo", "Sabrina Carpenter", "Doja Cat",
+        "Harry Styles", "Eminem", "Arctic Monkeys", "Linkin Park", "Shakira", "Karol G", "Peso Pluma", "Arijit Singh",
+        "Justin Bieber", "Miley Cyrus", "Chappell Roan", "Tyler, The Creator", "Frank Ocean", "Lana Del Rey", "Metallica",
+    )
+}
 
 /** Cold start: a few artists the user loves seed the personal home shelves until there is listening history. */
 @Composable
@@ -66,17 +122,12 @@ internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, las
     var picked by remember {
         mutableStateOf(TasteProfile.seedArtists.value.map { ArtistChoice(it, null) })
     }
-    var top by remember { mutableStateOf<List<ArtistChoice>>(emptyList()) }
+    val top by ArtistPool.artists.collectAsState()
     var results by remember { mutableStateOf<List<ArtistChoice>>(emptyList()) }
-    var loadingTop by remember { mutableStateOf(true) }
+    val loadingTop = top.isEmpty()
     var searching by remember { mutableStateOf(false) }
     // Artists similar to each pick, newest pick first, the way Spotify grows the grid.
     var related by remember { mutableStateOf<List<Pair<String, List<ArtistChoice>>>>(emptyList()) }
-    LaunchedEffect(Unit) {
-        top = YtMusicRepository.topArtists(TOP_ARTISTS).getOrNull().orEmpty()
-            .map { ArtistChoice(ArtistRef(it.title, it.browseId), it.thumbnailUrl) }
-        loadingTop = false
-    }
     LaunchedEffect(query) {
         val q = query.trim()
         if (q.length < 2) {
@@ -105,6 +156,8 @@ internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, las
         if (filled != picked) picked = filled
     }
     val pickedIds = picked.map { it.artist.browseId }.toSet()
+    // Usually ready since the splash; each pick asks for a few more.
+    LaunchedEffect(picked.size) { ArtistPool.want(START_ARTISTS + picked.size * MORE_PER_PICK) }
     var lastPicked by remember { mutableStateOf<String?>(null) }
     fun toggle(choice: ArtistChoice) {
         val id = choice.artist.browseId
@@ -268,7 +321,8 @@ private fun ArtistTile(choice: ArtistChoice, on: Boolean, onClick: () -> Unit, m
 private const val MIN_PICKS = 3
 private const val MAX_PICKS = 12
 private const val MAX_RESULTS = 12
-private const val TOP_ARTISTS = 48
+internal const val START_ARTISTS = 30
+private const val MORE_PER_PICK = 6
 private const val GRID_COLUMNS = 3
 private const val SEARCH_DEBOUNCE_MS = 300L
 private const val RELATED_PER_PICK = 6

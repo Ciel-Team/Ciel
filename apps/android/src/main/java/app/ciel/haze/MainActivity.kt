@@ -696,7 +696,7 @@ private fun CielApp(
     var queuePlaylistSongs by remember { mutableStateOf<List<Song>?>(null) }
     var queuePlaylistCompletion by remember { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
     var creatingPlaylist by remember { mutableStateOf(false) }
-    var offlinePlaylistTarget by remember { mutableStateOf<Song?>(null) }
+    var offlinePlaylistTarget by remember { mutableStateOf<List<Song>?>(null) }
     var creatingOfflinePlaylist by remember { mutableStateOf(false) }
     var showSpotifyImportDialog by remember { mutableStateOf(false) }
     var browseActions by remember { mutableStateOf<BrowseTarget?>(null) }
@@ -809,11 +809,22 @@ private fun CielApp(
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val exploreFeed by viewModel.explore.collectAsStateWithLifecycle()
-    // NetEase charts join the YouTube categories: Home chips, Search's grid and Explore's list.
+    // NetEase's daily picks and charts join the categories in Search's grid and Explore's list, never Home.
     val neteaseHome = app.ciel.haze.data.netease.rememberNeteaseHome()
     val neteaseChartsTitle = stringResource(R.string.netease_charts)
-    val neteaseCategories = remember(neteaseHome.charts) {
-        neteaseHome.charts.map {
+    val neteaseDailyTitle = stringResource(R.string.netease_daily_picks)
+    val neteaseCategories = remember(neteaseHome.charts, neteaseHome.daily, neteaseDailyTitle) {
+        listOfNotNull(
+            neteaseHome.daily.firstOrNull()?.let {
+                app.ciel.haze.data.model.MoodGenre(
+                    title = neteaseDailyTitle,
+                    browseId = app.ciel.haze.data.netease.NETEASE_DAILY,
+                    params = null,
+                    thumbnailUrl = it.thumbnailUrl,
+                    stripeColor = 0xFFE0313F,
+                )
+            },
+        ) + neteaseHome.charts.map {
             app.ciel.haze.data.model.MoodGenre(
                 title = it.name,
                 browseId = app.ciel.haze.data.netease.NETEASE_CHART_PREFIX + it.id,
@@ -859,7 +870,8 @@ private fun CielApp(
         JamInviteLink.handled()
     }
     LaunchedEffect(signedIn, activeJamInviteCode) {
-        if (signedIn && activeJamInviteCode != null) {
+        // Listen Together runs on Ciel's own server: no YouTube account needed.
+        if (activeJamInviteCode != null) {
             navigator.pushAll(AppRoute.Settings, AppRoute.ListenTogether)
         }
     }
@@ -906,7 +918,8 @@ private fun CielApp(
     val likeStatusOf: (Song) -> LikeStatus = { song ->
         val key = song.offlineKey
         when {
-            song.localUri != null || !signedIn -> if (key != null && key in offlineLiked) LikeStatus.LIKE else LikeStatus.INDIFFERENT
+            song.localUri != null || !signedIn -> if (key != null && key in offlineLiked) LikeStatus.LIKE
+                else likeStatuses[song.videoId]?.takeIf { it == LikeStatus.DISLIKE } ?: LikeStatus.INDIFFERENT
             else -> likeStatuses[song.videoId] ?: LikeStatus.INDIFFERENT
         }
     }
@@ -2561,12 +2574,12 @@ private fun CielApp(
                     item(key = "channel:${channel.channelId}") {
                         app.ciel.haze.ui.search.ChannelRow(
                             channel = channel,
-                            subscribed = channel.channelId in subscribedChannels,
-                            canSubscribe = signedIn,
+                            subscribed = channel.channelId in subscribedChannels || (!signedIn && guestFollowed.any { it.browseId == channel.channelId }),
+                            canSubscribe = true,
                             onOpen = {
                                 viewModel.openDetail(channel.channelId, channel.name, channel.subscribers.orEmpty(), channel.photo, BrowseType.ARTIST)
                             },
-                            onSubscribe = { viewModel.toggleChannelSubscription(channel.channelId) },
+                            onSubscribe = { viewModel.toggleChannelSubscription(channel.channelId, channel.name, channel.photo) },
                         )
                     }
                 }
@@ -2869,16 +2882,11 @@ private fun CielApp(
                             app.ciel.haze.ui.screens.ConnectScreen(contentPadding = listPadding)
                         } else if (pageRoute == AppRoute.ListenTogether) {
                             ListenTogetherScreen(
-                                signedIn = signedIn,
                                 inviteCode = activeJamInviteCode,
                                 inviteServer = activeJamInviteServer,
                                 onInviteHandled = {
                                     activeJamInviteCode = null
                                     activeJamInviteServer = null
-                                },
-                                onSignIn = {
-                                    navigator.clear()
-                                    webSession = WebSessionMode.SIGN_IN
                                 },
                                 contentPadding = listPadding,
                                 onEditServer = { editingPartyServer = true },
@@ -3109,7 +3117,7 @@ private fun CielApp(
                             )
                         } else when ((destination as? AppDestination.Tab)?.index ?: selectedTab) {
                             TAB_HOME -> HomeScreen(
-                                extraRows = app.ciel.haze.ui.components.NeteaseHomeRows,
+                                sourceRows = app.ciel.haze.ui.components.rememberSourceHomeRows(),
                                 state = if (selectedHomeChip != null) visibleHomeChipFeed else visibleHomeState,
                                 listState = homeListState,
                                 currentSong = player.song,
@@ -3143,16 +3151,11 @@ private fun CielApp(
                                 contentPadding = listPadding,
                                 onLoadMore = if (selectedHomeChip != null) viewModel::loadMoreHomeChip else viewModel::loadMoreHome,
                                 loadingMore = if (selectedHomeChip != null) homeChipLoadingMore else homeLoadingMore,
-                                chips = homeChips + neteaseCategories.map { app.ciel.haze.data.model.HomeChip(it.title, it.browseId) },
+                                chips = homeChips,
                                 selectedChip = selectedHomeChip,
                                 onChipSelect = if (hideHomeChips) null else { chip ->
-                                    val chart = neteaseCategories.firstOrNull { it.browseId == chip?.params }
-                                    if (chart != null) {
-                                        viewModel.openMoodGenre(chart)
-                                    } else {
-                                        viewModel.selectHomeChip(chip)
-                                        scope.launch { homeListState.scrollToItem(0) }
-                                    }
+                                    viewModel.selectHomeChip(chip)
+                                    scope.launch { homeListState.scrollToItem(0) }
                                 },
                                 recentlyPlayedLoading = homeRecentlyPlayedLoading && !hideRecents,
                                 topPicks = topPicks,
@@ -3991,7 +3994,7 @@ private fun CielApp(
                 onAddToPlaylist = {
                     songActions = null
                     if (!signedIn || song.localUri != null && (song.videoId.startsWith("content://") || song.videoId.startsWith("file://"))) {
-                        offlinePlaylistTarget = song
+                        offlinePlaylistTarget = listOf(song)
                     } else {
                         viewModel.loadPlaylists()
                         playlistTarget = song
@@ -4471,13 +4474,13 @@ private fun CielApp(
             PlaylistPickerSheet(
                 playlists = choices,
                 loading = false,
-                song = target,
+                song = target?.firstOrNull(),
                 startCreating = target == null,
                 offline = true,
                 onDismiss = dismiss,
                 onAdd = { picked ->
-                    target?.let { song ->
-                        val result = OfflinePlaylists.add(picked.mapTo(HashSet()) { it.playlistId }, listOf(song))
+                    target?.let { songs ->
+                        val result = OfflinePlaylists.add(picked.mapTo(HashSet()) { it.playlistId }, songs)
                         showQueueNotice(
                             when {
                                 result.added > 1 -> resources.getQuantityString(
@@ -4491,7 +4494,7 @@ private fun CielApp(
                     }
                 },
                 onCreate = { title, _ ->
-                    OfflinePlaylists.create(title, listOfNotNull(target))
+                    OfflinePlaylists.create(title, target.orEmpty())
                     if (target != null) showQueueNotice(resources.getString(R.string.song_added_to_playlist))
                 },
             )
@@ -4574,12 +4577,15 @@ private fun CielApp(
                         play(songs, songs.indices.random())
                     }
                 }.takeIf { showsBrowseShuffle(target.fromCard, target.type) },
-                onAddToPlaylists = if (target.type == BrowseType.ALBUM && target.browseId != null && signedIn) {
+                onAddToPlaylists = if (target.type == BrowseType.ALBUM && target.browseId != null) {
                     {
                         browseActions = null
-                        viewModel.loadPlaylists()
+                        if (signedIn) viewModel.loadPlaylists()
+                        // Signed out, the album goes into one of your playlists on this phone.
                         withBrowseSongs(target) { songs ->
-                            if (songs.isNotEmpty()) albumPlaylistTarget = target.copy(songs = songs)
+                            if (songs.isNotEmpty()) {
+                                if (signedIn) albumPlaylistTarget = target.copy(songs = songs) else offlinePlaylistTarget = songs
+                            }
                         }
                     }
                 } else {
@@ -4908,7 +4914,7 @@ private fun CielApp(
         if (showStudio) {
             app.ciel.haze.ui.components.GlassSheet(
                 onDismissRequest = { showStudio = false },
-                fullHeight = true,
+                fullScreen = true,
                 contentPadding = PaddingValues(0.dp),
             ) { _ ->
                 val studio: app.ciel.haze.ai.StudioViewModel = viewModel()

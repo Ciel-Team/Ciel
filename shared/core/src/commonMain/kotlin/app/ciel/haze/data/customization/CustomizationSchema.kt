@@ -55,7 +55,7 @@ object CustomizationSchema {
         val ap = Section.Appearance; val la = Section.Layout; val mo = Section.IconsMotion; val au = Section.Audio
         val ly = Section.Lyrics; val si = Section.Signatures; val so = Section.Sources; val ad = Section.Advanced
 
-        choice("theme_mode", ap, "DARK", listOf("SYSTEM", "LIGHT", "DARK"), PHONE_WEB)
+        choice("theme_mode", ap, "SYSTEM", listOf("SYSTEM", "LIGHT", "DARK"), PHONE_WEB)
         choice("app_font", ap, "DEFAULT", listOf("DEFAULT", "LEGACY"))
         choice("player_theme", ap, "DEFAULT", listOf("DEFAULT", "LEGACY", "SIMPLE"))
         choice("accent_style", ap, "GRADIENT", listOf("SINGLE", "GRADIENT", "MESH", "MULTI"))

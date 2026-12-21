@@ -7,6 +7,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.offset
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.graphics.Brush
 import app.ciel.haze.ui.components.IosTextField
@@ -1257,6 +1260,16 @@ fun SettingsScreen(
         }
 
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
+            val themeTitle = stringResource(R.string.theme)
+            row(themeTitle, "dark mode", "light mode") {
+                SettingsRow(icon = Glyphs.Brightness4, title = themeTitle)
+                SegmentedControl(
+                    options = ThemeMode.entries.map { it.localizedLabel() },
+                    selectedIndex = ThemeMode.entries.indexOf(theme),
+                    onSelect = { AppSettings.setThemeMode(ThemeMode.entries[it]) },
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                )
+            }
             val aiStates by app.ciel.haze.ai.AiModels.states.collectAsStateWithLifecycle()
             app.ciel.haze.ai.AiModels.catalog.filter { it.id != app.ciel.haze.ai.AiModels.Id.TEXT_EMBEDDING }.forEach { model ->
                 row(model.title, "ai", "intelligence", "model", "download") {
@@ -1270,16 +1283,6 @@ fun SettingsScreen(
                         trailing = modelButton(st, action),
                     )
                 }
-            }
-            val themeTitle = stringResource(R.string.theme)
-            row(themeTitle, "dark mode", "light mode") {
-                SettingsRow(icon = Glyphs.Brightness4, title = themeTitle)
-                SegmentedControl(
-                    options = ThemeMode.entries.map { it.localizedLabel() },
-                    selectedIndex = ThemeMode.entries.indexOf(theme),
-                    onSelect = { AppSettings.setThemeMode(ThemeMode.entries[it]) },
-                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
-                )
             }
             val fontTitle = stringResource(R.string.font)
             row(fontTitle, "typeface", "sf pro", "legacy") {
@@ -3015,7 +3018,9 @@ internal fun SettingsScrollingPage(
     val graded by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
     val haze = remember { dev.chrisbanes.haze.HazeState() }
     var headerHeight by remember { mutableStateOf(0.dp) }
-    // The title (and the search on the main page) stay pinned; the list scrolls under them.
+    var titleHeight by remember { mutableIntStateOf(0) }
+    // The title scrolls away with the list; only the search on the main page stays at the top.
+    val lift = { minOf(scrollState.value, titleHeight) }
     Box(modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -3030,14 +3035,19 @@ internal fun SettingsScrollingPage(
                 ),
             content = content,
         )
-        PinnedHeaderBackdrop(graded, haze, Modifier.height(headerHeight + 24.dp))
+        PinnedHeaderBackdrop(graded, haze, Modifier.offset { IntOffset(0, -lift()) }.height(headerHeight + 24.dp))
         Column(
             Modifier
                 .fillMaxWidth()
                 .onSizeChanged { headerHeight = with(density) { it.height.toDp() } }
+                .offset { IntOffset(0, -lift()) }
                 .padding(top = contentPadding.calculateTopPadding()),
         ) {
-            SettingsPageTitle(title)
+            Box(
+                Modifier
+                    .onSizeChanged { titleHeight = it.height }
+                    .graphicsLayer { alpha = if (titleHeight == 0) 1f else 1f - lift() / titleHeight.toFloat() },
+            ) { SettingsPageTitle(title) }
             header()
         }
     }

@@ -31,7 +31,7 @@ class CustomizationPrefsTest {
     fun storedGarbageExportsAsDefault() {
         prefs.edit().putString("theme_mode", "NEON").putFloat("glass_blur_dp", 999f).apply()
         val p = CustomizationPrefs.export(prefs, Platform.Phone)
-        assertEquals(JsonPrimitive("DARK"), p.values["theme_mode"])
+        assertEquals(JsonPrimitive("SYSTEM"), p.values["theme_mode"])
         assertEquals(JsonPrimitive(40f), p.values["glass_blur_dp"])
     }
 

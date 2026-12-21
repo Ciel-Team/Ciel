@@ -96,7 +96,7 @@ fun StudioScreen(
                     value = state.prompt,
                     onValueChange = onPrompt,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    cursorBrush = SolidColor(app.ciel.haze.ui.theme.accentColor()),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp)
                         .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(14.dp)).padding(12.dp),
                     decorationBox = { inner ->
@@ -142,7 +142,7 @@ fun StudioScreen(
                     }
                     AppleButton(stringResource(R.string.save), { onSave(state.brief?.title.orEmpty()) }, enabled = !state.running)
                 }
-                state.savedMessage?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.primary) }
+                state.savedMessage?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = app.ciel.haze.ui.theme.accentColor()) }
             }
         }
         itemsIndexed(state.draft, key = { _, t -> t.song.videoId }) { i, track ->
@@ -156,7 +156,7 @@ fun StudioScreen(
                         Row {
                             AppleIconButton(if (track.locked) Glyphs.Lock else Glyphs.LockOpen,
                                 stringResource(if (track.locked) R.string.studio_unlock else R.string.studio_lock),
-                                { onLock(track) }, if (track.locked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                                { onLock(track) }, if (track.locked) app.ciel.haze.ui.theme.accentColor() else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     },
                 )

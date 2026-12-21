@@ -5,8 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import app.ciel.haze.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,68 +28,57 @@ import app.ciel.haze.playback.rememberMediaController
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ciel.haze.data.sources.SourceFeeds
 import app.ciel.haze.data.sources.SourceRegistry
 
-val NeteaseHomeRows: @Composable () -> Unit = {
-    Column {
-        NeteaseHomeSection()
-        SourceFeedRows { it.home }
-    }
+/** The addon sources' Home rows, one each, for Home to mix in among its own shelves below Top Picks. */
+@Composable
+fun rememberSourceHomeRows(): List<Pair<String, @Composable () -> Unit>> {
+    val rows = rememberSourceFeed { it.home }
+    return remember(rows) { rows.map { row -> row.key to @Composable { SourceRow(row) } } }
 }
 
 val SourceExploreRows: @Composable () -> Unit = { SourceFeedRows { it.explore } }
 
 val SourceRadioRows: @Composable () -> Unit = { SourceFeedRows { it.radio } }
 
+/** Keeps the addon feeds built for your sources and your taste: the artists you picked, play and are recommended. */
+@Composable
+private fun rememberSourceFeed(pick: (SourceFeeds.Feeds) -> List<SourceFeeds.Row>): List<SourceFeeds.Row> {
+    val configs by SourceRegistry.configs.collectAsStateWithLifecycle()
+    val picked by app.ciel.haze.data.stats.TasteProfile.seedArtists.collectAsStateWithLifecycle()
+    val recommended by SourceFeeds.recommended.collectAsStateWithLifecycle()
+    LaunchedEffect(configs.filter { it.enabled }.map { it.id }, picked, recommended) { SourceFeeds.refresh() }
+    val feeds by SourceFeeds.feeds.collectAsStateWithLifecycle()
+    return pick(feeds)
+}
+
 @Composable
 private fun SourceFeedRows(pick: (SourceFeeds.Feeds) -> List<SourceFeeds.Row>) {
-    val configs by SourceRegistry.configs.collectAsStateWithLifecycle()
-    LaunchedEffect(configs.filter { it.enabled }.map { it.id }) { SourceFeeds.refresh() }
-    val feeds by SourceFeeds.feeds.collectAsStateWithLifecycle()
-    val rows = pick(feeds)
+    val rows = rememberSourceFeed(pick)
     if (rows.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+        rows.forEach { SourceRow(it) }
+    }
+}
+
+@Composable
+private fun SourceRow(row: SourceFeeds.Row) {
     val controller = rememberMediaController()
     val scope = rememberCoroutineScope()
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-        rows.forEach { row ->
-            Row(row.title) {
-                itemsIndexed(row.songs, key = { _, song -> row.key + song.videoId }) { i, song ->
-                    Card(song.thumbnailUrl, song.title, song.artist) { scope.launch { controller?.playSongs(row.songs, i) } }
-                }
-            }
+    Row(row.title, Modifier.padding(vertical = 8.dp)) {
+        itemsIndexed(row.songs, key = { _, song -> row.key + song.videoId }) { i, song ->
+            Card(song.thumbnailUrl, song.title, song.artist) { scope.launch { controller?.playSongs(row.songs, i) } }
         }
     }
 }
 
 @Composable
-fun NeteaseHomeSection() {
-    val home = app.ciel.haze.data.netease.rememberNeteaseHome()
-    if (home.configId == null || (home.charts.isEmpty() && home.daily.isEmpty())) return
-    val controller = rememberMediaController()
-    val scope = rememberCoroutineScope()
-
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-        if (home.daily.isNotEmpty()) Row(stringResource(R.string.netease_daily_picks)) {
-            itemsIndexed(home.daily) { i, song ->
-                Card(song.thumbnailUrl, song.title, song.artist) { scope.launch { controller?.playSongs(home.daily, i) } }
-            }
-        }
-        if (home.charts.isNotEmpty()) Row(stringResource(R.string.netease_charts)) {
-            itemsIndexed(home.charts) { _, chart ->
-                Card(chart.coverUrl, chart.name, chart.updateFrequency) {
-                    scope.launch { controller?.playSongs(home.chartSongs(chart), 0) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Row(title: String, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun Row(title: String, modifier: Modifier = Modifier, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp))
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),

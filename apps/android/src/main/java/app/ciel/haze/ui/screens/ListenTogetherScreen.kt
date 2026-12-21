@@ -113,11 +113,9 @@ internal fun ServerUrlError.toMessageRes(): Int = when (this) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListenTogetherScreen(
-    signedIn: Boolean,
     inviteCode: String? = null,
     inviteServer: String? = null,
     onInviteHandled: () -> Unit = {},
-    onSignIn: () -> Unit,
     contentPadding: PaddingValues,
     onEditServer: () -> Unit,
     modifier: Modifier = Modifier,
@@ -187,9 +185,9 @@ fun ListenTogetherScreen(
         }
     }
 
-    LaunchedEffect(inviteCode, inviteServer, signedIn) {
+    LaunchedEffect(inviteCode, inviteServer) {
         val code = inviteCode ?: return@LaunchedEffect
-        if (!signedIn || busy) return@LaunchedEffect
+        if (busy) return@LaunchedEffect
 
         val activeServer = (ListenTogether.activePartyServerBase() ?: ListenTogether.effectiveIdleServerBase()).trim().trimEnd('/')
         val targetServer = inviteServer?.trim()?.trimEnd('/')
@@ -299,7 +297,7 @@ fun ListenTogetherScreen(
                     maxMembers = maxMembers,
                     onMaxMembersChange = { maxMembers = it.coerceIn(2, 10) },
                     busy = busy,
-                    enabled = signedIn && ListenTogether.hasServer,
+                    enabled = ListenTogether.hasServer,
                     error = failure,
                     onCreate = {
                         busy = true
@@ -322,7 +320,7 @@ fun ListenTogetherScreen(
                         failure = null
                     },
                     busy = busy,
-                    enabled = signedIn && ListenTogether.hasServer,
+                    enabled = ListenTogether.hasServer,
                     error = failure,
                     onSubmit = { openPartyPreview(codeInput, null) },
                 )
@@ -400,21 +398,10 @@ fun ListenTogetherScreen(
         modifier = modifier,
     ) {
 
-        if (!signedIn) {
-            SettingsGroup(footer = stringResource(R.string.listen_together_sign_in_footer), topSpacing = 0.dp) {
-                SettingsRow(
-                    icon = SfIcons.Login,
-                    title = stringResource(R.string.sign_in),
-                    subtitle = stringResource(R.string.not_signed_in),
-                    onClick = onSignIn,
-                )
-            }
-        }
-
         if (!state.inParty) {
             PartyLanding(
                 avatarUrl = ListenTogether.myAvatarUrl(),
-                enabled = signedIn && ListenTogether.hasServer && !busy,
+                enabled = ListenTogether.hasServer && !busy,
                 onCreate = {
                     failure = null
                     sheet = PartySheet.Create

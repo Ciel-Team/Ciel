@@ -1,5 +1,6 @@
 package app.ciel.haze.data
 
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -24,7 +25,8 @@ object ListenBrainz {
     suspend fun topArtists(): List<String> = withContext(Dispatchers.IO) {
         val request = Request.Builder().url("https://api.listenbrainz.org/1/stats/sitewide/artists?range=year&count=100").build()
         runCatching {
-            Http.client.newCall(request).execute().use { if (it.isSuccessful) it.body?.string() else null }
+            Http.client.newCall(request).apply { timeout().timeout(AppleCharts.CHART_WAIT_SECONDS, TimeUnit.SECONDS) }.execute()
+                .use { if (it.isSuccessful) it.body?.string() else null }
         }.getOrNull()?.let(::parseArtists).orEmpty()
     }
 }

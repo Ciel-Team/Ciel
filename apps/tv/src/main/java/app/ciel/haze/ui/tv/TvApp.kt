@@ -443,7 +443,7 @@ private fun TvMainShell(
                                 val studio = androidx.lifecycle.viewmodel.compose.viewModel<app.ciel.haze.ai.StudioViewModel>()
                                 app.ciel.haze.ui.tv.screens.TvStudioScreen(studio, viewModel, mediaController)
                             }
-                            TvDestination.LISTEN_TOGETHER -> app.ciel.haze.ui.tv.screens.TvListenTogetherScreen(signedIn)
+                            TvDestination.LISTEN_TOGETHER -> app.ciel.haze.ui.tv.screens.TvListenTogetherScreen()
                             TvDestination.SEARCH -> TvSearchScreen(
                                 viewModel = viewModel,
                                 mediaController = mediaController,

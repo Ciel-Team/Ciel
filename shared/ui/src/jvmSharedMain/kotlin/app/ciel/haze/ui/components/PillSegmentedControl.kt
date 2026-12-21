@@ -66,9 +66,10 @@ fun PillSegmentedControl(
     val trackColor = TRACK_FILL.copy(alpha = if (light) LIGHT_TRACK_ALPHA else DARK_TRACK_ALPHA)
     val pillColor = if (light) Color.White else DARK_PILL
     val accentFill = LocalAccentFill.current
-    val labelColor = if (light && accentFill == null) Color.Black else Color.White
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val selected = selectedIndex.takeIf { it in options.indices }
+    // White only where it sits on the accent: the other labels sit on the pale track in light mode.
+    fun labelColor(index: Int) = if (light && (accentFill == null || index != selected)) Color.Black else Color.White
 
     BoxWithConstraints(
         modifier = modifier
@@ -171,7 +172,7 @@ fun PillSegmentedControl(
                         Text(
                             text = label,
                             style = style,
-                            color = if (index in disabled) labelColor.copy(alpha = DISABLED_LABEL_ALPHA) else labelColor,
+                            color = labelColor(index).let { if (index in disabled) it.copy(alpha = DISABLED_LABEL_ALPHA) else it },
                             maxLines = 1,
                             softWrap = false,
                         )

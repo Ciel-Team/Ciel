@@ -1,5 +1,6 @@
 package app.ciel.haze.data
 
+import java.util.concurrent.TimeUnit
 import app.ciel.haze.data.model.BrowseItem
 import app.ciel.haze.data.model.BrowseType
 import app.ciel.haze.data.model.SearchFilter
@@ -129,19 +130,22 @@ object AppleCharts {
      * (albums before songs, which swing with the season), each as its established YT Music artist page.
      */
     suspend fun topArtists(limit: Int, country: String): List<ShelfItem> = cached("artists:$country") {
-        val (global, local) = coroutineScope {
-            val global = async { ListenBrainz.topArtists() }
-            val albums = async { fetch(country, "albums") }
-            val songs = async { fetch(country, "songs") }
-            global.await() to rankArtists(listOf(albums.await())) + rankArtists(listOf(songs.await()))
-        }
         // Some names find no YT Music artist; look up a few extra so the grid still fills.
-        lookUp(mixArtists(global, local).take(limit + limit / 2)) { artist ->
-            YtMusicRepository.searchArtists(artist).getOrNull().orEmpty()
-                .firstOrNull { AppleCatalogue.matchKey(it.title) == AppleCatalogue.matchKey(artist) }
-                ?.let { ShelfItem(it.title, it.subtitle, it.thumbnailUrl, videoId = null, browseId = it.browseId) }
-        }.distinctBy { it.browseId }.take(limit)
+        lookUp(artistNames(country).take(limit + limit / 2)) { findArtist(it) }.distinctBy { it.browseId }.take(limit)
     }
+
+    /** The names behind [topArtists], before any lookup. */
+    suspend fun artistNames(country: String): List<String> = coroutineScope {
+        val global = async { ListenBrainz.topArtists() }
+        val albums = async { fetch(country, "albums") }
+        val songs = async { fetch(country, "songs") }
+        mixArtists(global.await(), rankArtists(listOf(albums.await())) + rankArtists(listOf(songs.await())))
+    }
+
+    /** [artist]'s own YT Music artist page, never a same-name lookalike. */
+    suspend fun findArtist(artist: String): ShelfItem? = YtMusicRepository.searchArtists(artist).getOrNull().orEmpty()
+        .firstOrNull { AppleCatalogue.matchKey(it.title) == AppleCatalogue.matchKey(artist) }
+        ?.let { ShelfItem(it.title, it.subtitle, it.thumbnailUrl, videoId = null, browseId = it.browseId) }
 
     /** Three global artists, then one local, repeated; each name once, the rest of either list appended. */
     fun mixArtists(global: List<String>, local: List<String>): List<String> {
@@ -166,7 +170,9 @@ object AppleCharts {
             .url("https://rss.marketingtools.apple.com/api/v2/${country.lowercase(Locale.ROOT)}/music/most-played/$CHART_SIZE/$kind.json")
             .build()
         runCatching {
-            Http.client.newCall(request).execute().use { if (it.isSuccessful) it.body?.string() else null }
+            // A chart is a few KB: a slow answer is given up on so nothing waiting on it (the onboarding picker) stalls.
+            Http.client.newCall(request).apply { timeout().timeout(CHART_WAIT_SECONDS, TimeUnit.SECONDS) }.execute()
+                .use { if (it.isSuccessful) it.body?.string() else null }
         }.getOrNull()?.let(::parse).orEmpty()
     }
 
@@ -190,4 +196,5 @@ object AppleCharts {
     private const val CHART_SIZE = 25
     private const val GLOBAL_SIZE = 25
     private const val LOOKUPS_AT_ONCE = 6
+    const val CHART_WAIT_SECONDS = 6L
 }

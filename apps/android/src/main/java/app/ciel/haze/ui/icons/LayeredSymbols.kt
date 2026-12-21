@@ -1,5 +1,6 @@
 package app.ciel.haze.ui.icons
 
+import app.ciel.haze.ui.components.rememberReducedMotion
 import android.os.Build
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
@@ -61,13 +62,15 @@ internal object LayeredSymbols {
         SymbolMotion.layered = layered@{ icon, description, modifier, tint, bounces ->
             val symbol = remember(icon) { runCatching { symbolFor(icon) }.getOrNull() } ?: return@layered false
             val color = tint.takeOrElse { LocalContentColor.current }
+            // No effect at all under Reduce motion: the library plays it when the icon first appears, not only on a new trigger.
+            val reduced = rememberReducedMotion()
             BoxWithConstraints(modifier.size(icon.defaultWidth, icon.defaultHeight), contentAlignment = Alignment.Center) {
                 SfSymbolIcon(
                     symbol = symbol,
                     size = min(maxWidth, maxHeight) * BOUNCE_ROOM,
                     weight = SfWeight.Semibold,
                     tint = color,
-                    effect = bounce,
+                    effect = bounce.takeUnless { reduced },
                     trigger = bounces,
                     contentDescription = description,
                 )

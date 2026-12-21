@@ -17,6 +17,9 @@ import kotlinx.coroutines.withContext
 /** Marks a NetEase chart shown as a category tile; the rest is the chart's playlist id. */
 const val NETEASE_CHART_PREFIX = "netease:chart:"
 
+/** Your NetEase daily picks, opened like a chart. */
+const val NETEASE_DAILY = NETEASE_CHART_PREFIX + "daily"
+
 class NeteaseHomeState(val configId: String?, val charts: List<NeteaseChart>, val daily: List<Song>) {
     suspend fun chartSongs(chart: NeteaseChart): List<Song> {
         val id = configId ?: return emptyList()

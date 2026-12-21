@@ -21,8 +21,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import app.ciel.haze.ui.components.PillSegmentedControl
-import app.ciel.haze.ui.components.AppleLargeTitle
-import app.ciel.haze.ui.components.AppleInlineTitle
 import app.ciel.haze.ui.components.longPressMenuClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -154,7 +152,6 @@ fun SearchScreen(
     }
     val suggesting = suggestions.isNotEmpty() && !searchingLibrary && !searchingAddons
     val showTypeahead = typeaheadResults.isNotEmpty() && suggesting
-    val searchTitle = stringResource(Res.string.search)
     LaunchedEffect(listState, results, loadingMore, searchingLibrary, searchingAddons) {
         if (results !is UiState.Success || searchingLibrary || searchingAddons) return@LaunchedEffect
         snapshotFlow {
@@ -184,9 +181,6 @@ fun SearchScreen(
                     modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 4.dp),
                 )
             }
-            if (!suggesting && listState.firstVisibleItemIndex > 0) {
-                AppleInlineTitle(searchTitle)
-            }
             if (sourceSwitcher != null) {
                 AnimatedVisibility(
                     visible = query.isEmpty() || showSourceSwitcherWithQuery,
@@ -213,9 +207,6 @@ fun SearchScreen(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
         ) {
-            if (!suggesting) {
-                item(key = "search-large-title") { AppleLargeTitle(searchTitle) }
-            }
             when {
                 searchingLibrary || searchingAddons -> {
                     if (searchingVideos) videoHeader?.invoke(this)

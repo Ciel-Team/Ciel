@@ -8,10 +8,14 @@ enum class CanvasProvider(val label: String) {
     ;
 
     companion object {
-        val DEFAULT = listOf(COMMUNITY, APPLE, TIDAL, SPOTIFY)
+        /** Ciel Community last: the stores' own moving covers come first. */
+        val DEFAULT = listOf(APPLE, TIDAL, SPOTIFY, COMMUNITY)
+        private val OLD_DEFAULT = listOf(COMMUNITY, APPLE, TIDAL, SPOTIFY)
 
         fun parse(stored: String?): List<CanvasProvider> {
             val saved = stored.orEmpty().split(",").mapNotNull { n -> entries.firstOrNull { it.name == n } }.distinct()
+            // The old default, saved untouched, moves to the new one.
+            if (saved == OLD_DEFAULT) return DEFAULT
             return saved + DEFAULT.filter { it !in saved }
         }
     }

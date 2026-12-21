@@ -1135,8 +1135,15 @@ object ListenTogether {
         serverBase: String = activePartyServerBase ?: resolveHttpBase(effectiveIdleServerBase()),
     ): Identity? {
         val store = CielApplication.authStore
-        if (!store.isSignedIn) return null
-        val account = store.activeSession ?: return null
+        val secret = pseudonymSecret() ?: return null
+        val account = store.activeSession?.takeIf { store.isSignedIn }
+            // No YouTube account: a guest on this phone, shown by the nickname if one is set.
+            ?: return Identity(
+                userId = PartyPseudonyms.derive(secret, serverBase, "guest:${deviceId()}"),
+                deviceId = PartyPseudonyms.derive(secret, serverBase, "device:${deviceId()}"),
+                name = nickname.trim().ifBlank { GUEST_NAME },
+                avatar = null,
+            )
         val profile = account.profiles.firstOrNull { it.profileId == account.activeProfileId }
             ?: account.profiles.firstOrNull()
         val name = nickname.trim().takeIf { it.isNotBlank() }
@@ -1144,7 +1151,6 @@ object ListenTogether {
             ?: account.name.takeIf { it.isNotBlank() }
             ?: account.email.substringBefore('@').takeIf { it.isNotBlank() }
             ?: return null
-        val secret = pseudonymSecret() ?: return null
         return Identity(
             userId = PartyPseudonyms.derive(
                 secret,
@@ -1196,6 +1202,8 @@ object ListenTogether {
     }
 
     fun myAvatarUrl(): String? = identity()?.avatar
+
+    private const val GUEST_NAME = "Ciel listener"
 
     private fun deviceId(): String {
         prefs.getString(KEY_DEVICE, null)?.let { return it }

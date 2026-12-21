@@ -120,7 +120,8 @@ fun SongActionsMenu(
     val rows: @Composable ColumnScope.() -> Unit = {
         var drawnAny = false
         fun startsGroup(): Boolean = drawnAny.also { drawnAny = true }
-        val canRate = isOffline || signedIn
+        // Likes and dislikes work signed out too: they stay on this phone.
+        val canRate = true
         val shareAction = onShare
 
         if (canRate || shareAction != null) {
@@ -134,7 +135,7 @@ fun SongActionsMenu(
                         onClick = onToggleLike,
                     )
                 }
-                if (signedIn && !isOffline) {
+                if (!isOffline) {
                     IosMenuQuickAction(
                         icon = if (disliked) BrokenHeart.Fill else BrokenHeart.Outline,
                         label = stringResource(R.string.dislike),

@@ -33,12 +33,12 @@ import kotlinx.coroutines.launch
 
 /** Uses the same party service and playback synchronization as the phone. */
 @Composable
-fun TvListenTogetherScreen(signedIn: Boolean) {
+fun TvListenTogetherScreen() {
     TvChromePinned()
     val state by ListenTogether.state.collectAsState()
     val invite by JamInviteLink.pending.collectAsState()
     val server by ListenTogether.customServerUrl.collectAsState()
-    val canJoin = signedIn && ListenTogether.canJoin()
+    val canJoin = ListenTogether.canJoin()
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<String?>(null) }
     var preview by remember { mutableStateOf<Pair<PartyPreview, String?>?>(null) }

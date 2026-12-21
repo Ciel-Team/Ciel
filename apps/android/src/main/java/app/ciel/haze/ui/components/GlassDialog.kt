@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
@@ -164,6 +165,7 @@ fun GlassSheet(
     fullHeight: Boolean = false,
     contentPadding: androidx.compose.foundation.layout.PaddingValues =
         androidx.compose.foundation.layout.PaddingValues(start = 24.dp, end = 24.dp, bottom = 18.dp),
+    fullScreen: Boolean = false,
     content: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -187,8 +189,13 @@ fun GlassSheet(
         ),
     ) {
         val view = LocalView.current
-        DisposableEffect(view) {
-            view.dialogWindow()?.setDimAmount(0.28f)
+        val lightPage = MaterialTheme.colorScheme.background.luminance() > 0.5f
+        DisposableEffect(view, lightPage) {
+            view.dialogWindow()?.let { window ->
+                window.setDimAmount(0.28f)
+                // Full screen it sits under the status bar, so the clock and icons follow the page colour.
+                if (fullScreen) androidx.core.view.WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = lightPage
+            }
             onDispose {}
         }
         Box(
@@ -200,15 +207,25 @@ fun GlassSheet(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = modifier
-                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-                    .then(if (fullHeight) Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = 8.dp) else Modifier)
-                    .padding(horizontal = 10.dp, vertical = 10.dp)
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
-                    .then(if (fullHeight) Modifier.fillMaxSize() else Modifier)
-                    .onSizeChanged { heightPx = it.height.toFloat() }
-                    .graphicsLayer { translationY = offset.value * (heightPx + 80f * density) }
-                    .sheetGlass(shape)
+                    .then(
+                        // Covers the whole screen like the full player: opaque and edge to edge.
+                        if (fullScreen) Modifier
+                            .fillMaxSize()
+                            .onSizeChanged { heightPx = it.height.toFloat() }
+                            .graphicsLayer { translationY = offset.value * (heightPx + 80f * density) }
+                            .background(MaterialTheme.colorScheme.background)
+                            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime))
+                        else Modifier
+                            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                            .then(if (fullHeight) Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = 8.dp) else Modifier)
+                            .padding(horizontal = 10.dp, vertical = 10.dp)
+                            .widthIn(max = 560.dp)
+                            .fillMaxWidth()
+                            .then(if (fullHeight) Modifier.fillMaxSize() else Modifier)
+                            .onSizeChanged { heightPx = it.height.toFloat() }
+                            .graphicsLayer { translationY = offset.value * (heightPx + 80f * density) }
+                            .sheetGlass(shape),
+                    )
                     .pointerInput(Unit) { detectTapGestures { } },
             ) {
                 Box(
@@ -235,7 +252,7 @@ fun GlassSheet(
                 }
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth().weight(1f, fill = fullHeight).padding(contentPadding),
+                    modifier = Modifier.fillMaxWidth().weight(1f, fill = fullHeight || fullScreen).padding(contentPadding),
                 ) { content(dismiss) }
             }
         }

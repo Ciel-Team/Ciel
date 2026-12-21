@@ -244,7 +244,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val subscribedChannels: StateFlow<Set<String>> = _subscribedChannels.asStateFlow()
 
     /** Subscribe from the YouTube search row; flips at once and flips back if YouTube refuses. */
-    fun toggleChannelSubscription(channelId: String) {
+    fun toggleChannelSubscription(channelId: String, name: String = "", photo: String? = null) {
+        if (!_signedIn.value) {
+            GuestLibrary.toggleFollowed(ShelfItem(name, "", photo, videoId = null, browseId = channelId))
+            return
+        }
         val target = channelId !in _subscribedChannels.value
         _subscribedChannels.value = if (target) _subscribedChannels.value + channelId else _subscribedChannels.value - channelId
         viewModelScope.launch {
@@ -602,7 +606,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         likeStatuses.value[videoId] ?: LikeStatus.INDIFFERENT
 
     fun setLike(videoId: String, status: LikeStatus) {
-        if (!requireSignIn("like songs") { setLike(videoId, status) }) return
         val previous = likeStatusOf(videoId)
         if (previous == status) return
         LikeState.set(videoId, status)
@@ -612,6 +615,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             LikeStatus.DISLIKE -> app.ciel.haze.ai.TasteFeedback.record(app.ciel.haze.ai.TasteFeedback.Kind.DISLIKE, videoId)
             else -> Unit
         }
+        // Signed out, the rating stays on this phone (and in your taste); YouTube only hears of it when signed in.
+        if (!_signedIn.value) return
         viewModelScope.launch {
             YtMusicRepository.rate(videoId, status).fold(
                 onSuccess = {
@@ -665,7 +670,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     )
 
     fun toggleDislike(videoId: String): LikeStatus? {
-        if (!requireSignIn("rate songs") { toggleDislike(videoId) }) return null
         val previous = likeStatusOf(videoId)
         setLike(
             videoId,
@@ -1277,6 +1281,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             // Home loads behind onboarding; the artists picked there seed the personal shelves.
             TasteProfile.seedArtists.drop(1).collect { loadHome() }
+        }
+        viewModelScope.launch {
+            // Top Picks' artists steer the addon rows too.
+            topPicks.map { picks -> picks.orEmpty().mapNotNull { it.artistName }.distinct() }
+                .distinctUntilChanged()
+                .collect { SourceFeeds.recommended.value = it }
         }
         startSearchPipeline()
         viewModelScope.launch {
@@ -2589,9 +2599,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val configId = SourceRegistry.configs.value.firstOrNull { it.kind == SourceKind.NETEASE && it.enabled }?.id
             val chartId = browseId.removePrefix(app.ciel.haze.data.netease.NETEASE_CHART_PREFIX).toLongOrNull()
-            val songs = if (configId == null || chartId == null) Result.success(emptyList()) else withContext(Dispatchers.IO) {
+            val daily = browseId == app.ciel.haze.data.netease.NETEASE_DAILY
+            val songs = if (configId == null || (chartId == null && !daily)) Result.success(emptyList()) else withContext(Dispatchers.IO) {
                 runCatching {
-                    app.ciel.haze.auth.NeteaseAccount.client().playlistTracks(chartId)
+                    val client = app.ciel.haze.auth.NeteaseAccount.client()
+                    (if (daily) client.dailySongs() else client.playlistTracks(chartId!!))
                         .map { app.ciel.haze.data.sources.NeteaseSource.song(configId, it) }
                 }
             }

@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
@@ -68,7 +69,14 @@ fun AppleButton(
     val color = if (destructive) MaterialTheme.colorScheme.error else appleBlue
     Box(
         modifier.scale(scale).clip(CircleShape)
-            .background(if (prominent) color.copy(alpha = if (enabled) 1f else 0.35f) else color.copy(alpha = 0.12f))
+            .then(
+                when {
+                    !prominent -> Modifier.background(color.copy(alpha = 0.12f))
+                    // The accent's fill (gradient, mesh, your colours), the same as every other main button.
+                    !destructive -> Modifier.alpha(if (enabled) 1f else 0.35f).then(LocalAccentFill.current?.invoke() ?: Modifier.background(color))
+                    else -> Modifier.background(color.copy(alpha = if (enabled) 1f else 0.35f))
+                },
+            )
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button) {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()
@@ -82,7 +90,7 @@ fun AppleButton(
 }
 
 @Composable
-fun AppleIconButton(icon: ImageVector, description: String, onClick: () -> Unit, tint: Color = MaterialTheme.colorScheme.primary) {
+fun AppleIconButton(icon: ImageVector, description: String, onClick: () -> Unit, tint: Color = appleBlue) {
     Box(
         Modifier.heightIn(min = 44.dp).clip(CircleShape).clickable(
             interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button,
