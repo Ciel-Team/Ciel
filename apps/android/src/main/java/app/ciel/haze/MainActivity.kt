@@ -2,7 +2,6 @@
 
 package app.ciel.haze
 
-import app.ciel.haze.ui.components.TopFadeBlur
 import app.ciel.haze.ui.icons.Glyphs
 import app.ciel.haze.ui.components.LocalSheetBackdrop
 import app.ciel.haze.ui.components.SettingsGlassBackdrop
@@ -56,6 +55,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -3650,9 +3650,15 @@ private fun CielApp(
                 }
 
                 val gradedBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
-                // Main tabs only: settings pages pin their own header with its own graded blur.
+                // Main tabs only, and only under the status bar: the page's own header stays sharp.
                 if (gradedBlur && route == null && detail == null) {
-                    TopFadeBlur(hazeState, MaterialTheme.colorScheme.background, Modifier.align(Alignment.TopCenter))
+                    app.ciel.haze.ui.components.ProgressiveTopBlur(
+                        hazeState,
+                        MaterialTheme.colorScheme.background,
+                        Modifier.align(Alignment.TopCenter).height(
+                            WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 20.dp,
+                        ),
+                    )
                 }
                 val haptics = rememberHaptics()
                 val scrollScope = rememberCoroutineScope()
