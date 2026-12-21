@@ -345,6 +345,7 @@ object AppSettings {
     val showTotalDuration = MutableStateFlow(false)
 
     val playerTheme = MutableStateFlow(PlayerTheme.DEFAULT)
+    val accentStyle = MutableStateFlow(AccentStyle.GRADIENT)
 
     val lastPlayerScreen = MutableStateFlow(LastPlayerScreen.MAIN)
 
@@ -761,6 +762,8 @@ object AppSettings {
         fullBleedArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_ARTWORK, true)
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, true)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, false)
+        accentStyle.value = runCatching { AccentStyle.valueOf(prefs.getString(KEY_ACCENT_STYLE, null).orEmpty()) }
+            .getOrDefault(AccentStyle.GRADIENT)
         playerTheme.value = runCatching {
             PlayerTheme.valueOf(prefs.getString(KEY_PLAYER_THEME, null).orEmpty())
         }.getOrElse {
@@ -1611,6 +1614,11 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_SHOW_TOTAL_DURATION, value).apply()
     }
 
+    fun setAccentStyle(value: AccentStyle) {
+        accentStyle.value = value
+        prefs.edit().putString(KEY_ACCENT_STYLE, value.name).apply()
+    }
+
     fun setPlayerTheme(value: PlayerTheme) {
         playerTheme.value = value
         prefs.edit().putString(KEY_PLAYER_THEME, value.name).apply()
@@ -2272,6 +2280,7 @@ object AppSettings {
     private const val KEY_FULL_BLEED_DETAIL_ARTWORK = "full_bleed_detail_artwork"
     private const val KEY_SHOW_TOTAL_DURATION = "show_total_duration"
     private const val KEY_PLAYER_THEME = "player_theme"
+    private const val KEY_ACCENT_STYLE = "accent_style"
     private const val KEY_LEGACY_MESH_GRADIENT = "legacy_mesh_gradient"
     private const val KEY_LAST_PLAYER_SCREEN = "last_player_screen"
     private const val KEY_SYNCED_LYRICS = "synced_lyrics"

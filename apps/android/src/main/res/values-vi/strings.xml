@@ -1720,4 +1720,12 @@
     <string name="connect_footer">Hoạt động trên cùng mạng Wi-Fi hoặc Ethernet, điểm phát sóng của điện thoại và qua USB. PC đã ghép nối tự kết nối lại sau khi khởi động lại hoặc đổi IP.</string>
     <string name="search_addons_verify">Ciel không thể xác minh thiết bị này cho tiện ích được bảo vệ. Hãy thử lại hoặc ghép nối trong Nguồn.</string>
     <string name="app_icon_christmas">Giáng sinh</string>
+    <string name="app_icon_christmas_ice">Giáng sinh băng giá</string>
+    <string name="app_icon_light">Sáng</string>
+    <string name="app_icon_dark">Tối</string>
+    <string name="accent_style">Màu nhấn</string>
+    <string name="accent_style_subtitle">Màu xanh mực từ màn hình chào mừng, trên nút, công tắc và điểm nhấn</string>
+    <string name="accent_single">Một màu</string>
+    <string name="accent_gradient">Chuyển sắc</string>
+    <string name="accent_mesh">Lưới</string>
 </resources>

@@ -1769,4 +1769,12 @@
     <string name="connect_footer">Funziona sulla stessa rete Wi-Fi o Ethernet, sull’hotspot del telefono e tramite tethering USB. Un PC associato si riconnette automaticamente dopo un riavvio o una modifica dell’IP.</string>
     <string name="search_addons_verify">Ciel non ha potuto verificare questo dispositivo per i componenti aggiuntivi protetti. Riprova o associalo in Sorgenti.</string>
     <string name="app_icon_christmas">Natale</string>
+    <string name="app_icon_christmas_ice">Natale ghiacciato</string>
+    <string name="app_icon_light">Chiaro</string>
+    <string name="app_icon_dark">Scuro</string>
+    <string name="accent_style">Accento</string>
+    <string name="accent_style_subtitle">Il blu inchiostro del benvenuto, su pulsanti, interruttori ed evidenziazioni</string>
+    <string name="accent_single">Un colore</string>
+    <string name="accent_gradient">Sfumatura</string>
+    <string name="accent_mesh">Mesh</string>
 </resources>

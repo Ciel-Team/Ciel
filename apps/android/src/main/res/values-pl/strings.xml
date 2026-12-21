@@ -1863,4 +1863,12 @@
     <string name="connect_footer">Działa w tej samej sieci Wi-Fi lub Ethernet, w hotspocie telefonu i przez USB. Sparowany komputer łączy się ponownie po restarcie lub zmianie IP.</string>
     <string name="search_addons_verify">Ciel nie mógł zweryfikować tego urządzenia dla chronionych dodatków. Spróbuj ponownie lub sparuj je w Źródłach.</string>
     <string name="app_icon_christmas">Boże Narodzenie</string>
+    <string name="app_icon_christmas_ice">Lodowe Święta</string>
+    <string name="app_icon_light">Jasna</string>
+    <string name="app_icon_dark">Ciemna</string>
+    <string name="accent_style">Akcent</string>
+    <string name="accent_style_subtitle">Atramentowy błękit powitania na przyciskach, przełącznikach i wyróżnieniach</string>
+    <string name="accent_single">Jeden kolor</string>
+    <string name="accent_gradient">Gradient</string>
+    <string name="accent_mesh">Siatka</string>
 </resources>

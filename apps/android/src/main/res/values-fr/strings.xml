@@ -1831,4 +1831,12 @@
     <string name="connect_footer">Fonctionne sur le même réseau Wi-Fi ou Ethernet, le point d’accès de ce téléphone et en partage USB. Un PC associé se reconnecte automatiquement après un redémarrage ou un changement d’adresse IP.</string>
     <string name="search_addons_verify">Ciel n’a pas pu vérifier cet appareil pour les extensions protégées. Réessayez ou associez-le dans Sources.</string>
     <string name="app_icon_christmas">Noël</string>
+    <string name="app_icon_christmas_ice">Noël givré</string>
+    <string name="app_icon_light">Clair</string>
+    <string name="app_icon_dark">Sombre</string>
+    <string name="accent_style">Accent</string>
+    <string name="accent_style_subtitle">Le bleu encre de l’accueil, sur les boutons, interrupteurs et surlignages</string>
+    <string name="accent_single">Une couleur</string>
+    <string name="accent_gradient">Dégradé</string>
+    <string name="accent_mesh">Maillage</string>
 </resources>

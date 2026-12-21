@@ -146,6 +146,7 @@ import app.ciel.haze.data.settings.DownloadQuality
 import app.ciel.haze.data.settings.ThemeMode
 import app.ciel.haze.data.settings.AppFont
 import app.ciel.haze.data.settings.PlayerTheme
+import app.ciel.haze.data.settings.AccentStyle
 import app.ciel.haze.data.stats.Backup
 import app.ciel.haze.playback.AudioCache
 import app.ciel.haze.ui.player.fullBleedArtworkAvailable
@@ -1461,6 +1462,25 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setShowTotalDuration(!showTotalDuration) },
+                )
+            }
+            val accentTitle = stringResource(R.string.accent_style)
+            row(accentTitle, "accent", "colour", "color", "gradient", "mesh", "single", "ink") {
+                val accentStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = SfIcons.Gradient,
+                    title = accentTitle,
+                    subtitle = stringResource(R.string.accent_style_subtitle),
+                )
+                SegmentedControl(
+                    options = listOf(
+                        stringResource(R.string.accent_single),
+                        stringResource(R.string.accent_gradient),
+                        stringResource(R.string.accent_mesh),
+                    ),
+                    selectedIndex = AccentStyle.entries.indexOf(accentStyle),
+                    onSelect = { AppSettings.setAccentStyle(AccentStyle.entries[it]) },
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
             }
             val playerThemeTitle = stringResource(R.string.player_theme)

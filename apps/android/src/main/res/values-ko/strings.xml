@@ -1639,4 +1639,12 @@
     <string name="connect_footer">같은 Wi-Fi 또는 Ethernet 네트워크, 휴대폰 핫스팟 및 USB 테더링에서 작동합니다. 페어링된 PC는 재시작이나 IP 변경 후 자동으로 다시 연결됩니다.</string>
     <string name="search_addons_verify">보호된 추가 기능을 위해 이 기기를 확인할 수 없습니다. 다시 시도하거나 소스에서 기기를 페어링하세요.</string>
     <string name="app_icon_christmas">크리스마스</string>
+    <string name="app_icon_christmas_ice">크리스마스 아이스</string>
+    <string name="app_icon_light">라이트</string>
+    <string name="app_icon_dark">다크</string>
+    <string name="accent_style">강조 색상</string>
+    <string name="accent_style_subtitle">환영 화면의 잉크 블루를 버튼, 스위치, 강조 표시에</string>
+    <string name="accent_single">단색</string>
+    <string name="accent_gradient">그라데이션</string>
+    <string name="accent_mesh">메시</string>
 </resources>

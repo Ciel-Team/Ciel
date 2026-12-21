@@ -1779,4 +1779,12 @@
     <string name="connect_footer">Berfungsi di jaringan Wi-Fi atau Ethernet yang sama, hotspot ponsel ini, dan tethering USB. PC yang dipasangkan terhubung kembali otomatis setelah mulai ulang atau perubahan IP.</string>
     <string name="search_addons_verify">Ciel tidak dapat memverifikasi perangkat ini untuk add-on terlindungi. Coba lagi atau pasangkan di Sumber.</string>
     <string name="app_icon_christmas">Natal</string>
+    <string name="app_icon_christmas_ice">Natal Es</string>
+    <string name="app_icon_light">Terang</string>
+    <string name="app_icon_dark">Gelap</string>
+    <string name="accent_style">Aksen</string>
+    <string name="accent_style_subtitle">Biru tinta dari layar sambutan, pada tombol, sakelar, dan sorotan</string>
+    <string name="accent_single">Satu warna</string>
+    <string name="accent_gradient">Gradien</string>
+    <string name="accent_mesh">Mesh</string>
 </resources>

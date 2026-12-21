@@ -1780,4 +1780,12 @@
     <string name="connect_footer">同じ Wi-Fi または Ethernet、電話のホットスポット、USB テザリングで利用できます。ペア設定済み PC は再起動や IP 変更後も自動で再接続します。</string>
     <string name="search_addons_verify">保護されたアドオン用にこの端末を確認できませんでした。再試行するか、ソースで端末をペアリングしてください。</string>
     <string name="app_icon_christmas">クリスマス</string>
+    <string name="app_icon_christmas_ice">クリスマス アイス</string>
+    <string name="app_icon_light">ライト</string>
+    <string name="app_icon_dark">ダーク</string>
+    <string name="accent_style">アクセント</string>
+    <string name="accent_style_subtitle">ようこそ画面のインクブルーをボタン、スイッチ、ハイライトに</string>
+    <string name="accent_single">単色</string>
+    <string name="accent_gradient">グラデーション</string>
+    <string name="accent_mesh">メッシュ</string>
 </resources>

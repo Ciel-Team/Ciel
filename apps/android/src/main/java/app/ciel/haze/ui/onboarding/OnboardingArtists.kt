@@ -54,7 +54,7 @@ import app.ciel.haze.ui.icons.Icon
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 
-private class ArtistChoice(val artist: ArtistRef, val photo: String?)
+private data class ArtistChoice(val artist: ArtistRef, val photo: String?)
 
 /** Cold start: a few artists the user loves seed the personal home shelves until there is listening history. */
 @Composable
@@ -86,6 +86,19 @@ internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, las
             .map { ArtistChoice(ArtistRef(it.title, it.browseId), it.thumbnailUrl) }
             .take(MAX_RESULTS)
         searching = false
+    }
+    // Saved picks keep no picture: take it from the charts or a search once they come in, else look the artist up.
+    LaunchedEffect(picked.any { it.photo == null }, top, results) {
+        val known = (top + results).associate { it.artist.browseId to it.photo }
+        var filled = picked.map { if (it.photo == null) it.copy(photo = known[it.artist.browseId]) else it }
+        if (!loadingTop) {
+            filled = filled.map { choice ->
+                if (choice.photo != null) return@map choice
+                val found = YtMusicRepository.searchArtists(choice.artist.name).getOrNull().orEmpty()
+                choice.copy(photo = (found.firstOrNull { it.browseId == choice.artist.browseId } ?: found.firstOrNull())?.thumbnailUrl)
+            }
+        }
+        if (filled != picked) picked = filled
     }
     val pickedIds = picked.map { it.artist.browseId }.toSet()
     fun toggle(choice: ArtistChoice) {

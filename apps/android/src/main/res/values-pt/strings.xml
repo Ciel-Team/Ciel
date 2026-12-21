@@ -1835,4 +1835,12 @@
     <string name="connect_footer">Funciona na mesma rede Wi-Fi ou Ethernet, no hotspot do telefone e por USB. Um PC emparelhado se reconecta automaticamente após reiniciar ou mudar o IP.</string>
     <string name="search_addons_verify">O Ciel não conseguiu verificar este dispositivo para complementos protegidos. Tente novamente ou emparelhe-o em Fontes.</string>
     <string name="app_icon_christmas">Natal</string>
+    <string name="app_icon_christmas_ice">Natal gelado</string>
+    <string name="app_icon_light">Claro</string>
+    <string name="app_icon_dark">Escuro</string>
+    <string name="accent_style">Destaque</string>
+    <string name="accent_style_subtitle">O azul tinta das boas-vindas, em botões, interruptores e destaques</string>
+    <string name="accent_single">Uma cor</string>
+    <string name="accent_gradient">Gradiente</string>
+    <string name="accent_mesh">Malha</string>
 </resources>

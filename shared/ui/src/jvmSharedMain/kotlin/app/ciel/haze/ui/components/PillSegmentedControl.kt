@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -41,6 +42,9 @@ import app.ciel.haze.ui.player.PlayerSettings
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
+/** The app's accent behind the selected pill; null keeps the plain pill. */
+val LocalAccentFill = staticCompositionLocalOf<(@Composable () -> Modifier)?> { null }
+
 @Composable
 fun PillSegmentedControl(
     options: List<String>,
@@ -58,7 +62,8 @@ fun PillSegmentedControl(
     val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val trackColor = TRACK_FILL.copy(alpha = if (light) LIGHT_TRACK_ALPHA else DARK_TRACK_ALPHA)
     val pillColor = if (light) Color.White else DARK_PILL
-    val labelColor = if (light) Color.Black else Color.White
+    val accentFill = LocalAccentFill.current
+    val labelColor = if (light && accentFill == null) Color.Black else Color.White
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val selected = selectedIndex.takeIf { it in options.indices }
 
@@ -136,7 +141,8 @@ fun PillSegmentedControl(
                                 }
                             }
                             .clip(PillShape)
-                            .background(pillColor),
+                            .background(pillColor)
+                            .then(accentFill?.invoke() ?: Modifier),
                     )
                 }
                 options.forEachIndexed { index, label ->

@@ -75,7 +75,7 @@ import app.ciel.haze.data.stats.ReplaySummary
 import app.ciel.haze.ui.player.MeshGradientBackground
 import app.ciel.haze.ui.player.MeshPalette
 import app.ciel.haze.ui.player.rememberArtworkColors
-import app.ciel.haze.ui.theme.AccentRed
+import app.ciel.haze.ui.theme.InkAccent
 import kotlinx.coroutines.launch
 
 @Composable
@@ -492,7 +492,7 @@ private fun ColumnScope.Leaderboard(
             Modifier.fillMaxWidth().padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RankBadge(row.rank, AccentRed)
+            RankBadge(row.rank, InkAccent)
             Cover(row.artworkUrl, row.title, 36.dp, shape, ROW_ART_PX)
             Spacer(Modifier.width(12.dp))
             Text(
@@ -541,7 +541,7 @@ private fun ColumnScope.Genres(summary: ReplaySummary, headline: List<HeadlineRu
             Modifier.fillMaxWidth().padding(vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RankBadge(row.rank, AccentRed)
+            RankBadge(row.rank, InkAccent)
             Text(
                 text = row.title,
                 style = MaterialTheme.typography.titleMedium,

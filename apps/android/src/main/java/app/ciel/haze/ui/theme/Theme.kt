@@ -35,8 +35,6 @@ import androidx.compose.ui.unit.sp
 import app.ciel.haze.R
 import app.ciel.haze.data.settings.AppFont
 
-val AccentRed = Color(0xFFFA2D48)
-
 internal val DarkColors = darkColorScheme(
     primary = Color.White,
     onPrimary = Color.Black,
@@ -163,6 +161,7 @@ fun CielTheme(
             CompositionLocalProvider(
                 LocalIndication provides CielPressIndication,
                 LocalRippleConfiguration provides null,
+                app.ciel.haze.ui.components.LocalAccentFill provides { Modifier.accent() },
                 content = content,
             )
         },

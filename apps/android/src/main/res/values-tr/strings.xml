@@ -1762,4 +1762,12 @@
     <string name="connect_footer">Aynı Wi-Fi veya Ethernet ağında, telefonun erişim noktasında ve USB bağlantısında çalışır. Eşleşen PC yeniden başlatma veya IP değişiminden sonra otomatik bağlanır.</string>
     <string name="search_addons_verify">Ciel, korumalı eklentiler için bu cihazı doğrulayamadı. Yeniden deneyin veya Kaynaklar bölümünde eşleştirin.</string>
     <string name="app_icon_christmas">Noel</string>
+    <string name="app_icon_christmas_ice">Buzlu Noel</string>
+    <string name="app_icon_light">Açık</string>
+    <string name="app_icon_dark">Koyu</string>
+    <string name="accent_style">Vurgu</string>
+    <string name="accent_style_subtitle">Karşılama ekranının mürekkep mavisi; düğmelerde, anahtarlarda ve vurgularda</string>
+    <string name="accent_single">Tek renk</string>
+    <string name="accent_gradient">Geçiş</string>
+    <string name="accent_mesh">Ağ</string>
 </resources>

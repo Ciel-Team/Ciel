@@ -1648,4 +1648,12 @@
     <string name="connect_footer">Fungerar på samma Wi-Fi- eller Ethernet-nätverk, telefonens hotspot och via USB. En parkopplad dator återansluter automatiskt efter omstart eller IP-byte.</string>
     <string name="search_addons_verify">Ciel kunde inte verifiera enheten för skyddade tillägg. Försök igen eller parkoppla den i Källor.</string>
     <string name="app_icon_christmas">Jul</string>
+    <string name="app_icon_christmas_ice">Isjul</string>
+    <string name="app_icon_light">Ljus</string>
+    <string name="app_icon_dark">Mörk</string>
+    <string name="accent_style">Accent</string>
+    <string name="accent_style_subtitle">Bläckblått från välkomstskärmen på knappar, reglage och markeringar</string>
+    <string name="accent_single">En färg</string>
+    <string name="accent_gradient">Övertoning</string>
+    <string name="accent_mesh">Mesh</string>
 </resources>

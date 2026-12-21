@@ -1779,4 +1779,12 @@
     <string name="connect_footer">可在同一 Wi-Fi 或以太网、手机热点和 USB 网络共享下使用。已配对的电脑在重启或 IP 地址更改后会自动重新连接。</string>
     <string name="search_addons_verify">Ciel 无法为受保护的插件验证此设备。请重试或在“来源”中配对。</string>
     <string name="app_icon_christmas">圣诞节</string>
+    <string name="app_icon_christmas_ice">冰雪圣诞</string>
+    <string name="app_icon_light">浅色</string>
+    <string name="app_icon_dark">深色</string>
+    <string name="accent_style">强调色</string>
+    <string name="accent_style_subtitle">欢迎界面的墨蓝色，用于按钮、开关和高亮</string>
+    <string name="accent_single">单色</string>
+    <string name="accent_gradient">渐变</string>
+    <string name="accent_mesh">网格渐变</string>
 </resources>

@@ -1779,4 +1779,12 @@
     <string name="swipe_down_hides_player">向下滑動隱藏播放器</string>
     <string name="swipe_down_hides_player_subtitle">在分頁上方的播放列向下滑動即可停止播放並隱藏它</string>
     <string name="app_icon_christmas">聖誕節</string>
+    <string name="app_icon_christmas_ice">冰雪聖誕</string>
+    <string name="app_icon_light">淺色</string>
+    <string name="app_icon_dark">深色</string>
+    <string name="accent_style">強調色</string>
+    <string name="accent_style_subtitle">歡迎畫面的墨藍色，用於按鈕、開關與醒目提示</string>
+    <string name="accent_single">單色</string>
+    <string name="accent_gradient">漸層</string>
+    <string name="accent_mesh">網格漸層</string>
 </resources>

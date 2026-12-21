@@ -1835,4 +1835,12 @@
     <string name="connect_footer">פועל באותה רשת Wi-Fi או Ethernet, בנקודה החמה של הטלפון ובשיתוף USB. מחשב משויך מתחבר מחדש אוטומטית גם לאחר הפעלה מחדש או שינוי כתובת IP.</string>
     <string name="search_addons_verify">Ciel לא הצליח לאמת את המכשיר עבור תוספים מוגנים. אפשר לנסות שוב או לצמד אותו במקורות.</string>
     <string name="app_icon_christmas">חג המולד</string>
+    <string name="app_icon_christmas_ice">חג המולד קפוא</string>
+    <string name="app_icon_light">בהיר</string>
+    <string name="app_icon_dark">כהה</string>
+    <string name="accent_style">צבע הדגשה</string>
+    <string name="accent_style_subtitle">הכחול של מסך הפתיחה, על כפתורים, מתגים והדגשות</string>
+    <string name="accent_single">צבע אחד</string>
+    <string name="accent_gradient">מעבר צבע</string>
+    <string name="accent_mesh">רשת</string>
 </resources>

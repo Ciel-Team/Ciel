@@ -1,6 +1,7 @@
 package app.ciel.haze.ui.onboarding
 
 import androidx.activity.compose.BackHandler
+import app.ciel.haze.ui.theme.accent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -293,7 +294,7 @@ private fun <T> ChoiceRow(options: List<Pair<T, Int>>, selected: T, onSelect: (T
                     .height(52.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .background(Color.White.copy(alpha = 0.1f))
-                    .liveBlue(on)
+                    .accent(on)
                     .clickable { onSelect(value) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -618,7 +619,7 @@ internal fun PillButton(
             }
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.16f))
-            .liveBlue(primary)
+            .accent(primary)
             .clickable(
                 interactionSource = interaction,
                 indication = null,

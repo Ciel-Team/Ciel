@@ -1785,4 +1785,12 @@
     <string name="connect_footer">ใช้งานได้บนเครือข่าย Wi-Fi หรือ Ethernet เดียวกัน ฮอตสปอตของโทรศัพท์ และ USB tethering PC ที่จับคู่จะเชื่อมต่อใหม่อัตโนมัติหลังรีสตาร์ตหรือเปลี่ยน IP</string>
     <string name="search_addons_verify">Ciel ไม่สามารถยืนยันอุปกรณ์นี้สำหรับส่วนเสริมที่ได้รับการป้องกันได้ โปรดลองอีกครั้งหรือจับคู่ในแหล่งที่มา</string>
     <string name="app_icon_christmas">คริสต์มาส</string>
+    <string name="app_icon_christmas_ice">คริสต์มาสน้ำแข็ง</string>
+    <string name="app_icon_light">สว่าง</string>
+    <string name="app_icon_dark">มืด</string>
+    <string name="accent_style">สีเน้น</string>
+    <string name="accent_style_subtitle">สีน้ำเงินหมึกจากหน้าต้อนรับ บนปุ่ม สวิตช์ และไฮไลต์</string>
+    <string name="accent_single">สีเดียว</string>
+    <string name="accent_gradient">ไล่ระดับสี</string>
+    <string name="accent_mesh">เมช</string>
 </resources>

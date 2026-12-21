@@ -1844,4 +1844,12 @@
     <string name="connect_footer">Работает в одной сети Wi-Fi или Ethernet, через точку доступа телефона и по USB. Сопряжённый ПК подключается автоматически после перезапуска или смены IP.</string>
     <string name="search_addons_verify">Ciel не смог проверить устройство для защищённых дополнений. Повторите попытку или подключите устройство в источниках.</string>
     <string name="app_icon_christmas">Рождество</string>
+    <string name="app_icon_christmas_ice">Ледяное Рождество</string>
+    <string name="app_icon_light">Светлая</string>
+    <string name="app_icon_dark">Тёмная</string>
+    <string name="accent_style">Акцент</string>
+    <string name="accent_style_subtitle">Чернильно-синий цвет приветствия на кнопках, переключателях и выделениях</string>
+    <string name="accent_single">Один цвет</string>
+    <string name="accent_gradient">Градиент</string>
+    <string name="accent_mesh">Сетка</string>
 </resources>

@@ -387,6 +387,11 @@
     <string name="glass_performance">Faster glass</string>
     <string name="liquid_glass_unavailable">Needs Android 12 or later</string>
     <string name="full_screen_cover_art">Edge-to-edge cover</string>
+    <string name="accent_style">Accent</string>
+    <string name="accent_style_subtitle">The ink blue from the welcome, on buttons, switches and highlights</string>
+    <string name="accent_single">Single colour</string>
+    <string name="accent_gradient">Gradient</string>
+    <string name="accent_mesh">Mesh</string>
     <string name="player_theme">Player theme</string>
     <string name="player_theme_default">Default</string>
     <string name="player_theme_legacy">Drifting Mesh</string>

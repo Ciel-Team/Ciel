@@ -1805,4 +1805,12 @@
     <string name="connect_footer">Funktioniert im selben WLAN oder Ethernet-Netz, am Hotspot dieses Telefons und über USB-Tethering. Ein gekoppelter PC verbindet sich auch nach einem Neustart oder einer IP-Änderung automatisch erneut.</string>
     <string name="search_addons_verify">Ciel konnte dieses Gerät für geschützte Add-ons nicht verifizieren. Erneut versuchen oder das Gerät unter Quellen koppeln.</string>
     <string name="app_icon_christmas">Weihnachten</string>
+    <string name="app_icon_christmas_ice">Weihnachtseis</string>
+    <string name="app_icon_light">Hell</string>
+    <string name="app_icon_dark">Dunkel</string>
+    <string name="accent_style">Akzent</string>
+    <string name="accent_style_subtitle">Das Tintenblau der Begrüßung, auf Tasten, Schaltern und Hervorhebungen</string>
+    <string name="accent_single">Eine Farbe</string>
+    <string name="accent_gradient">Verlauf</string>
+    <string name="accent_mesh">Mesh</string>
 </resources>
