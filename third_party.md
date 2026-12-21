@@ -50,7 +50,7 @@ Keep the notice and license with source and binary distributions.
 
 ### BitChord relationship and fork status
 
-[BitChord](https://github.com/kushagrasinghx/BitChord) is a related project and is named in Ciel source copyright/adaptation notices. GitHub's repository metadata currently reports **BitChord as not a fork** (`fork: false`). GitHub also reports **Ciel as not a fork** (`fork: false`). This is a repository-metadata statement, not a claim that the projects have no shared or adapted code: Ciel's source contains explicit BitChord adaptation attribution.
+[BitChord](https://github.com/kushagrasinghx/BitChord) is a related project and is the upstream project, Ciel's source contains explicit BitChord adaptation attribution.
 
 BitChord's own current [third-party native-code index](https://github.com/kushagrasinghx/BitChord/blob/main/native/third_party/README.md) and [README credits](https://github.com/kushagrasinghx/BitChord#features) are useful cross-checks, but they do not replace the license notices in Ciel or grant Ciel additional rights.
 
