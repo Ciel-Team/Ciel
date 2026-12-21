@@ -315,7 +315,7 @@ internal fun ReplayCardRow(
                 modifier = Modifier.width(300.dp),
                 // shortcut: a player per card in sight (two or three on a phone); share one if decoders run out.
                 backdrop = {
-                    app.ciel.haze.ui.onboarding.CielBackgroundVideo(
+                    app.ciel.haze.ui.onboarding.LiveMotionBackground(
                         modifier = Modifier.fillMaxSize(),
                         fallbackColor = Color(0xFF050A24),
                     )

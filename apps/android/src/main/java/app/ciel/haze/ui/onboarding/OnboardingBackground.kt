@@ -22,7 +22,7 @@ internal fun OnboardingBackground() {
         if (failed) {
             Box(Modifier.fillMaxSize().replayFlow())
         } else {
-            CielBackgroundVideo(
+            LiveMotionBackground(
                 modifier = Modifier.fillMaxSize(),
                 fallbackColor = Color(0xFF02040A),
                 onFailure = { failed = true },
