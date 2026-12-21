@@ -1733,5 +1733,7 @@
     <string name="tinted_popups_summary">選單、面板和對話框使用磨砂著色面板，而非液態玻璃</string>
     <string name="hide_long_songs">略過超過 5 分鐘的歌曲</string>
     <string name="hide_long_songs_subtitle">讓長曲目不出現在首頁、搜尋、混音、電台和自動播放中。麥可·傑克森、皇后樂團等傳奇除外。</string>
+    <string name="swipe_down_hides_player">向下滑動隱藏播放器</string>
+    <string name="swipe_down_hides_player_subtitle">在分頁上方的播放列向下滑動即可停止播放並隱藏它</string>
     <string name="app_icon_christmas">聖誕節</string>
 </resources>

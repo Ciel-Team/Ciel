@@ -1735,6 +1735,8 @@
     <string name="hide_long_songs_subtitle">Menjauhkan lagu panjang dari Beranda, pencarian, mix, radio, dan putar otomatis. Legenda seperti Michael Jackson dan Queen tetap ada.</string>
     <string name="mini_player_previous">Tombol sebelumnya di bilah pemutaran</string>
     <string name="mini_player_previous_subtitle">Menambahkan tombol sebelumnya sebelum putar di bilah di atas tab</string>
+    <string name="swipe_down_hides_player">Geser ke bawah untuk menyembunyikan pemutar</string>
+    <string name="swipe_down_hides_player_subtitle">Geser ke bawah bilah di atas tab untuk menghentikan musik dan menyembunyikannya</string>
     <string name="content_countries">Negara feed</string>
     <string name="content_countries_auto">Gunakan wilayah perangkat</string>
     <string name="content_countries_description">Pilih negara untuk Beranda dan Jelajahi. Negara pertama juga menentukan wilayah untuk permintaan musik lainnya.</string>

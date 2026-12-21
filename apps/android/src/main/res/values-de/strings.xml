@@ -1761,6 +1761,8 @@
     <string name="hide_long_songs_subtitle">Hält lange Titel aus Startseite, Suche, Mixen, Radio und Autoplay fern. Legenden wie Michael Jackson und Queen bleiben.</string>
     <string name="mini_player_previous">Zurück-Taste in der Wiedergabeleiste</string>
     <string name="mini_player_previous_subtitle">Fügt vor der Wiedergabetaste in der Leiste über den Tabs eine Zurück-Taste hinzu</string>
+    <string name="swipe_down_hides_player">Zum Ausblenden nach unten wischen</string>
+    <string name="swipe_down_hides_player_subtitle">Wische auf der Leiste über den Tabs nach unten, um die Musik zu stoppen und sie auszublenden</string>
     <string name="content_countries">Feed-Länder</string>
     <string name="content_countries_auto">Geräteregion verwenden</string>
     <string name="content_countries_description">Wähle Länder für Start und Entdecken. Das erste Land bestimmt auch die Region für andere Musikanfragen.</string>

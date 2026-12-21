@@ -249,6 +249,7 @@ object AppSettings {
     val hidePlayerHandle = MutableStateFlow(false)
 
     val miniPlayerPrevious = MutableStateFlow(false)
+    val swipeDownHidesPlayer = MutableStateFlow(false)
 
     val hideStatusBarInPlayer = MutableStateFlow(false)
 
@@ -693,6 +694,7 @@ object AppSettings {
         hideVolumeBar.value = prefs.getBoolean(KEY_HIDE_VOLUME_BAR, false)
         hidePlayerHandle.value = prefs.getBoolean(KEY_HIDE_PLAYER_HANDLE, false)
         miniPlayerPrevious.value = prefs.getBoolean(KEY_MINI_PLAYER_PREVIOUS, false)
+        swipeDownHidesPlayer.value = prefs.getBoolean(KEY_SWIPE_DOWN_HIDES_PLAYER, false)
         hideStatusBarInPlayer.value = prefs.getBoolean(KEY_HIDE_STATUS_BAR_IN_PLAYER, false)
         hideSongStatus.value = prefs.getBoolean(KEY_HIDE_SONG_STATUS, false)
         hideLyricsPreview.value = prefs.getBoolean(KEY_HIDE_LYRICS_PREVIEW, false)
@@ -1262,6 +1264,11 @@ object AppSettings {
     fun setHidePlayerHandle(value: Boolean) {
         hidePlayerHandle.value = value
         prefs.edit().putBoolean(KEY_HIDE_PLAYER_HANDLE, value).apply()
+    }
+
+    fun setSwipeDownHidesPlayer(value: Boolean) {
+        swipeDownHidesPlayer.value = value
+        prefs.edit().putBoolean(KEY_SWIPE_DOWN_HIDES_PLAYER, value).apply()
     }
 
     fun setMiniPlayerPrevious(value: Boolean) {
@@ -2215,6 +2222,7 @@ object AppSettings {
     private const val KEY_HIDE_VOLUME_BAR = "hide_volume_bar"
     private const val KEY_HIDE_PLAYER_HANDLE = "hide_player_handle"
     private const val KEY_MINI_PLAYER_PREVIOUS = "mini_player_previous"
+    private const val KEY_SWIPE_DOWN_HIDES_PLAYER = "swipe_down_hides_player"
     private const val KEY_HIDE_STATUS_BAR_IN_PLAYER = "hide_status_bar_in_player"
     private const val KEY_HIDE_SONG_STATUS = "hide_song_status"
     private const val KEY_HIDE_LYRICS_PREVIEW = "hide_lyrics_preview"

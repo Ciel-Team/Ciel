@@ -1787,6 +1787,8 @@
     <string name="hide_long_songs_subtitle">Écarte les titres longs de l’accueil, de la recherche, des mix, de la radio et de la lecture auto. Les légendes comme Michael Jackson et Queen restent.</string>
     <string name="mini_player_previous">Bouton précédent dans la barre de lecture</string>
     <string name="mini_player_previous_subtitle">Ajoute un bouton précédent avant lecture dans la barre au-dessus des onglets</string>
+    <string name="swipe_down_hides_player">Balayer vers le bas pour masquer le lecteur</string>
+    <string name="swipe_down_hides_player_subtitle">Balayez vers le bas la barre au-dessus des onglets pour arrêter la musique et la masquer</string>
     <string name="content_countries">Pays du fil</string>
     <string name="content_countries_auto">Utiliser la région de l’appareil</string>
     <string name="content_countries_description">Choisissez les pays pour Accueil et Explorer. Le premier définit aussi la région des autres demandes musicales.</string>

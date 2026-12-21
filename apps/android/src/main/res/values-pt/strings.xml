@@ -1791,6 +1791,8 @@
     <string name="hide_long_songs_subtitle">Mantém faixas longas fora do Início, busca, mixes, rádio e reprodução automática. Lendas como Michael Jackson e Queen ficam.</string>
     <string name="mini_player_previous">Botão anterior na barra de reprodução</string>
     <string name="mini_player_previous_subtitle">Adiciona um botão anterior antes de reproduzir na barra acima das abas</string>
+    <string name="swipe_down_hides_player">Deslize para baixo para ocultar o player</string>
+    <string name="swipe_down_hides_player_subtitle">Deslize para baixo a barra acima das abas para parar a música e ocultá-la</string>
     <string name="content_countries">Países do feed</string>
     <string name="content_countries_auto">Usar região do dispositivo</string>
     <string name="content_countries_description">Escolha países para Início e Explorar. O primeiro também define a região de outras solicitações de música.</string>

@@ -265,6 +265,7 @@ fun SettingsScreen(
     val hideVolumeBar by AppSettings.hideVolumeBar.collectAsStateWithLifecycle()
     val hidePlayerHandle by AppSettings.hidePlayerHandle.collectAsStateWithLifecycle()
     val miniPlayerPrevious by AppSettings.miniPlayerPrevious.collectAsStateWithLifecycle()
+    val swipeDownHidesPlayer by AppSettings.swipeDownHidesPlayer.collectAsStateWithLifecycle()
     val hideStatusBarInPlayer by AppSettings.hideStatusBarInPlayer.collectAsStateWithLifecycle()
     val hideSongStatus by AppSettings.hideSongStatus.collectAsStateWithLifecycle()
     val autoPlayOnBluetoothConnection by AppSettings.autoPlayOnBluetoothConnection.collectAsStateWithLifecycle()
@@ -2127,6 +2128,21 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setMiniPlayerPrevious(!miniPlayerPrevious) },
+                )
+            }
+            val swipeDownHidesPlayerTitle = stringResource(R.string.swipe_down_hides_player)
+            row(swipeDownHidesPlayerTitle, "swipe", "hide", "close", "dismiss", "mini player", "playback bar", "player") {
+                SettingsRow(
+                    icon = SfIcons.SmartButton,
+                    title = swipeDownHidesPlayerTitle,
+                    subtitle = stringResource(R.string.swipe_down_hides_player_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = swipeDownHidesPlayer,
+                            onCheckedChange = AppSettings::setSwipeDownHidesPlayer,
+                        )
+                    },
+                    onClick = { AppSettings.setSwipeDownHidesPlayer(!swipeDownHidesPlayer) },
                 )
             }
             val listenTogetherButtonTitle = stringResource(R.string.show_listen_together_button)

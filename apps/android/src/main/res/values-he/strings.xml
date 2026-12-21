@@ -1791,6 +1791,8 @@
     <string name="hide_long_songs_subtitle">מרחיק רצועות ארוכות מהבית, החיפוש, המיקסים, הרדיו וההשמעה האוטומטית. אגדות כמו מייקל ג׳קסון וקווין נשארים.</string>
     <string name="mini_player_previous">כפתור הקודם בסרגל ההפעלה</string>
     <string name="mini_player_previous_subtitle">מוסיף כפתור הקודם לפני כפתור ההפעלה בסרגל שמעל הלשוניות</string>
+    <string name="swipe_down_hides_player">החלקה למטה מסתירה את הנגן</string>
+    <string name="swipe_down_hides_player_subtitle">החלקה למטה על הסרגל שמעל הלשוניות עוצרת את המוזיקה ומסתירה אותו</string>
     <string name="content_countries">מדינות הפיד</string>
     <string name="content_countries_auto">שימוש באזור המכשיר</string>
     <string name="content_countries_description">בחרו מדינות עבור הבית וגילוי. המדינה הראשונה קובעת גם את האזור לבקשות מוזיקה אחרות.</string>

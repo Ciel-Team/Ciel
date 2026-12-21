@@ -1800,6 +1800,8 @@
     <string name="hide_long_songs_subtitle">Убирает длинные треки из главной, поиска, миксов, радио и автовоспроизведения. Легенды вроде Майкла Джексона и Queen остаются.</string>
     <string name="mini_player_previous">Кнопка предыдущего трека на панели воспроизведения</string>
     <string name="mini_player_previous_subtitle">Добавляет кнопку предыдущего трека перед кнопкой воспроизведения на панели над вкладками</string>
+    <string name="swipe_down_hides_player">Смахните вниз, чтобы скрыть плеер</string>
+    <string name="swipe_down_hides_player_subtitle">Смахивание панели над вкладками вниз останавливает музыку и скрывает её</string>
     <string name="content_countries">Страны ленты</string>
     <string name="content_countries_auto">Использовать регион устройства</string>
     <string name="content_countries_description">Выберите страны для главной и раздела «Обзор». Первая страна также задаёт регион других музыкальных запросов.</string>

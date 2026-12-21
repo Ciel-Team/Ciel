@@ -3632,6 +3632,11 @@ private fun CielApp(
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
 
+                val swipeDownHidesPlayer by AppSettings.swipeDownHidesPlayer.collectAsStateWithLifecycle()
+                // Stopping and clearing the queue is what takes the mini player away.
+                val hidePlayerOnSwipe: (() -> Unit)? = if (swipeDownHidesPlayer && !controlsLocked) {
+                    { controller?.stop(); controller?.clearMediaItems() }
+                } else null
                 val onTabSelected: (Int) -> Unit = { index ->
                     if (index == TAB_SEARCH) {
                         openSearchPresentation(focus = true)
@@ -3690,6 +3695,7 @@ private fun CielApp(
                         onBlockedControl = showHostOnlyNotice,
                         dock = activeDock,
                         pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                        onDismiss = hidePlayerOnSwipe,
                         modifier = Modifier.fillMaxWidth(),
                         onActiveTabTap = onActiveTabTap,
                         autoMixArtwork = miniArtwork,
@@ -3726,6 +3732,7 @@ private fun CielApp(
                             onBlockedControl = showHostOnlyNotice,
                             dock = activeDock,
                             pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                            onDismiss = hidePlayerOnSwipe,
                             modifier = Modifier.fillMaxWidth(),
                             autoMixArtwork = miniArtwork,
                         )
