@@ -86,6 +86,8 @@ fun LibraryScreen(
     links: List<LibraryLink>,
     deviceItems: List<ShelfItem>,
     showTitle: Boolean = true,
+    /** Your saves on this phone, shown in the same rows when you're signed out. */
+    ownShelves: List<HomeShelf> = emptyList(),
 ) {
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
     val onDevice = stringResource(Res.string.on_device)
@@ -114,30 +116,27 @@ fun LibraryScreen(
                 }
             }
             item(key = "replay") { replay() }
-            val shelves = (state as? UiState.Success)?.data?.shelves.orEmpty().takeIf { signedIn }.orEmpty()
+            val shelves = if (signedIn) (state as? UiState.Success)?.data?.shelves.orEmpty() else ownShelves.filter { it.items.isNotEmpty() }
             val playlists = (shelves.firstOrNull { it.title == PLAYLISTS } ?: HomeShelf(PLAYLISTS, emptyList()))
                 .pinnedFirst(pinnedPlaylists)
             fun row(title: String, icon: ImageVector, logo: DrawableResource? = null, open: () -> Unit) =
                 LibraryLink(ShelfItem(title, "", null, null, null), icon, logo, open)
             val rows = buildList {
-                if (signedIn) add(row(PLAYLISTS, shelfGlyph(PLAYLISTS)) { onShowAll(playlists) })
+                add(row(PLAYLISTS, shelfGlyph(PLAYLISTS)) { onShowAll(playlists) })
                 shelves.filter { it.title != PLAYLISTS }.forEach { shelf -> add(row(shelf.title, shelfGlyph(shelf.title)) { onShowAll(shelf) }) }
                 addAll(links)
                 add(row(newPlaylistLabel, CielIcons.Plus, open = onNewPlaylist))
                 onImportSpotifyPlaylist?.let { add(row(importSpotifyLabel, CielIcons.Download, Res.drawable.spotify_logo, it)) }
             }
             item(key = "links") { LibraryLinkList(links = rows, onClick = onShelfItemClick) }
-            if (signedIn) when (state) {
-                is UiState.Loading -> librarySkeleton()
-                is UiState.Error -> item {
-                    MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
-                }
-                is UiState.Success -> {
-                    val albums = shelves.firstOrNull { it.title == "Albums" }?.items.orEmpty()
-                    val recent = (playlists.items.zip(albums) { a, b -> listOf(a, b) }.flatten() +
-                        playlists.items.drop(albums.size) + albums.drop(playlists.items.size)).take(RECENT_COUNT)
-                    coverGrid("recent", recentlyAddedLabel, recent, onShelfItemClick, onShelfItemLongPress)
-                }
+            if (signedIn && state is UiState.Loading) librarySkeleton()
+            else if (signedIn && state is UiState.Error) item {
+                MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
+            } else {
+                val albums = shelves.firstOrNull { it.title == "Albums" }?.items.orEmpty()
+                val recent = (playlists.items.zip(albums) { a, b -> listOf(a, b) }.flatten() +
+                    playlists.items.drop(albums.size) + albums.drop(playlists.items.size)).take(RECENT_COUNT)
+                coverGrid("recent", recentlyAddedLabel, recent, onShelfItemClick, onShelfItemLongPress)
             }
             coverGrid("device", onDevice, deviceItems.take(DEVICE_COUNT), onShelfItemClick, onShelfItemLongPress)
             if (!signedIn) {

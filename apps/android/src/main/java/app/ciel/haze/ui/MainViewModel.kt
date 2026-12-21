@@ -1917,9 +1917,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             onSuccess = { page ->
                 page.likedContinuation?.let { token -> syncLikedMusic(identity, token) }
                 if (page.isEmpty) UiState.Error(text(R.string.library_empty))
-                else UiState.Success(page.copy(likedContinuation = null))
+                else {
+                    withContext(Dispatchers.IO) { app.ciel.haze.data.GuestLibrary.rememberShelves(identity, page.shelves) }
+                    UiState.Success(page.copy(likedContinuation = null))
+                }
             },
-            onFailure = { UiState.Error(it.friendly()) },
+            // Offline: the last library that loaded, instead of an error.
+            onFailure = { error ->
+                withContext(Dispatchers.IO) { app.ciel.haze.data.GuestLibrary.shelvesFor(identity) }
+                    ?.let { UiState.Success(LibraryPage(emptyList(), emptyList(), it)) }
+                    ?: UiState.Error(error.friendly())
+            },
         )
         if (identity == listenerKey()) _library.value = next
     }
@@ -3207,6 +3215,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { runCatching { app.ciel.haze.data.listentogether.ListenTogether.leaveParty() } }
         authStore.signOut()
         listenerCache.clear()
+        app.ciel.haze.data.GuestLibrary.forgetShelves()
         Innertube.cookie = null
         StreamResolver.onSessionChanged()
         _signedIn.value = false

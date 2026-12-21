@@ -3296,16 +3296,23 @@ private fun CielApp(
                                 pullState = libraryPull,
                                 contentPadding = listPadding,
                                 links = libraryLinks(),
-                                deviceItems = libraryDeviceItems(downloadedReleases) + localPlaylistItems +
-                                    if (signedIn) emptyList() else guestSaved + guestFollowed + offlinePlaylists.filter { it.songs.isNotEmpty() }.map { playlist ->
-                                        ShelfItem(
-                                            title = playlist.title,
-                                            subtitle = stringResource(R.string.local_playlist_subtitle, playlist.songs.size),
-                                            thumbnailUrl = playlist.songs.firstNotNullOfOrNull { it.thumbnailUrl },
-                                            videoId = null,
-                                            browseId = playlist.browseId,
-                                        )
-                                    },
+                                deviceItems = libraryDeviceItems(downloadedReleases) + localPlaylistItems,
+                                ownShelves = if (signedIn) emptyList() else {
+                                    val (albums, playlists) = guestSaved.partition { it.browseId.orEmpty().let { id -> id.startsWith("MPRE") || id.startsWith("OLAK5uy_") } }
+                                    listOf(
+                                        HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, offlinePlaylists.map { playlist ->
+                                            ShelfItem(
+                                                title = playlist.title,
+                                                subtitle = stringResource(R.string.local_playlist_subtitle, playlist.songs.size),
+                                                thumbnailUrl = playlist.songs.firstNotNullOfOrNull { it.thumbnailUrl },
+                                                videoId = null,
+                                                browseId = playlist.browseId,
+                                            )
+                                        } + playlists),
+                                        HomeShelf("Albums", albums),
+                                        HomeShelf("Artists", guestFollowed),
+                                    )
+                                },
                             )
                         }
                     }

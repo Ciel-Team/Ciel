@@ -74,7 +74,9 @@ fun TvLibraryScreen(
     val scope = rememberCoroutineScope()
     var menuSong by remember { mutableStateOf<Song?>(null) }
 
-    val categories = remember(library, signedIn) {
+    val guestSaved by app.ciel.haze.data.GuestLibrary.saved.collectAsState()
+    val guestFollowed by app.ciel.haze.data.GuestLibrary.followed.collectAsState()
+    val categories = remember(library, signedIn, guestSaved, guestFollowed) {
         buildList {
             add(LibraryCategory.RecentlyPlayed)
             add(LibraryCategory.Replay)
@@ -82,6 +84,10 @@ fun TvLibraryScreen(
                 if (library.likedSongs.isNotEmpty()) add(LibraryCategory.Liked)
                 if (library.librarySongs.isNotEmpty()) add(LibraryCategory.Songs)
                 library.shelves.filter { it.items.isNotEmpty() }.forEach { add(LibraryCategory.Collection(it)) }
+            } else if (!signedIn) {
+                // Signed out, what you saved and followed on this TV.
+                listOf(HomeShelf("Saved", guestSaved), HomeShelf("Artists", guestFollowed))
+                    .filter { it.items.isNotEmpty() }.forEach { add(LibraryCategory.Collection(it)) }
             }
         }
     }

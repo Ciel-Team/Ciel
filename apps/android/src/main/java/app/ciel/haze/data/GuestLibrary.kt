@@ -2,18 +2,21 @@ package app.ciel.haze.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.ciel.haze.data.model.HomeShelf
 import app.ciel.haze.data.model.ShelfItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 
 object GuestLibrary {
     private const val KEY_SAVED = "saved"
     private const val KEY_FOLLOWED = "followed"
 
     private lateinit var prefs: SharedPreferences
+    private lateinit var shelvesFile: File
     private val _saved = MutableStateFlow<List<ShelfItem>>(emptyList())
     private val _followed = MutableStateFlow<List<ShelfItem>>(emptyList())
     val saved: StateFlow<List<ShelfItem>> = _saved.asStateFlow()
@@ -23,6 +26,33 @@ object GuestLibrary {
         prefs = context.getSharedPreferences("ciel_guest_library", Context.MODE_PRIVATE)
         _saved.value = read(KEY_SAVED)
         _followed.value = read(KEY_FOLLOWED)
+        shelvesFile = File(context.filesDir, "library_shelves.json")
+    }
+
+    /** Keeps the last library YouTube Music sent for [owner], so Library still shows it offline. */
+    fun rememberShelves(owner: String?, shelves: List<HomeShelf>) {
+        if (!::shelvesFile.isInitialized) return
+        val json = JSONObject().put("owner", owner.orEmpty()).put("shelves", JSONArray().apply {
+            shelves.forEach { shelf ->
+                put(JSONObject().put("title", shelf.title).put("items", JSONArray().apply { shelf.items.forEach { put(it.toJson()) } }))
+            }
+        })
+        runCatching { shelvesFile.writeText(json.toString()) }
+    }
+
+    fun shelvesFor(owner: String?): List<HomeShelf>? = runCatching {
+        val json = JSONObject(shelvesFile.readText())
+        if (json.optString("owner") != owner.orEmpty()) return null
+        val shelves = json.getJSONArray("shelves")
+        (0 until shelves.length()).map { i ->
+            val shelf = shelves.getJSONObject(i)
+            val items = shelf.getJSONArray("items")
+            HomeShelf(shelf.getString("title"), (0 until items.length()).mapNotNull { shelfFrom(items.getJSONObject(it)) })
+        }
+    }.getOrNull()?.takeIf { it.isNotEmpty() }
+
+    fun forgetShelves() {
+        if (::shelvesFile.isInitialized) shelvesFile.delete()
     }
 
     fun isSaved(browseId: String): Boolean = _saved.value.any { it.browseId == browseId }
