@@ -5,8 +5,11 @@ import android.content.Context
 import android.content.pm.PackageManager
 
 enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val previewRes: Int? = null) {
-    Default("LauncherDefault", R.mipmap.ic_launcher, R.string.app_icon_default),
-    WhiteOnBlack("LauncherMonochrome", R.mipmap.ic_monochrome, R.string.app_icon_monochrome);
+    Default("LauncherClassic", R.mipmap.ic_christmas_light, R.string.app_icon_default),
+    WhiteOnBlack("LauncherMonochrome", R.mipmap.ic_monochrome, R.string.app_icon_monochrome),
+
+    // Owns LauncherDefault, the entry enabled on install, so new and existing installs get it with no duplicate icon.
+    Christmas("LauncherDefault", R.mipmap.ic_christmas, R.string.app_icon_christmas);
 
     private fun component(context: Context) =
         ComponentName(context.packageName, "app.ciel.haze.$alias")
@@ -17,14 +20,14 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
             return entries.firstOrNull {
                 pm.getComponentEnabledSetting(it.component(context)) ==
                     PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            } ?: Default
+            } ?: Christmas
         }
 
         fun ensureOne(context: Context) {
             val pm = context.packageManager
             if (entries.none { pm.getComponentEnabledSetting(it.component(context)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED } &&
-                pm.getComponentEnabledSetting(Default.component(context)) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            ) apply(context, Default)
+                pm.getComponentEnabledSetting(Christmas.component(context)) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            ) apply(context, Christmas)
         }
 
         fun apply(context: Context, icon: AppIcon) {

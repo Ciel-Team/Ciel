@@ -1802,4 +1802,5 @@
     <string name="connect_addon_failed">No se pudo añadir %1$s</string>
     <string name="connect_footer">Funciona en la misma red Wi-Fi o Ethernet, en el punto de acceso del teléfono y por USB. Un PC vinculado se reconecta automáticamente tras reiniciar o cambiar la IP.</string>
     <string name="search_addons_verify">Ciel no pudo verificar este dispositivo para los complementos protegidos. Reintenta o vincúlalo en Fuentes.</string>
+    <string name="app_icon_christmas">Navidad</string>
 </resources>

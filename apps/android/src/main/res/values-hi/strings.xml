@@ -1805,4 +1805,5 @@
     <string name="connect_addon_failed">%1$s नहीं जोड़ सके</string>
     <string name="connect_footer">एक ही Wi-Fi या Ethernet नेटवर्क, फ़ोन के हॉटस्पॉट और USB टेथरिंग पर काम करता है। पेयर किया गया PC रीस्टार्ट या IP बदलने के बाद अपने आप जुड़ता है।</string>
     <string name="search_addons_verify">Ciel सुरक्षित ऐड-ऑन के लिए इस डिवाइस को सत्यापित नहीं कर सका। फिर कोशिश करें या स्रोतों में इसे पेयर करें।</string>
+    <string name="app_icon_christmas">क्रिसमस</string>
 </resources>

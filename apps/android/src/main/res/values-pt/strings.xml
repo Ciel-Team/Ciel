@@ -1835,4 +1835,5 @@
     <string name="connect_addon_failed">Não foi possível adicionar %1$s</string>
     <string name="connect_footer">Funciona na mesma rede Wi-Fi ou Ethernet, no hotspot do telefone e por USB. Um PC emparelhado se reconecta automaticamente após reiniciar ou mudar o IP.</string>
     <string name="search_addons_verify">O Ciel não conseguiu verificar este dispositivo para complementos protegidos. Tente novamente ou emparelhe-o em Fontes.</string>
+    <string name="app_icon_christmas">Natal</string>
 </resources>

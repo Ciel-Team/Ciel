@@ -1835,4 +1835,5 @@
     <string name="connect_addon_failed">לא ניתן להוסיף את %1$s</string>
     <string name="connect_footer">פועל באותה רשת Wi-Fi או Ethernet, בנקודה החמה של הטלפון ובשיתוף USB. מחשב משויך מתחבר מחדש אוטומטית גם לאחר הפעלה מחדש או שינוי כתובת IP.</string>
     <string name="search_addons_verify">Ciel לא הצליח לאמת את המכשיר עבור תוספים מוגנים. אפשר לנסות שוב או לצמד אותו במקורות.</string>
+    <string name="app_icon_christmas">חג המולד</string>
 </resources>

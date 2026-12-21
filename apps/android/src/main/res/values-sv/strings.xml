@@ -1649,4 +1649,5 @@
     <string name="connect_addon_failed">Kunde inte lägga till %1$s</string>
     <string name="connect_footer">Fungerar på samma Wi-Fi- eller Ethernet-nätverk, telefonens hotspot och via USB. En parkopplad dator återansluter automatiskt efter omstart eller IP-byte.</string>
     <string name="search_addons_verify">Ciel kunde inte verifiera enheten för skyddade tillägg. Försök igen eller parkoppla den i Källor.</string>
+    <string name="app_icon_christmas">Jul</string>
 </resources>

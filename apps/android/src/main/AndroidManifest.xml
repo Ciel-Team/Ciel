@@ -192,12 +192,27 @@
             </intent-filter>
         </activity>
 
+        <!-- The entry every install starts on; it wears the seasonal icon. The plain waves are LauncherClassic. -->
         <activity-alias
             android:name=".LauncherDefault"
             android:enabled="true"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_christmas"
+            android:roundIcon="@mipmap/ic_christmas"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherClassic"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_christmas_light"
+            android:roundIcon="@mipmap/ic_christmas_light"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>

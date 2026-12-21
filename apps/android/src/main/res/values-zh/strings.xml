@@ -1779,4 +1779,5 @@
     <string name="connect_addon_failed">无法添加 %1$s</string>
     <string name="connect_footer">可在同一 Wi-Fi 或以太网、手机热点和 USB 网络共享下使用。已配对的电脑在重启或 IP 地址更改后会自动重新连接。</string>
     <string name="search_addons_verify">Ciel 无法为受保护的插件验证此设备。请重试或在“来源”中配对。</string>
+    <string name="app_icon_christmas">圣诞节</string>
 </resources>

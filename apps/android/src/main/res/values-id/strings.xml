@@ -1779,4 +1779,5 @@
     <string name="connect_addon_failed">Tidak dapat menambahkan %1$s</string>
     <string name="connect_footer">Berfungsi di jaringan Wi-Fi atau Ethernet yang sama, hotspot ponsel ini, dan tethering USB. PC yang dipasangkan terhubung kembali otomatis setelah mulai ulang atau perubahan IP.</string>
     <string name="search_addons_verify">Ciel tidak dapat memverifikasi perangkat ini untuk add-on terlindungi. Coba lagi atau pasangkan di Sumber.</string>
+    <string name="app_icon_christmas">Natal</string>
 </resources>
