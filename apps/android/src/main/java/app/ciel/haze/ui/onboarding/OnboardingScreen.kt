@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
@@ -393,7 +394,8 @@ private fun ColumnScope.NamePage(
             Image(
                 painter = painterResource(Res.drawable.ic_logo),
                 contentDescription = null,
-                modifier = Modifier.size(width = 69.dp, height = 45.dp),
+                // The logo's square canvas has a margin: pulled left so the waves start where the title does.
+                modifier = Modifier.size(45.dp).offset(x = (-8).dp),
             )
         }
     }
