@@ -1,8 +1,9 @@
 name: Android releases
 
 on:
-  push:
-    branches: [main]
+  # One nightly a day instead of one per push: queued pushes used to cancel each other before approval.
+  schedule:
+    - cron: '0 3 * * *'
   workflow_dispatch:
     inputs:
       channel:
@@ -39,6 +40,9 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=1" --jq '.[0].target_commitish')" = "$GITHUB_SHA" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing new on main since the last release; no nightly today."
           elif gh api "repos/$GITHUB_REPOSITORY/releases/latest" --silent; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else

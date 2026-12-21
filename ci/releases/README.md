@@ -1,6 +1,7 @@
 # Release approval
 
-Pushes to `main` request a nightly in GitHub Actions. The `release-approval`
+Every day at 03:00 UTC, if `main` changed since the last release, GitHub
+Actions requests a nightly. The `release-approval`
 environment requires the repository owner's review. Approve the specific run
 to build, sign and publish the phone and TV APKs. Reject or leave it unapproved
 to prevent publication. The workflow verifies the owner's approval for the run
