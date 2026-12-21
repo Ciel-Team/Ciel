@@ -50,6 +50,8 @@ fun ReplayCreditCard(
     memberSince: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // What moves behind the words; Android plays the ink clip here.
+    backdrop: @Composable () -> Unit = { Box(Modifier.fillMaxSize().replayFlow()) },
 ) {
     Box(
         modifier = modifier
@@ -58,7 +60,7 @@ fun ReplayCreditCard(
             .clip(CardShape)
             .clickable(onClick = onClick),
     ) {
-        Box(Modifier.fillMaxSize().replayFlow())
+        backdrop()
         Box(
             Modifier
                 .fillMaxSize()

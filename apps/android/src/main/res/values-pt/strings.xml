@@ -1273,7 +1273,6 @@
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">Nenhum addon ativado. Adicione um em Configurações → Fontes.</string>
     <string name="app_icon">Ícone do app</string>
-    <string name="app_icon_default">Padrão</string>
     <string name="show_queue_history">Mostrar histórico da fila</string>
     <string name="show_queue_history_subtitle">Mostra até 25 músicas já tocadas acima de «Tocando agora» na fila</string>
     <string name="not_enough_this_week">Ouça mais algumas músicas esta semana para desbloquear seu Replay.</string>
@@ -1725,8 +1724,6 @@
     <string name="recognition_stop">Parar</string>
     <string name="recognition_matching">Buscando a música…</string>
     <string name="recognition_continuous">Contínuo</string>
-    <string name="search_popup_title">Busca pop-up</string>
-    <string name="search_popup_subtitle">Abra a busca sobre a tela atual. Desative para usar a aba Buscar.</string>
     <string name="onboarding_phrase_1">Milhões de músicas a um toque</string>
     <string name="onboarding_phrase_2">Todo humor tem uma trilha sonora</string>
     <string name="onboarding_phrase_3">Sua biblioteca, aonde você for</string>

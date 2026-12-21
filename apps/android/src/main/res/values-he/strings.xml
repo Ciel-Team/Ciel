@@ -1278,7 +1278,6 @@
     <string name="search_source_addons">תוספים</string>
     <string name="search_addons_none">אין תוספים מופעלים. אפשר להוסיף אחד בהגדרות ← מקורות.</string>
     <string name="app_icon">סמל האפליקציה</string>
-    <string name="app_icon_default">ברירת מחדל</string>
     <string name="show_queue_history">הצגת היסטוריית התור</string>
     <string name="show_queue_history_subtitle">מציג עד 25 שירים שהושמעו מעל \"מתנגן עכשיו\" בתור</string>
     <string name="not_enough_this_week">השמיעו עוד כמה שירים השבוע כדי לפתוח את ה-Replay שלכם.</string>
@@ -1725,8 +1724,6 @@
     <string name="recognition_stop">עצירה</string>
     <string name="recognition_matching">מחפש את השיר…</string>
     <string name="recognition_continuous">רציף</string>
-    <string name="search_popup_title">חיפוש בחלון צף</string>
-    <string name="search_popup_subtitle">פתח חיפוש מעל המסך הנוכחי. כבה כדי להשתמש בכרטיסיית החיפוש.</string>
     <string name="onboarding_phrase_1">מיליוני שירים, במרחק נגיעה</string>
     <string name="onboarding_phrase_2">לכל מצב רוח יש פסקול</string>
     <string name="onboarding_phrase_3">הספרייה שלך, בכל מקום</string>

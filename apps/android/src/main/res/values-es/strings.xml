@@ -1240,7 +1240,6 @@
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">No hay addons activados. Añade uno en Ajustes → Fuentes.</string>
     <string name="app_icon">Icono de la app</string>
-    <string name="app_icon_default">Predeterminado</string>
     <string name="show_queue_history">Mostrar historial de la cola</string>
     <string name="show_queue_history_subtitle">Muestra hasta 25 canciones reproducidas antes de «Reproduciendo ahora» en la cola</string>
     <string name="not_enough_this_week">Escucha unas cuantas canciones más esta semana para desbloquear tu Replay.</string>
@@ -1692,8 +1691,6 @@
     <string name="recognition_stop">Detener</string>
     <string name="recognition_matching">Buscando la canción…</string>
     <string name="recognition_continuous">Continuo</string>
-    <string name="search_popup_title">Búsqueda emergente</string>
-    <string name="search_popup_subtitle">Abre la búsqueda sobre la pantalla actual. Desactívala para usar la pestaña Buscar.</string>
     <string name="onboarding_phrase_1">Millones de canciones, a un toque</string>
     <string name="onboarding_phrase_2">Cada estado de ánimo tiene su banda sonora</string>
     <string name="onboarding_phrase_3">Tu biblioteca, vayas donde vayas</string>

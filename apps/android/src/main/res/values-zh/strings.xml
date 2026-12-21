@@ -1223,7 +1223,6 @@
     <string name="search_source_addons">插件</string>
     <string name="search_addons_none">未启用任何插件。请在“设置 → 音源”中添加。</string>
     <string name="app_icon">应用图标</string>
-    <string name="app_icon_default">默认</string>
     <string name="show_queue_history">显示队列历史</string>
     <string name="show_queue_history_subtitle">在队列中“正在播放”上方显示最多 25 首已播放的歌曲</string>
     <string name="not_enough_this_week">本周再多播放几首歌曲即可解锁你的 Replay。</string>
@@ -1669,8 +1668,6 @@
     <string name="recognition_stop">停止</string>
     <string name="recognition_matching">正在查找歌曲…</string>
     <string name="recognition_continuous">连续</string>
-    <string name="search_popup_title">弹出式搜索</string>
-    <string name="search_popup_subtitle">在当前页面上方打开搜索。关闭后使用搜索标签页。</string>
     <string name="onboarding_phrase_1">数百万首歌，一触即达</string>
     <string name="onboarding_phrase_2">每种心情都有它的配乐</string>
     <string name="onboarding_phrase_3">你的资料库，随身而行</string>

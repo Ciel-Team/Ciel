@@ -1234,7 +1234,6 @@
     <string name="spotify_use_spdc_token">使用 sp_dc 權杖</string>
     <string name="korean">韓語</string>
     <string name="app_icon">應用程式圖示</string>
-    <string name="app_icon_default">預設</string>
     <string name="progressive_blur">漸進模糊</string>
     <string name="glass_performance">提升玻璃效能</string>
     <string name="artist_signatures">演出者簽名</string>
@@ -1669,8 +1668,6 @@
     <string name="recognition_stop">停止</string>
     <string name="recognition_matching">正在查詢歌曲…</string>
     <string name="recognition_continuous">連續</string>
-    <string name="search_popup_title">彈出式搜尋</string>
-    <string name="search_popup_subtitle">在目前畫面上方開啟搜尋。關閉後使用搜尋分頁。</string>
     <string name="onboarding_phrase_1">數百萬首歌，一觸即達</string>
     <string name="onboarding_phrase_2">每種心情都有它的配樂</string>
     <string name="onboarding_phrase_3">你的資料庫，隨身而行</string>

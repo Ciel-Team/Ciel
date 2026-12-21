@@ -1295,7 +1295,6 @@
     <string name="search_source_addons">Dodatki</string>
     <string name="search_addons_none">Brak włączonych dodatków. Dodaj jeden w Ustawienia → Źródła.</string>
     <string name="app_icon">Ikona aplikacji</string>
-    <string name="app_icon_default">Domyślna</string>
     <string name="show_queue_history">Pokaż historię kolejki</string>
     <string name="show_queue_history_subtitle">Pokazuje do 25 wcześniej odtworzonych utworów nad pozycją „Teraz odtwarzane” w kolejce</string>
     <string name="not_enough_this_week">Posłuchaj w tym tygodniu jeszcze kilku utworów, aby odblokować swój Replay.</string>
@@ -1753,8 +1752,6 @@
     <string name="recognition_stop">Zatrzymaj</string>
     <string name="recognition_matching">Wyszukiwanie utworu…</string>
     <string name="recognition_continuous">Ciągłe</string>
-    <string name="search_popup_title">Wyszukiwanie w oknie</string>
-    <string name="search_popup_subtitle">Otwórz wyszukiwanie nad bieżącym ekranem. Wyłącz, aby używać karty Szukaj.</string>
     <string name="onboarding_phrase_1">Miliony utworów na jedno dotknięcie</string>
     <string name="onboarding_phrase_2">Każdy nastrój ma swoją ścieżkę dźwiękową</string>
     <string name="onboarding_phrase_3">Twoja biblioteka, gdziekolwiek jesteś</string>

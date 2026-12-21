@@ -1230,7 +1230,6 @@
     <string name="search_source_addons">アドオン</string>
     <string name="search_addons_none">有効なアドオンがありません。設定 → ソースで追加してください。</string>
     <string name="app_icon">アプリアイコン</string>
-    <string name="app_icon_default">デフォルト</string>
     <string name="show_queue_history">キューの履歴を表示</string>
     <string name="show_queue_history_subtitle">キューの「再生中」の上に、再生済みの曲を最大25曲表示します</string>
     <string name="not_enough_this_week">今週もう少し曲を再生するとReplayが解放されます。</string>
@@ -1670,8 +1669,6 @@
     <string name="recognition_stop">停止</string>
     <string name="recognition_matching">曲を検索しています…</string>
     <string name="recognition_continuous">連続</string>
-    <string name="search_popup_title">ポップアップ検索</string>
-    <string name="search_popup_subtitle">現在の画面の上に検索を開きます。オフにすると検索タブを使います。</string>
     <string name="onboarding_phrase_1">何百万もの曲を、タップひとつで</string>
     <string name="onboarding_phrase_2">どんな気分にもサウンドトラックを</string>
     <string name="onboarding_phrase_3">あなたのライブラリを、どこへでも</string>

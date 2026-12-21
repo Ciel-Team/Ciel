@@ -1222,7 +1222,6 @@
     <string name="search_source_addons">外掛</string>
     <string name="search_addons_none">尚未啟用任何外掛。請在「設定 → 來源」中新增。</string>
     <string name="app_icon">應用程式圖示</string>
-    <string name="app_icon_default">預設</string>
     <string name="show_queue_history">顯示佇列記錄</string>
     <string name="show_queue_history_subtitle">在佇列中「正在播放」上方顯示最多 25 首已播放的歌曲</string>
     <string name="not_enough_this_week">本週再多播放幾首歌曲即可解鎖你的 Replay。</string>
@@ -1669,8 +1668,6 @@
     <string name="recognition_stop">停止</string>
     <string name="recognition_matching">正在查詢歌曲…</string>
     <string name="recognition_continuous">連續</string>
-    <string name="search_popup_title">彈出式搜尋</string>
-    <string name="search_popup_subtitle">在目前畫面上方開啟搜尋。關閉後使用搜尋分頁。</string>
     <string name="onboarding_phrase_1">數百萬首歌，一觸即達</string>
     <string name="onboarding_phrase_2">每種心情都有它的配樂</string>
     <string name="onboarding_phrase_3">你的資料庫，隨身而行</string>

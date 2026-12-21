@@ -291,8 +291,6 @@
     <string name="show_listen_together_button">Visa Lyssna tillsammans-knapp</string>
     <string name="show_listen_together_button_subtitle">Av visar spelaren bara ljudutgångsknappen mellan text och kön</string>
     <string name="app_icon">Appikon</string>
-    <string name="app_icon_default">Standard</string>
-    <string name="app_icon_monochrome" translatable="false">Monochrome</string>
     <string name="theme">Tema</string>
     <string name="font">Typsnitt</string>
     <string name="font_default">Standard</string>
@@ -1539,8 +1537,6 @@
     <string name="recognition_stop">Stoppa</string>
     <string name="recognition_matching">Söker efter låten…</string>
     <string name="recognition_continuous">Kontinuerligt</string>
-    <string name="search_popup_title">Sökning i popup</string>
-    <string name="search_popup_subtitle">Öppna sökningen ovanpå den aktuella sidan. Stäng av för att använda sökfliken.</string>
     <string name="onboarding_phrase_1">Miljontals låtar, ett tryck bort</string>
     <string name="onboarding_phrase_2">Varje stämning har sitt soundtrack</string>
     <string name="onboarding_phrase_3">Ditt bibliotek, vart du än går</string>

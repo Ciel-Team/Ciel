@@ -44,6 +44,9 @@ object SymbolMotion {
 
     @Volatile var still: Set<ImageVector> = emptySet()
 
+    /** The app's own Reduce animation setting, on top of the system's. */
+    @Volatile var reduced: () -> Boolean = { false }
+
     @Volatile var layered: (@Composable (icon: ImageVector, description: String?, modifier: Modifier, tint: Color, bounces: Int) -> Boolean)? = null
 }
 
@@ -64,14 +67,14 @@ fun Icon(
     val bounces = remember { mutableIntStateOf(0) }
     val first = remember { booleanArrayOf(true) }
     LaunchedEffect(imageVector, bounceKey) {
-        if (first[0]) first[0] = false else if (!reduceMotion) bounces.intValue++
+        if (first[0]) first[0] = false else if (!(reduceMotion || SymbolMotion.reduced())) bounces.intValue++
     }
     val tapping = modifier.onVisibilityChanged(minFractionVisible = 0.5f) { visible ->
-        if (visible && !reduceMotion) bounces.intValue++
+        if (visible && !(reduceMotion || SymbolMotion.reduced())) bounces.intValue++
     }.pointerInput(Unit) {
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            if (waitForUpOrCancellation(PointerEventPass.Initial) != null && !reduceMotion) bounces.intValue++
+            if (waitForUpOrCancellation(PointerEventPass.Initial) != null && !(reduceMotion || SymbolMotion.reduced())) bounces.intValue++
         }
     }
     val layered = SymbolMotion.layered

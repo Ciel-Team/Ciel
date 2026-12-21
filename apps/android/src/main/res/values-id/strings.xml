@@ -1229,7 +1229,6 @@
     <string name="search_source_addons">Addon</string>
     <string name="search_addons_none">Tidak ada addon yang aktif. Tambahkan satu di Pengaturan → Sumber.</string>
     <string name="app_icon">Ikon aplikasi</string>
-    <string name="app_icon_default">Default</string>
     <string name="show_queue_history">Tampilkan riwayat antrean</string>
     <string name="show_queue_history_subtitle">Menampilkan hingga 25 lagu yang sudah diputar di atas “Sedang diputar” di antrean</string>
     <string name="not_enough_this_week">Putar beberapa lagu lagi minggu ini untuk membuka Replay Anda.</string>
@@ -1669,8 +1668,6 @@
     <string name="recognition_stop">Berhenti</string>
     <string name="recognition_matching">Mencari lagu…</string>
     <string name="recognition_continuous">Berkelanjutan</string>
-    <string name="search_popup_title">Pencarian pop-up</string>
-    <string name="search_popup_subtitle">Buka pencarian di atas layar saat ini. Nonaktifkan untuk menggunakan tab Pencarian.</string>
     <string name="onboarding_phrase_1">Jutaan lagu, cukup sekali ketuk</string>
     <string name="onboarding_phrase_2">Setiap suasana hati punya soundtrack</string>
     <string name="onboarding_phrase_3">Perpustakaanmu, ke mana pun kamu pergi</string>

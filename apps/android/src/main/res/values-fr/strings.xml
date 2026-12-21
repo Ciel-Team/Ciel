@@ -1269,7 +1269,6 @@
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">Aucun addon n\'est activé. Ajoutez-en un dans Réglages → Sources.</string>
     <string name="app_icon">Icône de l\'app</string>
-    <string name="app_icon_default">Par défaut</string>
     <string name="show_queue_history">Afficher l\'historique de la file</string>
     <string name="show_queue_history_subtitle">Affiche jusqu\'à 25 titres déjà écoutés au-dessus de « En cours de lecture » dans la file</string>
     <string name="not_enough_this_week">Écoutez encore quelques titres cette semaine pour débloquer votre Replay.</string>
@@ -1721,8 +1720,6 @@
     <string name="recognition_stop">Arrêter</string>
     <string name="recognition_matching">Recherche du titre…</string>
     <string name="recognition_continuous">En continu</string>
-    <string name="search_popup_title">Recherche flottante</string>
-    <string name="search_popup_subtitle">Ouvrez la recherche par-dessus l’écran actuel. Désactivez cette option pour utiliser l’onglet Recherche.</string>
     <string name="onboarding_phrase_1">Des millions de morceaux, à portée de doigt</string>
     <string name="onboarding_phrase_2">Chaque humeur a sa bande-son</string>
     <string name="onboarding_phrase_3">Ta bibliothèque, partout avec toi</string>

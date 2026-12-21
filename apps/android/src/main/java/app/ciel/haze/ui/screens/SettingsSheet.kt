@@ -96,7 +96,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
@@ -328,7 +327,7 @@ fun SettingsScreen(
             .filterIsInstance<app.ciel.haze.MainActivity>().firstOrNull() ?: return
         val reset = {
             AppSettings.resetSettings()
-            app.ciel.haze.AppIcon.apply(context, app.ciel.haze.AppIcon.Default)
+            app.ciel.haze.AppIcon.apply(context, app.ciel.haze.AppIcon.Christmas)
             val locales = androidx.core.os.LocaleListCompat.getEmptyLocaleList()
             val changedLanguage = !AppCompatDelegate.getApplicationLocales().isEmpty
             if (changedLanguage) AppCompatDelegate.setApplicationLocales(locales)
@@ -1332,17 +1331,6 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.song_recognition_subtitle),
                     trailing = { IosSwitch(checked = on, onCheckedChange = ::set) },
                     onClick = { set(!on) },
-                )
-            }
-            val searchPopupTitle = stringResource(R.string.search_popup_title)
-            row(searchPopupTitle, "search", "popup", "tab", "layout") {
-                val popup by AppSettings.searchPopup.collectAsStateWithLifecycle()
-                SettingsRow(
-                    icon = Glyphs.Search,
-                    title = searchPopupTitle,
-                    subtitle = stringResource(R.string.search_popup_subtitle),
-                    trailing = { IosSwitch(checked = popup, onCheckedChange = AppSettings::setSearchPopup) },
-                    onClick = { AppSettings.setSearchPopup(!popup) },
                 )
             }
             val disableBlendEffectsTitle = stringResource(R.string.disable_blend_effects)
@@ -2356,15 +2344,6 @@ fun SettingsScreen(
         }
 
         if (section == null && searchQuery.isBlank()) {
-        val uriHandler = LocalUriHandler.current
-        TextButton(
-            onClick = { uriHandler.openUri(app.ciel.haze.ui.components.DISCORD_INVITE) },
-            modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-        ) {
-            Icon(painterResource(R.drawable.ic_discord), contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.join_community))
-        }
         Text(
             text = buildAnnotatedString {
                 withLink(LinkAnnotation.Url("https://github.com/diimhaze/Ciel")) { append("Ciel") }
@@ -2372,14 +2351,20 @@ fun SettingsScreen(
                 withLink(LinkAnnotation.Url("https://github.com/diimhaze")) { append("haze") }
                 append(" & ")
                 withLink(LinkAnnotation.Url("https://github.com/0xsynix")) { append("0xsynix") }
-                append(" · $version · GPLv3")
+                append("\n")
+                withLink(LinkAnnotation.Url("https://ciel.party")) { append("ciel.party") }
+                append(" · ")
+                withLink(LinkAnnotation.Url("https://ko-fi.com/diimhaze")) { append("Donate") }
+                append(" · ")
+                withLink(LinkAnnotation.Url(app.ciel.haze.ui.components.DISCORD_INVITE)) { append("Discord") }
+                append("\n$version · GPLv3")
             },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 4.dp, bottom = 8.dp),
+                .padding(top = 24.dp, bottom = 8.dp),
         )
         }
     }

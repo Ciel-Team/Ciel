@@ -1170,7 +1170,6 @@
     <string name="search_source_addons">Addon</string>
     <string name="search_addons_none">Chưa bật addon nào. Hãy thêm một addon trong Cài đặt → Nguồn.</string>
     <string name="app_icon">Biểu tượng ứng dụng</string>
-    <string name="app_icon_default">Mặc định</string>
     <string name="show_queue_history">Hiện lịch sử hàng đợi</string>
     <string name="show_queue_history_subtitle">Hiện tối đa 25 bài đã phát phía trên “Đang phát” trong hàng đợi</string>
     <string name="not_enough_this_week">Hãy nghe thêm vài bài trong tuần này để mở khóa Replay của bạn.</string>
@@ -1610,8 +1609,6 @@
     <string name="recognition_stop">Dừng</string>
     <string name="recognition_matching">Đang tìm bài hát…</string>
     <string name="recognition_continuous">Liên tục</string>
-    <string name="search_popup_title">Tìm kiếm dạng cửa sổ nổi</string>
-    <string name="search_popup_subtitle">Mở tìm kiếm trên màn hình hiện tại. Tắt để dùng thẻ Tìm kiếm.</string>
     <string name="onboarding_phrase_1">Hàng triệu bài hát chỉ một chạm</string>
     <string name="onboarding_phrase_2">Mỗi tâm trạng đều có nhạc nền</string>
     <string name="onboarding_phrase_3">Thư viện của bạn, đi đâu cũng có</string>

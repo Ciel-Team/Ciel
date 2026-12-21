@@ -368,8 +368,6 @@
     <string name="show_listen_together_button">Listen Together button</string>
     <string name="show_listen_together_button_subtitle">When off, only the audio output button sits between lyrics and queue</string>
     <string name="app_icon">App icon</string>
-    <string name="app_icon_default">Default</string>
-    <string name="app_icon_monochrome" translatable="false">White on black</string>
     <string name="theme">Theme</string>
     <string name="font">Font</string>
     <string name="font_default">Default</string>
@@ -1574,8 +1572,6 @@
     <string name="recognition_stop">Stop</string>
     <string name="recognition_matching">Finding the song…</string>
     <string name="recognition_continuous">Continuous</string>
-    <string name="search_popup_title">Popup search</string>
-    <string name="search_popup_subtitle">Open search over the current screen. Turn off to use the Search tab.</string>
     <string name="youtube_off_feed">YouTube Music is switched off in Sources, so nothing here comes from it. Turn it back on in Settings › Sources.</string>
     <string name="ciel_account_locked_needs_screen_lock">This account is locked. Set a screen lock on this device, then sign in again.</string>
     <string name="nightly_updates">Nightly updates</string>
@@ -1626,4 +1622,8 @@
     <string name="content_countries_cancel">Cancel</string>
     <string name="content_countries_apply">Apply</string>
     <string name="app_icon_christmas">Christmas</string>
+    <string name="app_icon_ciel" translatable="false">Ciel</string>
+    <string name="app_icon_christmas_ice">Christmas Ice</string>
+    <string name="app_icon_light">Light</string>
+    <string name="app_icon_dark">Dark</string>
 </resources>

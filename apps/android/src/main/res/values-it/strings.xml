@@ -1207,7 +1207,6 @@
     <string name="search_source_addons">Addon</string>
     <string name="search_addons_none">Nessun addon attivo. Aggiungine uno in Impostazioni → Fonti.</string>
     <string name="app_icon">Icona dell’app</string>
-    <string name="app_icon_default">Predefinita</string>
     <string name="show_queue_history">Mostra cronologia della coda</string>
     <string name="show_queue_history_subtitle">Mostra fino a 25 brani riprodotti sopra «In riproduzione» nella coda</string>
     <string name="not_enough_this_week">Ascolta ancora qualche brano questa settimana per sbloccare il tuo Replay.</string>
@@ -1659,8 +1658,6 @@
     <string name="recognition_stop">Interrompi</string>
     <string name="recognition_matching">Ricerca del brano…</string>
     <string name="recognition_continuous">Continuo</string>
-    <string name="search_popup_title">Ricerca a comparsa</string>
-    <string name="search_popup_subtitle">Apri la ricerca sopra la schermata corrente. Disattiva per usare la scheda Cerca.</string>
     <string name="onboarding_phrase_1">Milioni di brani, a portata di tocco</string>
     <string name="onboarding_phrase_2">Ogni stato d\'animo ha la sua colonna sonora</string>
     <string name="onboarding_phrase_3">La tua libreria, ovunque tu vada</string>

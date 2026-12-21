@@ -287,7 +287,7 @@ object AppSettings {
 
     val smartVersionAlignment = MutableStateFlow(true)
 
-    val reduceDynamicBlur = MutableStateFlow(false)
+    val reduceDynamicBlur = MutableStateFlow(true)
 
     val disableBlendEffects = MutableStateFlow(false)
 
@@ -298,7 +298,8 @@ object AppSettings {
     val homeStudioButton = MutableStateFlow(true)
 
     val homeRecognitionButton = MutableStateFlow(false)
-    val searchPopup = MutableStateFlow(true)
+    // shortcut: popup search is gone, so this stays off and its branches in MainActivity never run; delete them when next in there.
+    val searchPopup = MutableStateFlow(false)
     val communityPromptHidden = MutableStateFlow(false)
 
     val glassPerformance = MutableStateFlow(true)
@@ -339,7 +340,7 @@ object AppSettings {
 
     val fullBleedArtwork = MutableStateFlow(true)
 
-    val fullBleedDetailArtwork = MutableStateFlow(false)
+    val fullBleedDetailArtwork = MutableStateFlow(true)
 
     val showTotalDuration = MutableStateFlow(false)
 
@@ -719,13 +720,12 @@ object AppSettings {
         squareVideoThumbnails.value = prefs.getBoolean(KEY_SQUARE_VIDEO_THUMBNAILS, false)
         VideoThumbnails.square = squareVideoThumbnails.value
         smartVersionAlignment.value = prefs.getBoolean(KEY_SMART_VERSION_ALIGNMENT, true)
-        reduceDynamicBlur.value = prefs.getBoolean(KEY_REDUCE_BLUR, false)
+        reduceDynamicBlur.value = prefs.getBoolean(KEY_REDUCE_BLUR, true)
         disableBlendEffects.value = prefs.getBoolean(KEY_DISABLE_BLEND_EFFECTS, false)
         liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, true)
         glassSettings.value = prefs.getBoolean(KEY_GLASS_SETTINGS, false)
         homeStudioButton.value = prefs.getBoolean(KEY_HOME_STUDIO_BUTTON, true)
         homeRecognitionButton.value = prefs.getBoolean(KEY_HOME_RECOGNITION_BUTTON, false)
-        searchPopup.value = prefs.getBoolean(KEY_SEARCH_POPUP, true)
         communityPromptHidden.value = prefs.getBoolean(KEY_COMMUNITY_PROMPT_HIDDEN, false)
         glassPerformance.value = prefs.getBoolean(KEY_GLASS_PERFORMANCE, true)
         tintedPopups.value = prefs.getBoolean(KEY_TINTED_POPUPS, false)
@@ -759,7 +759,7 @@ object AppSettings {
         signatureApiEnabled.value = prefs.getBoolean(KEY_SIGNATURE_API_ENABLED, true)
         signatureApiUrl.value = normalizeSignatureApiUrl(prefs.getString(KEY_SIGNATURE_API_URL, DEFAULT_SIGNATURE_API_URL).orEmpty())
         fullBleedArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_ARTWORK, true)
-        fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, false)
+        fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, true)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, false)
         playerTheme.value = runCatching {
             PlayerTheme.valueOf(prefs.getString(KEY_PLAYER_THEME, null).orEmpty())
@@ -1403,11 +1403,6 @@ object AppSettings {
     fun setHomeRecognitionButton(value: Boolean) {
         homeRecognitionButton.value = value
         prefs.edit().putBoolean(KEY_HOME_RECOGNITION_BUTTON, value).apply()
-    }
-
-    fun setSearchPopup(value: Boolean) {
-        searchPopup.value = value
-        prefs.edit().putBoolean(KEY_SEARCH_POPUP, value).apply()
     }
 
     fun setCommunityPromptHidden(value: Boolean) {
@@ -2249,7 +2244,6 @@ object AppSettings {
     private const val KEY_GLASS_SETTINGS = "glass_settings"
     private const val KEY_HOME_STUDIO_BUTTON = "home_studio_button"
     private const val KEY_HOME_RECOGNITION_BUTTON = "home_recognition_button"
-    private const val KEY_SEARCH_POPUP = "search_popup"
     private const val KEY_COMMUNITY_PROMPT_HIDDEN = "community_prompt_hidden"
     private const val KEY_GLASS_PERFORMANCE = "glass_performance"
     private const val KEY_TINTED_POPUPS = "tinted_popups"

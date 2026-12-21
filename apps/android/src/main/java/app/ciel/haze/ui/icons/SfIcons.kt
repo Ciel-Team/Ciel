@@ -375,6 +375,7 @@ object SfIcons {
         )
         LayeredSymbols.install()
         SymbolMotion.enabled = true
+        SymbolMotion.reduced = { app.ciel.haze.data.settings.AppSettings.reduceAnimation.value }
     }
 
     private fun bold(regular: ImageVector): ImageVector {

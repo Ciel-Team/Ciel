@@ -303,7 +303,6 @@
     <string name="show_nerd_stats">전문가 통계 표시</string>
     <string name="show_nerd_stats_subtitle">플레이어에 코덱, 비트레이트, 샘플률 표시</string>
     <string name="app_icon">앱 아이콘</string>
-    <string name="app_icon_default">기본값</string>
     <string name="theme">테마</string>
     <string name="reduce_animation">애니메이션 줄이기</string>
     <string name="reduce_animation_subtitle">메인 플레이어의 그라데이션 움직임을 멈춥니다</string>
@@ -1529,8 +1528,6 @@
     <string name="recognition_stop">중지</string>
     <string name="recognition_matching">곡을 찾는 중…</string>
     <string name="recognition_continuous">연속</string>
-    <string name="search_popup_title">팝업 검색</string>
-    <string name="search_popup_subtitle">현재 화면 위에 검색을 엽니다. 검색 탭을 사용하려면 끄세요.</string>
     <string name="onboarding_phrase_1">수백만 곡을 탭 한 번으로</string>
     <string name="onboarding_phrase_2">모든 기분에는 사운드트랙이 있으니까</string>
     <string name="onboarding_phrase_3">어디서나 함께하는 내 보관함</string>

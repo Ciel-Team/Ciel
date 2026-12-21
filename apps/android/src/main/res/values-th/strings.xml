@@ -1235,7 +1235,6 @@
     <string name="search_source_addons">แอดออน</string>
     <string name="search_addons_none">ยังไม่ได้เปิดใช้แอดออน เพิ่มได้ที่ การตั้งค่า → แหล่งที่มา</string>
     <string name="app_icon">ไอคอนแอป</string>
-    <string name="app_icon_default">ค่าเริ่มต้น</string>
     <string name="show_queue_history">แสดงประวัติคิว</string>
     <string name="show_queue_history_subtitle">แสดงเพลงที่เล่นไปแล้วสูงสุด 25 เพลงเหนือ “กำลังเล่น” ในคิว</string>
     <string name="not_enough_this_week">ฟังเพลงอีกสักหน่อยในสัปดาห์นี้เพื่อปลดล็อก Replay ของคุณ</string>
@@ -1675,8 +1674,6 @@
     <string name="recognition_stop">หยุด</string>
     <string name="recognition_matching">กำลังค้นหาเพลง…</string>
     <string name="recognition_continuous">ต่อเนื่อง</string>
-    <string name="search_popup_title">การค้นหาแบบป๊อปอัป</string>
-    <string name="search_popup_subtitle">เปิดการค้นหาทับหน้าจอปัจจุบัน ปิดเพื่อใช้แท็บค้นหา</string>
     <string name="onboarding_phrase_1">เพลงนับล้าน แค่แตะเดียว</string>
     <string name="onboarding_phrase_2">ทุกอารมณ์มีเพลงประกอบ</string>
     <string name="onboarding_phrase_3">คลังเพลงของคุณ ไปได้ทุกที่</string>

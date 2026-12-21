@@ -60,12 +60,12 @@ object CustomizationSchema {
         choice("player_theme", ap, "DEFAULT", listOf("DEFAULT", "LEGACY", "SIMPLE"))
         listOf("hide_volume_bar", "hide_player_handle", "mini_player_previous", "hide_status_bar_in_player", "hide_song_status", "square_video_thumbnails",
             "disable_blend_effects", "progressive_blur", "disable_artist_video",
-            "canvas_over_cellular", "disable_spotify_canvas", "full_bleed_detail_artwork", "show_total_duration",
+            "canvas_over_cellular", "disable_spotify_canvas", "show_total_duration",
         ).forEach { bool(it, ap, false) }
         text("canvas_order", ap, "COMMUNITY,APPLE,TIDAL,SPOTIFY", 64)
         bool("home_studio_button", ap, true); bool("home_recognition_button", ap, false)
-        bool("search_popup", ap, true)
-        bool("reduce_dynamic_blur", ap, false, PHONE_TV)
+        bool("full_bleed_detail_artwork", ap, true)
+        bool("reduce_dynamic_blur", ap, true, PHONE_TV)
         bool("liquid_glass", ap, true); bool("glass_performance", ap, true)
         bool("glass_chromatic_aberration", ap, true); bool("glass_depth_effect", ap, true)
         bool("animated_canvas", ap, true, PHONE_WEB); bool("spotify_canvas_auto_hide", ap, true); bool("full_bleed_artwork", ap, true)

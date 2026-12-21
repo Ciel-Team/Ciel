@@ -1215,7 +1215,6 @@
     <string name="search_source_addons">Eklentiler</string>
     <string name="search_addons_none">Etkin eklenti yok. Ayarlar → Kaynaklar bölümünden bir tane ekleyin.</string>
     <string name="app_icon">Uygulama simgesi</string>
-    <string name="app_icon_default">Varsayılan</string>
     <string name="show_queue_history">Sıra geçmişini göster</string>
     <string name="show_queue_history_subtitle">Sırada “Şimdi çalıyor” öğesinin üstünde daha önce çalınan en fazla 25 şarkıyı gösterir</string>
     <string name="not_enough_this_week">Replay’inizin kilidini açmak için bu hafta birkaç şarkı daha dinleyin.</string>
@@ -1652,8 +1651,6 @@
     <string name="recognition_stop">Durdur</string>
     <string name="recognition_matching">Şarkı aranıyor…</string>
     <string name="recognition_continuous">Sürekli</string>
-    <string name="search_popup_title">Açılır arama</string>
-    <string name="search_popup_subtitle">Aramayı geçerli ekranın üzerinde aç. Arama sekmesini kullanmak için kapat.</string>
     <string name="onboarding_phrase_1">Milyonlarca şarkı, bir dokunuş uzağında</string>
     <string name="onboarding_phrase_2">Her ruh halinin bir müziği var</string>
     <string name="onboarding_phrase_3">Kitaplığın, gittiğin her yerde</string>
