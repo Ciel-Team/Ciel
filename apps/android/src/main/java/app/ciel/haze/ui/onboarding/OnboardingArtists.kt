@@ -1,5 +1,7 @@
 package app.ciel.haze.ui.onboarding
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,6 +70,8 @@ internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, las
     var results by remember { mutableStateOf<List<ArtistChoice>>(emptyList()) }
     var loadingTop by remember { mutableStateOf(true) }
     var searching by remember { mutableStateOf(false) }
+    // Artists similar to each pick, newest pick first, the way Spotify grows the grid.
+    var related by remember { mutableStateOf<List<Pair<String, List<ArtistChoice>>>>(emptyList()) }
     LaunchedEffect(Unit) {
         top = YtMusicRepository.topArtists(TOP_ARTISTS).getOrNull().orEmpty()
             .map { ArtistChoice(ArtistRef(it.title, it.browseId), it.thumbnailUrl) }
@@ -101,10 +105,27 @@ internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, las
         if (filled != picked) picked = filled
     }
     val pickedIds = picked.map { it.artist.browseId }.toSet()
+    var lastPicked by remember { mutableStateOf<String?>(null) }
     fun toggle(choice: ArtistChoice) {
-        picked = if (choice.artist.browseId in pickedIds) {
-            picked.filterNot { it.artist.browseId == choice.artist.browseId }
-        } else if (picked.size < MAX_PICKS) picked + choice else picked
+        val id = choice.artist.browseId
+        picked = if (id in pickedIds) {
+            related = related.filterNot { it.first == id }
+            picked.filterNot { it.artist.browseId == id }
+        } else if (picked.size < MAX_PICKS) {
+            lastPicked = id
+            picked + choice
+        } else picked
+    }
+    LaunchedEffect(lastPicked) {
+        val id = lastPicked ?: return@LaunchedEffect
+        if (related.any { it.first == id }) return@LaunchedEffect
+        val similar = YtMusicRepository.artistLanding(id).getOrNull()?.sections.orEmpty()
+            .flatMap { it.items }
+            .filter { it.videoId == null && it.browseId?.startsWith("UC") == true && it.browseId != id }
+            .distinctBy { it.browseId }
+            .take(RELATED_PER_PICK)
+            .map { ArtistChoice(ArtistRef(it.title, it.browseId), it.thumbnailUrl) }
+        if (similar.isNotEmpty() && picked.any { it.artist.browseId == id }) related = listOf(id to similar) + related
     }
 
     Spacer(Modifier.height(16.dp))
@@ -124,7 +145,10 @@ internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, las
     Spacer(Modifier.height(12.dp))
     // Picked artists stay first so they can be removed after the search changes; no search shows the charts.
     val browsing = query.trim().length < 2
-    val candidates = (if (browsing) top else results).filterNot { it.artist.browseId in pickedIds }
+    val suggested = if (browsing) related.flatMap { it.second } else emptyList()
+    val candidates = (suggested + (if (browsing) top else results))
+        .distinctBy { it.artist.browseId ?: it.artist.name }
+        .filterNot { it.artist.browseId in pickedIds }
     val shown = picked + candidates
     Box(Modifier.weight(1f).fillMaxWidth()) {
         LazyVerticalGrid(
@@ -133,7 +157,16 @@ internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, las
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             items(shown, key = { it.artist.browseId ?: it.artist.name }) { choice ->
-                ArtistTile(choice, on = choice.artist.browseId in pickedIds, onClick = { toggle(choice) })
+                ArtistTile(
+                    choice,
+                    on = choice.artist.browseId in pickedIds,
+                    onClick = { toggle(choice) },
+                    modifier = Modifier.animateItem(
+                        fadeInSpec = tween(TILE_MOTION_MS, easing = FastOutSlowInEasing),
+                        placementSpec = tween(TILE_MOTION_MS, easing = FastOutSlowInEasing),
+                        fadeOutSpec = tween(TILE_MOTION_MS / 2, easing = FastOutSlowInEasing),
+                    ),
+                )
             }
         }
         if (candidates.isEmpty() && (if (browsing) loadingTop else searching)) {
@@ -188,9 +221,9 @@ private fun SearchField(value: String, onChange: (String) -> Unit, onDone: () ->
 }
 
 @Composable
-private fun ArtistTile(choice: ArtistChoice, on: Boolean, onClick: () -> Unit) {
+private fun ArtistTile(choice: ArtistChoice, on: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
@@ -238,3 +271,5 @@ private const val MAX_RESULTS = 12
 private const val TOP_ARTISTS = 48
 private const val GRID_COLUMNS = 3
 private const val SEARCH_DEBOUNCE_MS = 300L
+private const val RELATED_PER_PICK = 6
+private const val TILE_MOTION_MS = 420
