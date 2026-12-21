@@ -1432,8 +1432,6 @@
     <string name="netease_uploading">در حال ارسال به ابر NetEase شما…</string>
     <string name="netease_in_cloud">از قبل در ابر NetEase شماست</string>
     <string name="netease_upload">ارسال به ابر NetEase</string>
-    <string name="netease_features">امکانات NetEase</string>
-    <string name="netease_features_summary">جدول‌های NetEase و برگزیده‌های امروز در خانه، به‌علاوهٔ اسکراب و بارگذاری ابری NetEase. به منبع NetEase نیاز دارد؛ برگزیده‌ها، اسکراب و بارگذاری به ورود به NetEase هم نیاز دارند.</string>
     <string name="glass_tuning">تنظیم شیشه</string>
     <string name="glass_tuning_summary">پیش‌تنظیم‌ها، محوی، عدسی و رنگ</string>
     <string name="netease_error_verify">NetEase باید این ورود را بررسی کند. برنامهٔ NetEase Cloud Music را باز کنید و دوباره تلاش کنید.</string>
@@ -1558,12 +1556,8 @@
     <string name="reset_taste_confirm">پاکش کن</string>
     <string name="reset_taste_done">سلیقهٔ موسیقی بازنشانی شد. %1$d مورد از تاریخچهٔ YouTube حذف شد.</string>
     <string name="reset_taste_failed">Ciel سلیقهٔ شما را فراموش کرد، اما تاریخچهٔ YouTube پاک نشد. مطمئن شوید آنلاین هستید و دوباره تلاش کنید.</string>
-    <string name="live_motion">پس‌زمینهٔ زنده</string>
-    <string name="live_motion_subtitle">پشت معرفی اولیه و کارت‌های Replay حرکت می‌کند. خاموش آن را ثابت نگه می‌دارد.</string>
-    <string name="live_motion_cobalt">کبالت</string>
-    <string name="live_motion_lines">خطوط</string>
-    <string name="live_motion_ink">جوهر</string>
-    <string name="live_motion_ribbon">روبان</string>
     <string name="persian">فارسی</string>
-    <string name="live_motion_scanline">خطوط اسکن</string>
+    <string name="accent_multi_colors">رنگ‌های شما، از چپ به راست. روی یکی ضربه بزنید و رنگش را پایین انتخاب کنید.</string>
+    <string name="accent_add_color">افزودن رنگ</string>
+    <string name="accent_remove_color">حذف این رنگ</string>
 </resources>

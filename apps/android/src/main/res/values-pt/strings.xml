@@ -1621,8 +1621,6 @@
     <string name="netease_uploading">Enviando para a nuvem do NetEase…</string>
     <string name="netease_in_cloud">Na sua nuvem do NetEase</string>
     <string name="netease_upload">Enviar para a nuvem do NetEase</string>
-    <string name="netease_features">Mostrar recursos do NetEase</string>
-    <string name="netease_features_summary">Paradas e escolhas do dia do NetEase no Início, scrobbling do NetEase e envio para a nuvem. Requer a fonte NetEase; escolhas do dia, scrobbling e envio exigem login no NetEase.</string>
     <string name="glass_tuning">Ajuste do vidro</string>
     <string name="glass_tuning_summary">Predefinições, desfoque, lente e tom</string>
     <string name="netease_error_verify">O NetEase quer verificar este login. Abra o app NetEase Cloud Music e tente novamente.</string>
@@ -1802,8 +1800,6 @@
     <string name="equalizer_curve_higher">Elevar médios</string>
     <string name="equalizer_curve_lower">Reduzir médios</string>
     <string name="equalizer_curve_reset">Redefinir tom</string>
-    <string name="glass_settings">Painéis de ajustes em vidro</string>
-    <string name="glass_settings_summary">Usar o fundo de vidro das folhas nas configurações e suas páginas.</string>
     <string name="connect_track_not_portable">Esta faixa não pode tocar em %1$s</string>
     <string name="connect_now_playing_here">Reproduzindo localmente de %1$s</string>
     <string name="connect_pair_title">Emparelhar com %1$s?</string>
@@ -1853,12 +1849,8 @@
     <string name="reset_taste_done">Gosto redefinido. %1$d itens do histórico do YouTube removidos.</string>
     <string name="reset_taste_failed">O Ciel esqueceu seu gosto, mas o histórico do YouTube não foi apagado. Verifique a conexão e tente de novo.</string>
     <string name="accent_multi">Multicor</string>
-    <string name="live_motion">Fundo animado</string>
-    <string name="live_motion_subtitle">O que se move atrás da tela inicial e dos cartões do Replay</string>
-    <string name="live_motion_cobalt">Cobalto</string>
-    <string name="live_motion_lines">Linhas</string>
-    <string name="live_motion_ink">Tinta</string>
-    <string name="live_motion_ribbon">Fita</string>
     <string name="persian">Persa</string>
-    <string name="live_motion_scanline">Linhas de varredura</string>
+    <string name="accent_multi_colors">Suas cores, da esquerda para a direita. Toque em uma e escolha a cor abaixo.</string>
+    <string name="accent_add_color">Adicionar uma cor</string>
+    <string name="accent_remove_color">Remover esta cor</string>
 </resources>

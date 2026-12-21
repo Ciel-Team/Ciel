@@ -32,12 +32,6 @@ val AccentChoices = listOf(
     0xFFFFCC00, 0xFFFF9500, 0xFFFA2D48, 0xFFE0408A, 0xFF8E4DE0, 0xFF8E8E93,
 ).map { it.toInt() }
 
-/** Multi: the welcome's Scanline Ribbons palette, ember to violet; it ignores the picked colour. */
-private val MultiInk = listOf(
-    0xFF881E01, 0xFFD23D08, 0xFFF97A02, 0xFFB8F130, 0xFF8BFCD5,
-    0xFF69D7FC, 0xFF12BEF8, 0xFF0776F7, 0xFF410FD1, 0xFF6E034A,
-).map { Color(it) }
-
 /** The accent colour the user picked. */
 @Composable
 fun accentColor(): Color = Color(AppSettings.accentColor.collectAsStateWithLifecycle().value)
@@ -51,6 +45,8 @@ fun Modifier.accent(on: Boolean = true): Modifier {
     val style by AppSettings.accentStyle.collectAsStateWithLifecycle()
     val base = accentColor()
     val ink = remember(base) { paletteOf(base) }
+    val multiColors by AppSettings.multiAccent.collectAsStateWithLifecycle()
+    val multi = remember(multiColors) { multiColors.map(::Color) }
     val reduced by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val strength by animateFloatAsState(if (on) 1f else 0f, tween(220), label = "accentStrength")
     val motion = rememberInfiniteTransition(label = "accent")
@@ -80,10 +76,10 @@ fun Modifier.accent(on: Boolean = true): Modifier {
                 }
             }
             AccentStyle.MULTI -> {
-                // Slides the ten stops along; the mirrored tile keeps the loop seamless.
+                // Slides your colours along; the mirrored tile keeps the loop seamless.
                 val shift = size.width * 2f * t
                 drawRect(
-                    Brush.linearGradient(MultiInk, Offset(-shift, 0f), Offset(size.width * 2f - shift, size.height), TileMode.Mirror),
+                    Brush.linearGradient(multi, Offset(-shift, 0f), Offset(size.width * 2f - shift, size.height), TileMode.Mirror),
                     alpha = strength,
                 )
             }

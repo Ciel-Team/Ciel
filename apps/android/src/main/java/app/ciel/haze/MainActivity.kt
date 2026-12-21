@@ -5,7 +5,6 @@ package app.ciel.haze
 import app.ciel.haze.ui.followReduceMotion
 import app.ciel.haze.ui.icons.Glyphs
 import app.ciel.haze.ui.components.LocalSheetBackdrop
-import app.ciel.haze.ui.components.SettingsGlassBackdrop
 import app.ciel.haze.ui.components.ModalSheetTopShape
 import app.ciel.haze.ui.components.SheetBackdropHost
 import app.ciel.haze.ui.components.sheetGlass
@@ -683,7 +682,6 @@ private fun CielApp(
     val livePlayerBackdrop = rememberLayerBackdrop()
     var playerLiveCanvas by remember { mutableStateOf(false) }
     val pageBackdrop = rememberSnapshotBackdrop()
-    val settingsBackdrop = rememberSnapshotBackdrop()
     val openSongMenu: (Song) -> Unit = { song ->
         menuFromPlayer = false
         menuFromQueue = false
@@ -2674,8 +2672,7 @@ private fun CielApp(
         Row(
             Modifier
                 .fillMaxSize()
-                .snapshotBackdropSource(pageBackdrop, floor = MaterialTheme.colorScheme.background)
-                .snapshotBackdropSource(settingsBackdrop, floor = MaterialTheme.colorScheme.background),
+                .snapshotBackdropSource(pageBackdrop, floor = MaterialTheme.colorScheme.background),
         ) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 AnimatedContent(
@@ -5499,16 +5496,7 @@ private fun CielApp(
         BackHandler(enabled = editingPartyServer) { editingPartyServer = false }
         BackHandler(enabled = editingSignatureApi) { editingSignatureApi = false }
 
-        val glassSettings by AppSettings.glassSettings.collectAsStateWithLifecycle()
-        val inSettings = route != null && AppRoute.Settings in navigator
-        val settingsGlassActive = inSettings && glassSettings && glassActive && !reduceDynamicBlur
-        LaunchedEffect(inSettings) {
-            if (inSettings && isGlassSupported()) settingsBackdrop.capture()
-            else settingsBackdrop.release()
-        }
-        SettingsGlassBackdrop(settingsBackdrop, settingsGlassActive) {
-            MainPageContent()
-        }
+        MainPageContent()
         OverlayContent()
 }
 }

@@ -390,6 +390,9 @@
     <string name="accent_style">Accent colour</string>
     <string name="accent_style_subtitle">Pick a colour and how it fills buttons, switches and highlights</string>
     <string name="accent_custom_code">Colour code</string>
+    <string name="accent_multi_colors">Your colours, left to right. Tap one, then pick its colour below.</string>
+    <string name="accent_add_color">Add a colour</string>
+    <string name="accent_remove_color">Remove this colour</string>
     <string name="accent_single">Single colour</string>
     <string name="accent_gradient">Gradient</string>
     <string name="accent_mesh">Mesh</string>
@@ -1515,8 +1518,6 @@
     <string name="netease_uploading">Sending to your NetEase cloud…</string>
     <string name="netease_in_cloud">Already in your NetEase cloud</string>
     <string name="netease_upload">Send to NetEase cloud</string>
-    <string name="netease_features">NetEase extras</string>
-    <string name="netease_features_summary">NetEase charts and today\'s picks on Home, plus NetEase scrobbling and cloud upload. Needs the NetEase source; picks, scrobbling and upload also need you signed in to NetEase.</string>
     <string name="glass_tuning">Adjust glass</string>
     <string name="glass_tuning_summary">Presets, blur, lens and colour</string>
     <string name="netease_error_verify">NetEase needs to check this sign-in. Open the NetEase Cloud Music app, then try again.</string>
@@ -1642,11 +1643,4 @@
     <string name="reset_taste_confirm">Wipe it</string>
     <string name="reset_taste_done">Music taste reset. %1$d YouTube history entries removed.</string>
     <string name="reset_taste_failed">Ciel forgot your taste, but YouTube history couldn\'t be cleared. Check you\'re online and try again.</string>
-    <string name="live_motion">Live background</string>
-    <string name="live_motion_subtitle">Moves behind onboarding and the Replay cards. Off holds it still.</string>
-    <string name="live_motion_cobalt">Cobalt</string>
-    <string name="live_motion_lines">Lines</string>
-    <string name="live_motion_ink">Ink</string>
-    <string name="live_motion_scanline">Scanline</string>
-    <string name="live_motion_ribbon">Ribbon</string>
 </resources>

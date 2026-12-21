@@ -275,7 +275,8 @@ object AppSettings {
 
     val homeSpeedDial = MutableStateFlow(false)
 
-    val neteaseFeatures = MutableStateFlow(false)
+    /** NetEase charts, daily picks, scrobbling and cloud upload: always on, with no switch; each still needs the NetEase source or account. */
+    val neteaseFeatures = MutableStateFlow(true)
 
     val hideHomeChips = MutableStateFlow(false)
 
@@ -293,7 +294,6 @@ object AppSettings {
 
     val liquidGlass = MutableStateFlow(true)
 
-    val glassSettings = MutableStateFlow(false)
 
     val homeStudioButton = MutableStateFlow(true)
 
@@ -345,9 +345,14 @@ object AppSettings {
 
     val playerTheme = MutableStateFlow(PlayerTheme.DEFAULT)
     val accentStyle = MutableStateFlow(AccentStyle.GRADIENT)
-    val liveMotion = MutableStateFlow(LiveMotion.RIBBON_GLOW)
-    val liveMotionOn = MutableStateFlow(true)
     val accentColor = MutableStateFlow(DEFAULT_ACCENT)
+    /** Multi's first colours: the Scanline Ribbons palette, ember to violet. */
+    private val DEFAULT_MULTI = listOf(
+        0xFF881E01, 0xFFD23D08, 0xFFF97A02, 0xFFB8F130, 0xFF8BFCD5,
+        0xFF69D7FC, 0xFF12BEF8, 0xFF0776F7, 0xFF410FD1, 0xFF6E034A,
+    ).map { it.toInt() }
+    /** Multi's own colours, left to right: two to ten of them. */
+    val multiAccent = MutableStateFlow(DEFAULT_MULTI)
 
     val lastPlayerScreen = MutableStateFlow(LastPlayerScreen.MAIN)
 
@@ -711,7 +716,6 @@ object AppSettings {
         hideHomeVideos.value = prefs.getBoolean(KEY_HIDE_HOME_VIDEOS, false)
         hideTopPicks.value = prefs.getBoolean(KEY_HIDE_TOP_PICKS, false)
         homeSpeedDial.value = prefs.getBoolean(KEY_HOME_SPEED_DIAL, false)
-        neteaseFeatures.value = prefs.getBoolean(KEY_NETEASE_FEATURES, false)
         karaokeFeature.value = prefs.getBoolean(KEY_KARAOKE_FEATURE, false)
         hideHomeChips.value = prefs.getBoolean(KEY_HIDE_HOME_CHIPS, false)
         hideHomeMoods.value = prefs.getBoolean(KEY_HIDE_HOME_MOODS, false)
@@ -726,7 +730,6 @@ object AppSettings {
         reduceDynamicBlur.value = prefs.getBoolean(KEY_REDUCE_BLUR, true)
         disableBlendEffects.value = prefs.getBoolean(KEY_DISABLE_BLEND_EFFECTS, false)
         liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, true)
-        glassSettings.value = prefs.getBoolean(KEY_GLASS_SETTINGS, false)
         homeStudioButton.value = prefs.getBoolean(KEY_HOME_STUDIO_BUTTON, true)
         homeRecognitionButton.value = prefs.getBoolean(KEY_HOME_RECOGNITION_BUTTON, false)
         communityPromptHidden.value = prefs.getBoolean(KEY_COMMUNITY_PROMPT_HIDDEN, false)
@@ -765,11 +768,11 @@ object AppSettings {
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, true)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, false)
         accentColor.value = prefs.getString(KEY_ACCENT_COLOR, null)?.let { runCatching { android.graphics.Color.parseColor(it) }.getOrNull() } ?: DEFAULT_ACCENT
+        multiAccent.value = prefs.getString(KEY_ACCENT_MULTI, null)?.split(',')
+            ?.mapNotNull { runCatching { android.graphics.Color.parseColor(it.trim()) }.getOrNull() }
+            ?.takeIf { it.size in 2..10 } ?: DEFAULT_MULTI
         accentStyle.value = runCatching { AccentStyle.valueOf(prefs.getString(KEY_ACCENT_STYLE, null).orEmpty()) }
             .getOrDefault(AccentStyle.GRADIENT)
-        liveMotionOn.value = prefs.getBoolean(KEY_LIVE_MOTION_ON, true)
-        liveMotion.value = runCatching { LiveMotion.valueOf(prefs.getString(KEY_LIVE_MOTION, null).orEmpty()) }
-            .getOrDefault(LiveMotion.RIBBON_GLOW)
         playerTheme.value = runCatching {
             PlayerTheme.valueOf(prefs.getString(KEY_PLAYER_THEME, null).orEmpty())
         }.getOrElse {
@@ -1351,11 +1354,6 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_HOME_SPEED_DIAL, value).apply()
     }
 
-    fun setNeteaseFeatures(value: Boolean) {
-        neteaseFeatures.value = value
-        prefs.edit().putBoolean(KEY_NETEASE_FEATURES, value).apply()
-    }
-
     fun setHideTopPicks(value: Boolean) {
         hideTopPicks.value = value
         prefs.edit().putBoolean(KEY_HIDE_TOP_PICKS, value).apply()
@@ -1422,11 +1420,6 @@ object AppSettings {
     fun setLiquidGlass(value: Boolean) {
         liquidGlass.value = value
         prefs.edit().putBoolean(KEY_LIQUID_GLASS, value).apply()
-    }
-
-    fun setGlassSettings(value: Boolean) {
-        glassSettings.value = value
-        prefs.edit().putBoolean(KEY_GLASS_SETTINGS, value).apply()
     }
 
 
@@ -1625,14 +1618,10 @@ object AppSettings {
         prefs.edit().putString(KEY_ACCENT_COLOR, String.format("#%06X", value and 0xFFFFFF)).apply()
     }
 
-    fun setLiveMotionOn(value: Boolean) {
-        liveMotionOn.value = value
-        prefs.edit().putBoolean(KEY_LIVE_MOTION_ON, value).apply()
-    }
-
-    fun setLiveMotion(value: LiveMotion) {
-        liveMotion.value = value
-        prefs.edit().putString(KEY_LIVE_MOTION, value.name).apply()
+    fun setMultiAccent(value: List<Int>) {
+        if (value.size !in 2..10) return
+        multiAccent.value = value
+        prefs.edit().putString(KEY_ACCENT_MULTI, value.joinToString(",") { String.format("#%06X", it and 0xFFFFFF) }).apply()
     }
 
     fun setAccentStyle(value: AccentStyle) {
@@ -2260,7 +2249,6 @@ object AppSettings {
     private const val KEY_HIDE_TOP_PICKS = "hide_top_picks"
     private const val KEY_CONTENT_COUNTRIES = "content_countries"
     private const val KEY_HOME_SPEED_DIAL = "home_speed_dial"
-    private const val KEY_NETEASE_FEATURES = "netease_features"
     private const val KEY_KARAOKE_FEATURE = "karaoke_feature"
     private const val KEY_HIDE_HOME_CHIPS = "hide_home_chips"
     private const val KEY_HOME_LAYOUT = "home_layout"
@@ -2270,7 +2258,6 @@ object AppSettings {
     private const val KEY_REDUCE_BLUR = "reduce_dynamic_blur"
     private const val KEY_DISABLE_BLEND_EFFECTS = "disable_blend_effects"
     private const val KEY_LIQUID_GLASS = "liquid_glass"
-    private const val KEY_GLASS_SETTINGS = "glass_settings"
     private const val KEY_HOME_STUDIO_BUTTON = "home_studio_button"
     private const val KEY_HOME_RECOGNITION_BUTTON = "home_recognition_button"
     private const val KEY_COMMUNITY_PROMPT_HIDDEN = "community_prompt_hidden"
@@ -2302,9 +2289,8 @@ object AppSettings {
     private const val KEY_SHOW_TOTAL_DURATION = "show_total_duration"
     private const val KEY_PLAYER_THEME = "player_theme"
     private const val KEY_ACCENT_STYLE = "accent_style"
-    private const val KEY_LIVE_MOTION = "live_motion"
-    private const val KEY_LIVE_MOTION_ON = "live_motion_on"
     private const val KEY_ACCENT_COLOR = "accent_color"
+    private const val KEY_ACCENT_MULTI = "accent_multi"
     internal const val DEFAULT_ACCENT = 0xFF2B45D8.toInt()
     private const val KEY_LEGACY_MESH_GRADIENT = "legacy_mesh_gradient"
     private const val KEY_LAST_PLAYER_SCREEN = "last_player_screen"

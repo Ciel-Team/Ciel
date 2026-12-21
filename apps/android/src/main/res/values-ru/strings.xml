@@ -1630,8 +1630,6 @@
     <string name="netease_uploading">Загрузка в облако NetEase…</string>
     <string name="netease_in_cloud">В вашем облаке NetEase</string>
     <string name="netease_upload">Загрузить в облако NetEase</string>
-    <string name="netease_features">Показывать функции NetEase</string>
-    <string name="netease_features_summary">Чарты и подборка дня NetEase на главной, скробблинг NetEase и загрузка в облако. Нужен источник NetEase; для подборки дня, скробблинга и загрузки нужен вход в NetEase.</string>
     <string name="glass_tuning">Настройка стекла</string>
     <string name="glass_tuning_summary">Пресеты, размытие, линза и оттенок</string>
     <string name="netease_error_verify">NetEase хочет подтвердить этот вход. Откройте приложение NetEase Cloud Music и попробуйте снова.</string>
@@ -1811,8 +1809,6 @@
     <string name="equalizer_curve_higher">Повысить средние частоты</string>
     <string name="equalizer_curve_lower">Понизить средние частоты</string>
     <string name="equalizer_curve_reset">Сбросить тон</string>
-    <string name="glass_settings">Стеклянные панели настроек</string>
-    <string name="glass_settings_summary">Использовать стеклянный фон листов в настройках и на их страницах.</string>
     <string name="connect_track_not_portable">Этот трек нельзя воспроизвести на %1$s</string>
     <string name="connect_now_playing_here">Локальное воспроизведение из %1$s</string>
     <string name="connect_pair_title">Сопрячь с %1$s?</string>
@@ -1862,12 +1858,8 @@
     <string name="reset_taste_done">Вкусы сброшены. Удалено записей истории YouTube: %1$d.</string>
     <string name="reset_taste_failed">Ciel забыл ваши вкусы, но историю YouTube очистить не удалось. Проверьте соединение и повторите.</string>
     <string name="accent_multi">Разноцветный</string>
-    <string name="live_motion">Живой фон</string>
-    <string name="live_motion_subtitle">Что движется за приветствием и карточками Replay</string>
-    <string name="live_motion_cobalt">Кобальт</string>
-    <string name="live_motion_lines">Линии</string>
-    <string name="live_motion_ink">Чернила</string>
-    <string name="live_motion_ribbon">Лента</string>
     <string name="persian">Персидский</string>
-    <string name="live_motion_scanline">Развёртка</string>
+    <string name="accent_multi_colors">Ваши цвета слева направо. Нажмите на один и выберите его цвет ниже.</string>
+    <string name="accent_add_color">Добавить цвет</string>
+    <string name="accent_remove_color">Удалить этот цвет</string>
 </resources>

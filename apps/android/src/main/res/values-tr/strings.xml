@@ -1548,8 +1548,6 @@
     <string name="netease_uploading">NetEase bulutuna yükleniyor…</string>
     <string name="netease_in_cloud">NetEase bulutunda</string>
     <string name="netease_upload">NetEase bulutuna yükle</string>
-    <string name="netease_features">NetEase özelliklerini göster</string>
-    <string name="netease_features_summary">Ana sayfada NetEase listeleri ve günün seçkileri, NetEase scrobbling ve bulut yükleme. NetEase kaynağı gerekir; günün seçkileri, scrobbling ve yükleme için NetEase oturumu gerekir.</string>
     <string name="glass_tuning">Cam ayarı</string>
     <string name="glass_tuning_summary">Hazır ayarlar, bulanıklık, mercek ve ton</string>
     <string name="netease_error_verify">NetEase bu girişi doğrulamak istiyor. NetEase Cloud Music uygulamasını aç, sonra tekrar dene.</string>
@@ -1729,8 +1727,6 @@
     <string name="equalizer_curve_higher">Orta frekansları yükselt</string>
     <string name="equalizer_curve_lower">Orta frekansları düşür</string>
     <string name="equalizer_curve_reset">Tonu sıfırla</string>
-    <string name="glass_settings">Cam ayar panelleri</string>
-    <string name="glass_settings_summary">Ayarlar ve sayfalarında sayfa panellerinin cam arka planını kullan.</string>
     <string name="connect_track_not_portable">Bu parça %1$s üzerinde çalınamıyor</string>
     <string name="connect_now_playing_here">%1$s kaynağından yerel olarak çalınıyor</string>
     <string name="connect_pair_title">%1$s ile eşleştirilsin mi?</string>
@@ -1780,12 +1776,8 @@
     <string name="reset_taste_done">Müzik zevki sıfırlandı. %1$d YouTube geçmişi kaydı silindi.</string>
     <string name="reset_taste_failed">Ciel zevkini unuttu ama YouTube geçmişi silinemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="accent_multi">Çok renkli</string>
-    <string name="live_motion">Canlı arka plan</string>
-    <string name="live_motion_subtitle">Karşılama ekranı ve Replay kartlarının arkasında hareket eden</string>
-    <string name="live_motion_cobalt">Kobalt</string>
-    <string name="live_motion_lines">Çizgiler</string>
-    <string name="live_motion_ink">Mürekkep</string>
-    <string name="live_motion_ribbon">Kurdele</string>
     <string name="persian">Farsça</string>
-    <string name="live_motion_scanline">Tarama çizgileri</string>
+    <string name="accent_multi_colors">Renklerin, soldan sağa. Birine dokun, sonra aşağıdan rengini seç.</string>
+    <string name="accent_add_color">Renk ekle</string>
+    <string name="accent_remove_color">Bu rengi kaldır</string>
 </resources>

@@ -1434,8 +1434,6 @@
     <string name="netease_uploading">Laddar upp till NetEase-molnet…</string>
     <string name="netease_in_cloud">I ditt NetEase-moln</string>
     <string name="netease_upload">Ladda upp till NetEase-molnet</string>
-    <string name="netease_features">Visa NetEase-funktioner</string>
-    <string name="netease_features_summary">NetEase-topplistor och dagens val på Hem, scrobbling till NetEase och molnuppladdning. Kräver NetEase-källan; dagens val, scrobbling och uppladdning kräver inloggning på NetEase.</string>
     <string name="glass_tuning">Glasjustering</string>
     <string name="glass_tuning_summary">Förinställningar, oskärpa, lins och ton</string>
     <string name="netease_error_verify">NetEase vill verifiera den här inloggningen. Öppna NetEase Cloud Music-appen och försök sedan igen.</string>
@@ -1615,8 +1613,6 @@
     <string name="equalizer_curve_higher">Höj mellanregistret</string>
     <string name="equalizer_curve_lower">Sänk mellanregistret</string>
     <string name="equalizer_curve_reset">Återställ ton</string>
-    <string name="glass_settings">Glaspaneler för inställningar</string>
-    <string name="glass_settings_summary">Använd arkens glasbakgrund för inställningar och deras sidor.</string>
     <string name="connect_track_not_portable">Det här spåret kan inte spelas på %1$s</string>
     <string name="connect_now_playing_here">Spelar lokalt från %1$s</string>
     <string name="connect_pair_title">Parkoppla med %1$s?</string>
@@ -1666,12 +1662,8 @@
     <string name="reset_taste_done">Musiksmaken återställd. %1$d poster i YouTube-historiken togs bort.</string>
     <string name="reset_taste_failed">Ciel glömde din smak, men YouTube-historiken kunde inte rensas. Kontrollera anslutningen och försök igen.</string>
     <string name="accent_multi">Flerfärgad</string>
-    <string name="live_motion">Levande bakgrund</string>
-    <string name="live_motion_subtitle">Det som rör sig bakom välkomstvyn och Replay-korten</string>
-    <string name="live_motion_cobalt">Kobolt</string>
-    <string name="live_motion_lines">Linjer</string>
-    <string name="live_motion_ink">Bläck</string>
-    <string name="live_motion_ribbon">Band</string>
     <string name="persian">Persiska</string>
-    <string name="live_motion_scanline">Svepande linjer</string>
+    <string name="accent_multi_colors">Dina färger, från vänster till höger. Tryck på en och välj dess färg nedan.</string>
+    <string name="accent_add_color">Lägg till en färg</string>
+    <string name="accent_remove_color">Ta bort den här färgen</string>
 </resources>

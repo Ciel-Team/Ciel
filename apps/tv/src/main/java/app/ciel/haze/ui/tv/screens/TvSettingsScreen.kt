@@ -388,15 +388,6 @@ fun TvSettingsScreen(
                     onClick = { AppSettings.setReduceDynamicBlur(!reduceTransparency) },
                 )
             }
-            item {
-                val neteaseFeatures by AppSettings.neteaseFeatures.collectAsState()
-                TvListRow(
-                    title = "NetEase extras",
-                    value = onOff(neteaseFeatures),
-                    onFocused = { blurb = "NetEase charts and, signed in, your daily picks on Home. Needs the NetEase account above." },
-                    onClick = { AppSettings.setNeteaseFeatures(!neteaseFeatures) },
-                )
-            }
 
             item { TvListHeader("Connections") }
             item {

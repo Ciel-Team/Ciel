@@ -1565,8 +1565,6 @@
     <string name="netease_uploading">Mengunggah ke cloud NetEase…</string>
     <string name="netease_in_cloud">Di cloud NetEase Anda</string>
     <string name="netease_upload">Unggah ke cloud NetEase</string>
-    <string name="netease_features">Tampilkan fitur NetEase</string>
-    <string name="netease_features_summary">Tangga lagu dan pilihan harian NetEase di Beranda, scrobbling NetEase, dan unggahan cloud. Memerlukan sumber NetEase; pilihan harian, scrobbling, dan unggahan memerlukan login NetEase.</string>
     <string name="glass_tuning">Penyetelan kaca</string>
     <string name="glass_tuning_summary">Preset, blur, lensa, dan rona</string>
     <string name="netease_error_verify">NetEase ingin memverifikasi login ini. Buka aplikasi NetEase Cloud Music, lalu coba lagi.</string>
@@ -1746,8 +1744,6 @@
     <string name="equalizer_curve_higher">Naikkan nada tengah</string>
     <string name="equalizer_curve_lower">Turunkan nada tengah</string>
     <string name="equalizer_curve_reset">Atur ulang nada</string>
-    <string name="glass_settings">Panel pengaturan kaca</string>
-    <string name="glass_settings_summary">Gunakan latar kaca lembaran untuk Pengaturan dan halamannya.</string>
     <string name="connect_track_not_portable">Lagu ini tidak dapat diputar di %1$s</string>
     <string name="connect_now_playing_here">Diputar secara lokal dari %1$s</string>
     <string name="connect_pair_title">Pasangkan dengan %1$s?</string>
@@ -1797,12 +1793,8 @@
     <string name="reset_taste_done">Selera musik diatur ulang. %1$d entri riwayat YouTube dihapus.</string>
     <string name="reset_taste_failed">Ciel melupakan seleramu, tapi riwayat YouTube tidak bisa dihapus. Periksa koneksi lalu coba lagi.</string>
     <string name="accent_multi">Warna-warni</string>
-    <string name="live_motion">Latar bergerak</string>
-    <string name="live_motion_subtitle">Yang bergerak di balik layar awal dan kartu Replay</string>
-    <string name="live_motion_cobalt">Kobalt</string>
-    <string name="live_motion_lines">Garis</string>
-    <string name="live_motion_ink">Tinta</string>
-    <string name="live_motion_ribbon">Pita</string>
     <string name="persian">Persia</string>
-    <string name="live_motion_scanline">Garis pindai</string>
+    <string name="accent_multi_colors">Warna Anda, dari kiri ke kanan. Ketuk satu, lalu pilih warnanya di bawah.</string>
+    <string name="accent_add_color">Tambah warna</string>
+    <string name="accent_remove_color">Hapus warna ini</string>
 </resources>

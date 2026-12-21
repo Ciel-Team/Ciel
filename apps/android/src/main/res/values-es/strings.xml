@@ -1588,8 +1588,6 @@
     <string name="netease_uploading">Subiendo a la nube de NetEase…</string>
     <string name="netease_in_cloud">En tu nube de NetEase</string>
     <string name="netease_upload">Subir a la nube de NetEase</string>
-    <string name="netease_features">Mostrar funciones de NetEase</string>
-    <string name="netease_features_summary">Listas y selección diaria de NetEase en Inicio, scrobbling y subida a la nube de NetEase. Necesita la fuente NetEase; la selección diaria, el scrobbling y la subida necesitan iniciar sesión en NetEase.</string>
     <string name="glass_tuning">Ajuste del cristal</string>
     <string name="glass_tuning_summary">Ajustes predefinidos, desenfoque, lente y tinte</string>
     <string name="netease_error_verify">NetEase quiere verificar este inicio de sesión. Abre la app NetEase Cloud Music y vuelve a intentarlo.</string>
@@ -1769,8 +1767,6 @@
     <string name="equalizer_curve_higher">Subir medios</string>
     <string name="equalizer_curve_lower">Bajar medios</string>
     <string name="equalizer_curve_reset">Restablecer tono</string>
-    <string name="glass_settings">Paneles de ajustes de cristal</string>
-    <string name="glass_settings_summary">Usar el fondo de cristal de las hojas en Ajustes y sus páginas.</string>
     <string name="connect_track_not_portable">Esta pista no se puede reproducir en %1$s</string>
     <string name="connect_now_playing_here">Reproduciendo localmente desde %1$s</string>
     <string name="connect_pair_title">¿Vincular con %1$s?</string>
@@ -1820,12 +1816,8 @@
     <string name="reset_taste_done">Gustos restablecidos. %1$d entradas del historial de YouTube eliminadas.</string>
     <string name="reset_taste_failed">Ciel olvidó tus gustos, pero no se pudo borrar el historial de YouTube. Comprueba la conexión e inténtalo de nuevo.</string>
     <string name="accent_multi">Multicolor</string>
-    <string name="live_motion">Fondo animado</string>
-    <string name="live_motion_subtitle">Lo que se mueve tras la bienvenida y las tarjetas de Replay</string>
-    <string name="live_motion_cobalt">Cobalto</string>
-    <string name="live_motion_lines">Líneas</string>
-    <string name="live_motion_ink">Tinta</string>
-    <string name="live_motion_ribbon">Cinta</string>
     <string name="persian">Persa</string>
-    <string name="live_motion_scanline">Líneas de barrido</string>
+    <string name="accent_multi_colors">Tus colores, de izquierda a derecha. Toca uno y elige su color abajo.</string>
+    <string name="accent_add_color">Añadir un color</string>
+    <string name="accent_remove_color">Quitar este color</string>
 </resources>

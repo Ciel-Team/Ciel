@@ -31,4 +31,3 @@ enum class LastPlayerScreen {
 enum class AccentStyle { SINGLE, GRADIENT, MESH, MULTI }
 
 /** The live backgrounds behind onboarding and the Replay cards, newest first. */
-enum class LiveMotion { RIBBON_GLOW, COBALT_LOUVRE, SINE_GLOW, INK_VIDEO, SCANLINE_RIBBONS }

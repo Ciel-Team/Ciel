@@ -1506,8 +1506,6 @@
     <string name="netease_uploading">Đang tải lên đám mây NetEase…</string>
     <string name="netease_in_cloud">Trong đám mây NetEase của bạn</string>
     <string name="netease_upload">Tải lên đám mây NetEase</string>
-    <string name="netease_features">Hiện tính năng NetEase</string>
-    <string name="netease_features_summary">Bảng xếp hạng và gợi ý hằng ngày của NetEase trên Trang chủ, scrobble và tải lên đám mây NetEase. Cần nguồn NetEase; gợi ý hằng ngày, scrobble và tải lên cần đăng nhập NetEase.</string>
     <string name="glass_tuning">Tinh chỉnh kính</string>
     <string name="glass_tuning_summary">Cài đặt sẵn, làm mờ, thấu kính và sắc màu</string>
     <string name="netease_error_verify">NetEase muốn xác minh lần đăng nhập này. Mở ứng dụng NetEase Cloud Music rồi thử lại.</string>
@@ -1687,8 +1685,6 @@
     <string name="equalizer_curve_higher">Tăng âm trung</string>
     <string name="equalizer_curve_lower">Giảm âm trung</string>
     <string name="equalizer_curve_reset">Đặt lại âm sắc</string>
-    <string name="glass_settings">Bảng cài đặt dạng kính</string>
-    <string name="glass_settings_summary">Dùng nền kính của các bảng cho Cài đặt và các trang con.</string>
     <string name="connect_track_not_portable">Không thể phát bài này trên %1$s</string>
     <string name="connect_now_playing_here">Đang phát cục bộ từ %1$s</string>
     <string name="connect_pair_title">Ghép nối với %1$s?</string>
@@ -1738,12 +1734,8 @@
     <string name="reset_taste_done">Đã đặt lại gu. Đã xóa %1$d mục lịch sử YouTube.</string>
     <string name="reset_taste_failed">Ciel đã quên gu của bạn nhưng không xóa được lịch sử YouTube. Kiểm tra kết nối rồi thử lại.</string>
     <string name="accent_multi">Nhiều màu</string>
-    <string name="live_motion">Nền động</string>
-    <string name="live_motion_subtitle">Thứ chuyển động phía sau màn hình chào và thẻ Replay</string>
-    <string name="live_motion_cobalt">Coban</string>
-    <string name="live_motion_lines">Đường</string>
-    <string name="live_motion_ink">Mực</string>
-    <string name="live_motion_ribbon">Dải lụa</string>
     <string name="persian">Tiếng Ba Tư</string>
-    <string name="live_motion_scanline">Đường quét</string>
+    <string name="accent_multi_colors">Màu của bạn, từ trái sang phải. Chạm vào một màu rồi chọn màu bên dưới.</string>
+    <string name="accent_add_color">Thêm màu</string>
+    <string name="accent_remove_color">Xóa màu này</string>
 </resources>

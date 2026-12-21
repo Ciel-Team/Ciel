@@ -1565,8 +1565,6 @@
     <string name="netease_uploading">正在上傳到網易雲端硬碟…</string>
     <string name="netease_in_cloud">已在你的網易雲端硬碟中</string>
     <string name="netease_upload">上傳到網易雲端硬碟</string>
-    <string name="netease_features">顯示網易雲音樂功能</string>
-    <string name="netease_features_summary">首頁的網易雲排行榜與每日推薦、網易雲聽歌紀錄與雲端上傳。需要啟用網易雲音樂來源；每日推薦、聽歌紀錄與上傳需要登入網易雲音樂。</string>
     <string name="glass_tuning">玻璃效果調整</string>
     <string name="glass_tuning_summary">預設、模糊、透鏡與色調</string>
     <string name="netease_error_verify">網易雲音樂需要驗證這次登入。請開啟網易雲音樂 App，然後再試一次。</string>
@@ -1744,8 +1742,6 @@
     <string name="equalizer_curve_higher">提高中頻</string>
     <string name="equalizer_curve_lower">降低中頻</string>
     <string name="equalizer_curve_reset">重設音調</string>
-    <string name="glass_settings">玻璃設定面板</string>
-    <string name="glass_settings_summary">在設定及其頁面中使用面板的玻璃背景。</string>
     <string name="connect_track_not_portable">此曲目無法在 %1$s 上播放</string>
     <string name="connect_now_playing_here">正在從 %1$s 本機播放</string>
     <string name="connect_pair_title">與 %1$s 配對？</string>
@@ -1797,12 +1793,8 @@
     <string name="reset_taste_done">已重設品味，刪除了 %1$d 筆 YouTube 記錄。</string>
     <string name="reset_taste_failed">Ciel 已忘記你的品味，但無法清除 YouTube 記錄。請檢查連線後再試一次。</string>
     <string name="accent_multi">多色</string>
-    <string name="live_motion">動態背景</string>
-    <string name="live_motion_subtitle">歡迎畫面與 Replay 卡片後方的動態</string>
-    <string name="live_motion_cobalt">鈷藍</string>
-    <string name="live_motion_lines">線條</string>
-    <string name="live_motion_ink">墨水</string>
-    <string name="live_motion_ribbon">緞帶</string>
     <string name="persian">波斯語</string>
-    <string name="live_motion_scanline">掃描線</string>
+    <string name="accent_multi_colors">你的顏色，從左到右。點一個，然後在下方選擇它的顏色。</string>
+    <string name="accent_add_color">新增顏色</string>
+    <string name="accent_remove_color">移除此顏色</string>
 </resources>

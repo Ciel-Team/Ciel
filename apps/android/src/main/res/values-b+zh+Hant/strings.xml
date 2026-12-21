@@ -1565,8 +1565,6 @@
     <string name="netease_uploading">正在上傳到網易雲端硬碟…</string>
     <string name="netease_in_cloud">已在你的網易雲端硬碟中</string>
     <string name="netease_upload">上傳到網易雲端硬碟</string>
-    <string name="netease_features">顯示網易雲音樂功能</string>
-    <string name="netease_features_summary">首頁的網易雲排行榜與每日推薦、網易雲聽歌紀錄與雲端上傳。需要啟用網易雲音樂來源；每日推薦、聽歌紀錄與上傳需要登入網易雲音樂。</string>
     <string name="glass_tuning">玻璃效果調整</string>
     <string name="glass_tuning_summary">預設、模糊、透鏡與色調</string>
     <string name="netease_error_verify">網易雲音樂需要驗證這次登入。請開啟網易雲音樂 App，然後再試一次。</string>

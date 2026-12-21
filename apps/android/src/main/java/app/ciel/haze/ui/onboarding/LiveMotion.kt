@@ -14,32 +14,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ciel.haze.data.settings.AppSettings
-import app.ciel.haze.data.settings.LiveMotion
-import app.ciel.haze.ui.theme.accentColor
 
-/**
- * The live background behind onboarding and the Replay cards, as picked under
- * Appearance → Live background. A new one is a [LiveMotion] entry, a shader below
- * and a label in the picker.
- */
+/** Ribbon Glow behind onboarding and the Replay cards; still under Reduce motion. Shaders need Android 13, so older phones keep the ink video. */
 @Composable
 fun LiveMotionBackground(
     modifier: Modifier = Modifier,
     fallbackColor: Color = Color(0xFF02040A),
     onFailure: () -> Unit = {},
 ) {
-    val motion by AppSettings.liveMotion.collectAsStateWithLifecycle()
-    val on by AppSettings.liveMotionOn.collectAsStateWithLifecycle()
     val still by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val shaderReady = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     when {
-        motion == LiveMotion.RIBBON_GLOW && shaderReady -> {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
             // The ribbon's violet half takes the accent once the user picks their own colour.
             val accent by AppSettings.accentColor.collectAsStateWithLifecycle()
             val tint = if (accent == AppSettings.DEFAULT_ACCENT) RIBBON_VIOLET else Color(accent)
@@ -47,24 +37,7 @@ fun LiveMotionBackground(
                 shader.setFloatUniform("C2", tint.red, tint.green, tint.blue)
             }
         }
-        motion == LiveMotion.COBALT_LOUVRE && shaderReady -> {
-            val glow = accentColor()
-            ShaderMotion(modifier, COBALT_LOUVRE, rate = -0.99f) { shader ->
-                shader.setFloatUniform("glow", glow.red, glow.green, glow.blue)
-            }
-        }
-        motion == LiveMotion.SINE_GLOW && shaderReady -> ShaderMotion(modifier, SINE_GLOW, rate = 0.6f)
-        motion == LiveMotion.SCANLINE_RIBBONS && shaderReady -> {
-            // Built once per size; a plain holder, so filling it doesn't redraw.
-            val field = remember { arrayOfNulls<Pair<Size, android.graphics.BitmapShader>>(1) }
-            ShaderMotion(modifier, ScanlineRibbons.SOURCE, rate = ScanlineRibbons.RATE) { shader ->
-                val made = field[0]?.takeIf { it.first == size }
-                    ?: (size to ScanlineRibbons.field(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))).also { field[0] = it }
-                shader.setInputBuffer("field", made.second)
-            }
-        }
-        // Shaders need Android 13; older phones keep the ink video.
-        !on || still -> Box(modifier.fillMaxSize().background(fallbackColor))
+        still -> Box(modifier.fillMaxSize().background(fallbackColor))
         else -> CielBackgroundVideo(modifier = modifier, fallbackColor = fallbackColor, onFailure = onFailure)
     }
 }
@@ -81,8 +54,7 @@ private fun ShaderMotion(
     extra: DrawScope.(RuntimeShader) -> Unit = {},
 ) {
     val reducedMotion by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val on by AppSettings.liveMotionOn.collectAsStateWithLifecycle()
-    val reduced = reducedMotion || !on
+    val reduced = reducedMotion
     val shader = remember(source) { RuntimeShader(source) }
     val brush = remember(shader) { ShaderBrush(shader) }
     val time = remember(source) { mutableFloatStateOf(0f) }
@@ -165,68 +137,5 @@ half4 main(float2 fragCoord) {
     col *= 1.0 - smoothstep(0.5, 1.6, length(pos)) * 0.07;
     col = BG + col * (1.0 - BG);
     return half4(half3(clamp(col, 0.0, 1.0)), 1.0);
-}
-"""
-
-/** Ported from "GLSL Sample027" by Yuki (codepen.io/yukiloz7/pen/yLgYpWM): three glowing sine lines, split by colour. */
-private const val SINE_GLOW = """
-uniform float2 resolution;
-uniform float time;
-const float xScale = 1.0;
-const float yScale = 0.5;
-const float distortion = 0.05;
-
-half4 main(float2 fragCoord) {
-    float2 p = (fragCoord * 2.0 - resolution) / min(resolution.x, resolution.y);
-    float d = length(p) * distortion;
-    float r = 0.05 / abs(p.y + sin((p.x * (1.0 + d) + time) * xScale) * yScale);
-    float g = 0.05 / abs(p.y + sin((p.x + time) * xScale) * yScale);
-    float b = 0.05 / abs(p.y + sin((p.x * (1.0 - d) + time) * xScale) * yScale);
-    return half4(half3(clamp(float3(r, g, b), 0.0, 1.0)), 1.0);
-}
-"""
-
-/**
- * Cobalt Louvre (Originkit): a twisting ribbon of light behind horizontal fluted glass.
- * Preset: 12 twists, full-width ribbon, 10 slats; glow is the accent colour.
- * Dropped: the pointer highlight (no hover on a phone) and the vertical layout.
- */
-private const val COBALT_LOUVRE = """
-uniform float2 resolution;
-uniform float time;
-uniform float3 glow;
-const float TAU = 6.28318530718;
-const float TWISTS = 12.0;
-const float WIDTH = 1.0;
-const float SLATS = 10.0;
-const float GROOVE = 0.4;
-const float REFRACT = 0.15;
-const float MAGNIFY = 0.45;
-const float INTENSITY = 4.42;
-const float CENTER = 0.51;
-const float SPREAD = 0.44;
-const float EDGE_SOFTNESS = 0.26;
-const float GROOVE_WIDTH = 0.045;
-
-half4 main(float2 fragCoord) {
-    float2 uv = fragCoord / resolution;
-    float s = uv.y * SLATS;
-    float slatUV = fract(s) - 0.5;
-    float2 p = uv;
-    p.x += slatUV * slatUV * sign(slatUV) * REFRACT;
-    p.y = mix(uv.y, (floor(s) + 0.5) / SLATS, MAGNIFY);
-    float lx = (fract(clamp(p.x, 0.0, 0.999999)) - 0.5) * 2.0;
-    float c = cos(TWISTS * TAU * p.y + time);
-    float d1 = lx - WIDTH * c;
-    float d2 = lx + WIDTH * c;
-    float t2 = EDGE_SOFTNESS * EDGE_SOFTNESS;
-    float density = exp(-d1 * d1 / t2) + exp(-d2 * d2 / t2);
-    float e = (uv.y - CENTER) / SPREAD;
-    float env = exp(-e * e);
-    float lens = sqrt(max(cos(3.14159265 * slatUV), 0.0));
-    float3 lit = float3(1.0) - exp(-glow * density * env * lens * INTENSITY);
-    float rim = smoothstep(0.5 - GROOVE_WIDTH, 0.5, abs(slatUV));
-    lit *= mix(1.0, 1.0 - rim, GROOVE);
-    return half4(half3(clamp(lit, 0.0, 1.0)), 1.0);
 }
 """

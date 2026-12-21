@@ -59,8 +59,6 @@ object CustomizationSchema {
         choice("app_font", ap, "DEFAULT", listOf("DEFAULT", "LEGACY"))
         choice("player_theme", ap, "DEFAULT", listOf("DEFAULT", "LEGACY", "SIMPLE"))
         choice("accent_style", ap, "GRADIENT", listOf("SINGLE", "GRADIENT", "MESH", "MULTI"))
-        bool("live_motion_on", ap, true)
-        choice("live_motion", ap, "RIBBON_GLOW", listOf("RIBBON_GLOW", "COBALT_LOUVRE", "SINE_GLOW", "INK_VIDEO", "SCANLINE_RIBBONS"))
         text("accent_color", ap, "#2B45D8", 7)
         listOf("hide_volume_bar", "hide_player_handle", "mini_player_previous", "hide_status_bar_in_player", "hide_song_status", "square_video_thumbnails",
             "disable_blend_effects", "progressive_blur", "disable_artist_video",
@@ -82,7 +80,7 @@ object CustomizationSchema {
         choice("tv_player_style", ap, "DEFAULT", listOf("DEFAULT", "AMOLED"), TV)
 
         listOf("show_nerd_stats", "show_listen_together_button", "show_queue_history", "swipe_to_play_next", "hide_recents",
-            "hide_home_videos", "hide_top_picks", "home_speed_dial", "netease_features", "karaoke_feature", "hide_home_chips",
+            "hide_home_videos", "hide_top_picks", "home_speed_dial", "karaoke_feature", "hide_home_chips",
             "hide_home_moods", "show_cache_folder",
         ).forEach { bool(it, la, false, if (it == "show_nerd_stats") PHONE_WEB else PHONE) }
         bool("show_best_part", la, true)
@@ -162,7 +160,7 @@ object CustomizationSchema {
     }
 
     private val ALSO_ON_TV = setOf(
-        "animated_canvas", "show_nerd_stats", "netease_features", "crossfade_seconds", "smart_fade_enabled", "skip_silence",
+        "animated_canvas", "show_nerd_stats", "crossfade_seconds", "smart_fade_enabled", "skip_silence",
         "prefer_usb_dac", "spatial_audio", "equalizer_enabled", "equalizer_bands", "loudness_normalization", "autoplay",
         "repeat_mode", "synced_lyrics", "prioritize_syllable_sync", "lyrics_sources", "lyrics_source_order", "discord_rpc_enabled",
     )

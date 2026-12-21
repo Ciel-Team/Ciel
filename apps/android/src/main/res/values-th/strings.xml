@@ -1571,8 +1571,6 @@
     <string name="netease_uploading">กำลังอัปโหลดไปยังคลาวด์ NetEase…</string>
     <string name="netease_in_cloud">อยู่ในคลาวด์ NetEase ของคุณ</string>
     <string name="netease_upload">อัปโหลดไปยังคลาวด์ NetEase</string>
-    <string name="netease_features">แสดงฟีเจอร์ NetEase</string>
-    <string name="netease_features_summary">ชาร์ตและเพลงแนะนำประจำวันของ NetEase ในหน้าแรก การสครอบเบิลและอัปโหลดไปยังคลาวด์ของ NetEase ต้องใช้แหล่ง NetEase ส่วนเพลงแนะนำประจำวัน การสครอบเบิล และการอัปโหลดต้องลงชื่อเข้าใช้ NetEase</string>
     <string name="glass_tuning">ปรับแต่งกระจก</string>
     <string name="glass_tuning_summary">ค่าที่ตั้งไว้ เบลอ เลนส์ และโทนสี</string>
     <string name="netease_error_verify">NetEase ต้องการยืนยันการลงชื่อเข้าใช้นี้ เปิดแอป NetEase Cloud Music แล้วลองอีกครั้ง</string>
@@ -1752,8 +1750,6 @@
     <string name="equalizer_curve_higher">เพิ่มเสียงกลาง</string>
     <string name="equalizer_curve_lower">ลดเสียงกลาง</string>
     <string name="equalizer_curve_reset">รีเซ็ตโทนเสียง</string>
-    <string name="glass_settings">แผงการตั้งค่าแบบกระจก</string>
-    <string name="glass_settings_summary">ใช้พื้นหลังกระจกของแผ่นในหน้าการตั้งค่าและหน้าย่อย</string>
     <string name="connect_track_not_portable">ไม่สามารถเล่นแทร็กนี้บน %1$s</string>
     <string name="connect_now_playing_here">กำลังเล่นในเครื่องจาก %1$s</string>
     <string name="connect_pair_title">จับคู่กับ %1$s หรือไม่</string>
@@ -1803,12 +1799,8 @@
     <string name="reset_taste_done">รีเซ็ตรสนิยมแล้ว ลบประวัติ YouTube %1$d รายการ</string>
     <string name="reset_taste_failed">Ciel ลืมรสนิยมของคุณแล้ว แต่ล้างประวัติ YouTube ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="accent_multi">หลายสี</string>
-    <string name="live_motion">พื้นหลังเคลื่อนไหว</string>
-    <string name="live_motion_subtitle">สิ่งที่เคลื่อนไหวด้านหลังหน้าเริ่มต้นและการ์ด Replay</string>
-    <string name="live_motion_cobalt">โคบอลต์</string>
-    <string name="live_motion_lines">เส้น</string>
-    <string name="live_motion_ink">หมึก</string>
-    <string name="live_motion_ribbon">ริบบิ้น</string>
     <string name="persian">ภาษาเปอร์เซีย</string>
-    <string name="live_motion_scanline">เส้นสแกน</string>
+    <string name="accent_multi_colors">สีของคุณ จากซ้ายไปขวา แตะหนึ่งสี แล้วเลือกสีด้านล่าง</string>
+    <string name="accent_add_color">เพิ่มสี</string>
+    <string name="accent_remove_color">ลบสีนี้</string>
 </resources>

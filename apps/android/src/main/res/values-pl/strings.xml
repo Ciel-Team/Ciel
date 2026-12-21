@@ -1649,8 +1649,6 @@
     <string name="netease_uploading">Przesyłanie do chmury NetEase…</string>
     <string name="netease_in_cloud">W Twojej chmurze NetEase</string>
     <string name="netease_upload">Prześlij do chmury NetEase</string>
-    <string name="netease_features">Pokaż funkcje NetEase</string>
-    <string name="netease_features_summary">Listy przebojów i wybór dnia NetEase na ekranie głównym, scrobbling NetEase i przesyłanie do chmury. Wymaga źródła NetEase; wybór dnia, scrobbling i przesyłanie wymagają logowania do NetEase.</string>
     <string name="glass_tuning">Strojenie szkła</string>
     <string name="glass_tuning_summary">Ustawienia wstępne, rozmycie, soczewka i odcień</string>
     <string name="netease_error_verify">NetEase chce zweryfikować to logowanie. Otwórz aplikację NetEase Cloud Music i spróbuj ponownie.</string>
@@ -1830,8 +1828,6 @@
     <string name="equalizer_curve_higher">Podnieś średnie tony</string>
     <string name="equalizer_curve_lower">Obniż średnie tony</string>
     <string name="equalizer_curve_reset">Resetuj barwę</string>
-    <string name="glass_settings">Szklane panele ustawień</string>
-    <string name="glass_settings_summary">Użyj szklanego tła arkuszy w ustawieniach i ich podstronach.</string>
     <string name="connect_track_not_portable">Tego utworu nie można odtworzyć na %1$s</string>
     <string name="connect_now_playing_here">Odtwarzanie lokalne z %1$s</string>
     <string name="connect_pair_title">Sparować z %1$s?</string>
@@ -1881,12 +1877,8 @@
     <string name="reset_taste_done">Gust zresetowany. Usunięto %1$d wpisów historii YouTube.</string>
     <string name="reset_taste_failed">Ciel zapomniał twój gust, ale nie udało się wyczyścić historii YouTube. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="accent_multi">Wielobarwny</string>
-    <string name="live_motion">Animowane tło</string>
-    <string name="live_motion_subtitle">Co porusza się za ekranem startowym i kartami Replay</string>
-    <string name="live_motion_cobalt">Kobalt</string>
-    <string name="live_motion_lines">Linie</string>
-    <string name="live_motion_ink">Atrament</string>
-    <string name="live_motion_ribbon">Wstęga</string>
     <string name="persian">Perski</string>
-    <string name="live_motion_scanline">Linie skanowania</string>
+    <string name="accent_multi_colors">Twoje kolory, od lewej do prawej. Stuknij jeden, a potem wybierz jego kolor poniżej.</string>
+    <string name="accent_add_color">Dodaj kolor</string>
+    <string name="accent_remove_color">Usuń ten kolor</string>
 </resources>

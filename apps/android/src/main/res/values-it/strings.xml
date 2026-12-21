@@ -1555,8 +1555,6 @@
     <string name="netease_uploading">Caricamento sul cloud NetEase…</string>
     <string name="netease_in_cloud">Nel tuo cloud NetEase</string>
     <string name="netease_upload">Carica sul cloud NetEase</string>
-    <string name="netease_features">Mostra funzioni NetEase</string>
-    <string name="netease_features_summary">Classifiche e scelte del giorno NetEase nella Home, scrobbling NetEase e caricamento sul cloud. Richiede la sorgente NetEase; scelte del giorno, scrobbling e caricamento richiedono l\'accesso a NetEase.</string>
     <string name="glass_tuning">Regolazione del vetro</string>
     <string name="glass_tuning_summary">Preimpostazioni, sfocatura, lente e tinta</string>
     <string name="netease_error_verify">NetEase vuole verificare questo accesso. Apri l\'app NetEase Cloud Music, poi riprova.</string>
@@ -1736,8 +1734,6 @@
     <string name="equalizer_curve_higher">Alza i medi</string>
     <string name="equalizer_curve_lower">Abbassa i medi</string>
     <string name="equalizer_curve_reset">Reimposta tono</string>
-    <string name="glass_settings">Pannelli impostazioni in vetro</string>
-    <string name="glass_settings_summary">Usa lo sfondo in vetro dei fogli per le impostazioni e le relative pagine.</string>
     <string name="connect_track_not_portable">Questo brano non può essere riprodotto su %1$s</string>
     <string name="connect_now_playing_here">Riproduzione locale da %1$s</string>
     <string name="connect_pair_title">Associare a %1$s?</string>
@@ -1787,12 +1783,8 @@
     <string name="reset_taste_done">Gusti azzerati. %1$d voci della cronologia YouTube rimosse.</string>
     <string name="reset_taste_failed">Ciel ha dimenticato i tuoi gusti, ma la cronologia YouTube non è stata cancellata. Controlla la connessione e riprova.</string>
     <string name="accent_multi">Multicolore</string>
-    <string name="live_motion">Sfondo animato</string>
-    <string name="live_motion_subtitle">Cosa si muove dietro la schermata iniziale e le schede Replay</string>
-    <string name="live_motion_cobalt">Cobalto</string>
-    <string name="live_motion_lines">Linee</string>
-    <string name="live_motion_ink">Inchiostro</string>
-    <string name="live_motion_ribbon">Nastro</string>
     <string name="persian">Persiano</string>
-    <string name="live_motion_scanline">Scanline</string>
+    <string name="accent_multi_colors">I tuoi colori, da sinistra a destra. Toccane uno, poi scegli il suo colore qui sotto.</string>
+    <string name="accent_add_color">Aggiungi un colore</string>
+    <string name="accent_remove_color">Rimuovi questo colore</string>
 </resources>

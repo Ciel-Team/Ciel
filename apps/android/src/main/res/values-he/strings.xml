@@ -1621,8 +1621,6 @@
     <string name="netease_uploading">מעלה לענן של NetEase…</string>
     <string name="netease_in_cloud">בענן NetEase שלך</string>
     <string name="netease_upload">העלאה לענן של NetEase</string>
-    <string name="netease_features">הצגת תכונות NetEase</string>
-    <string name="netease_features_summary">מצעדים ובחירות יומיות של NetEase בדף הבית, scrobbling והעלאה לענן של NetEase. נדרש מקור NetEase; בחירות יומיות, scrobbling והעלאה דורשים התחברות ל-NetEase.</string>
     <string name="glass_tuning">כוונון זכוכית</string>
     <string name="glass_tuning_summary">הגדרות קבועות, טשטוש, עדשה וגוון</string>
     <string name="netease_error_verify">NetEase רוצה לאמת את ההתחברות. יש לפתוח את אפליקציית NetEase Cloud Music ולנסות שוב.</string>
@@ -1802,8 +1800,6 @@
     <string name="equalizer_curve_higher">הגברת תדרי אמצע</string>
     <string name="equalizer_curve_lower">הנמכת תדרי אמצע</string>
     <string name="equalizer_curve_reset">איפוס הצליל</string>
-    <string name="glass_settings">חלוניות הגדרות מזכוכית</string>
-    <string name="glass_settings_summary">שימוש ברקע הזכוכית של החלוניות בהגדרות ובעמודים שלהן.</string>
     <string name="connect_track_not_portable">לא ניתן לנגן את הרצועה ב־%1$s</string>
     <string name="connect_now_playing_here">מתנגן מקומית מתוך %1$s</string>
     <string name="connect_pair_title">לשייך ל־%1$s?</string>
@@ -1853,12 +1849,8 @@
     <string name="reset_taste_done">הטעם אופס. %1$d רשומות היסטוריה ב-YouTube נמחקו.</string>
     <string name="reset_taste_failed">Ciel שכחה את הטעם שלך, אבל לא ניתן היה למחוק את היסטוריית YouTube. בדוק חיבור ונסה שוב.</string>
     <string name="accent_multi">צבעוני</string>
-    <string name="live_motion">רקע חי</string>
-    <string name="live_motion_subtitle">מה שזז מאחורי מסך הפתיחה וכרטיסי Replay</string>
-    <string name="live_motion_cobalt">קובלט</string>
-    <string name="live_motion_lines">קווים</string>
-    <string name="live_motion_ink">דיו</string>
-    <string name="live_motion_ribbon">סרט</string>
     <string name="persian">פרסית</string>
-    <string name="live_motion_scanline">סריקה</string>
+    <string name="accent_multi_colors">הצבעים שלך, משמאל לימין. הקש על אחד ובחר את צבעו למטה.</string>
+    <string name="accent_add_color">הוספת צבע</string>
+    <string name="accent_remove_color">הסרת הצבע הזה</string>
 </resources>

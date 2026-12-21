@@ -66,9 +66,7 @@ import app.ciel.haze.ui.components.IosSwitch
 import app.ciel.haze.ui.components.CielSlider
 import app.ciel.haze.ui.components.AudioLabDialog
 import app.ciel.haze.ui.components.GlassTuningDialog
-import app.ciel.haze.ui.components.LocalSettingsGlassBackdrop
 import app.ciel.haze.ui.components.liquidGlass
-import app.ciel.haze.data.settings.GlassMaterial
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -285,7 +283,6 @@ fun SettingsScreen(
     val hideHomeVideos by AppSettings.hideHomeVideos.collectAsStateWithLifecycle()
     val hideTopPicks by AppSettings.hideTopPicks.collectAsStateWithLifecycle()
     val homeSpeedDial by AppSettings.homeSpeedDial.collectAsStateWithLifecycle()
-    val neteaseFeatures by AppSettings.neteaseFeatures.collectAsStateWithLifecycle()
     val hideHomeChips by AppSettings.hideHomeChips.collectAsStateWithLifecycle()
     val hideHomeMoods by AppSettings.hideHomeMoods.collectAsStateWithLifecycle()
     val smartVersionAlignment by AppSettings.smartVersionAlignment.collectAsStateWithLifecycle()
@@ -1324,18 +1321,6 @@ fun SettingsScreen(
                     onClick = { AppSettings.setReduceDynamicBlur(!reduceDynamicBlur) },
                 )
             }
-            val neteaseFeaturesTitle = stringResource(R.string.netease_features)
-            row(neteaseFeaturesTitle, "netease", "163", "charts", "daily", "scrobble", "cloud", "upload") {
-                SettingsRow(
-                    icon = SfIcons.Cloud,
-                    title = neteaseFeaturesTitle,
-                    subtitle = stringResource(R.string.netease_features_summary),
-                    trailing = {
-                        IosSwitch(checked = neteaseFeatures, onCheckedChange = AppSettings::setNeteaseFeatures)
-                    },
-                    onClick = { AppSettings.setNeteaseFeatures(!neteaseFeatures) },
-                )
-            }
             val homeStudioTitle = stringResource(R.string.home_studio_button)
             row(homeStudioTitle, "studio", "playlist", "home", "button", "ai") {
                 val on by AppSettings.homeStudioButton.collectAsStateWithLifecycle()
@@ -1402,16 +1387,6 @@ fun SettingsScreen(
                 )
             }
             if (liquidGlass && liquidGlassSupported) {
-                val glassSettingsTitle = stringResource(R.string.glass_settings)
-                row(glassSettingsTitle, "glass", "settings", "sheet", "backdrop", divided = false) {
-                    val on by AppSettings.glassSettings.collectAsStateWithLifecycle()
-                    SettingsSubRow(
-                        title = glassSettingsTitle,
-                        subtitle = stringResource(R.string.glass_settings_summary),
-                        checked = on,
-                        onCheckedChange = AppSettings::setGlassSettings,
-                    )
-                }
                 val glassPerformanceTitle = stringResource(R.string.glass_performance)
                 row(glassPerformanceTitle, "glass", "performance", "refraction", "frosted", "lag", divided = false) {
                     SettingsSubRow(
@@ -1493,32 +1468,6 @@ fun SettingsScreen(
                     onClick = { AppSettings.setShowTotalDuration(!showTotalDuration) },
                 )
             }
-            val liveMotionTitle = stringResource(R.string.live_motion)
-            row(liveMotionTitle, "live", "motion", "background", "animation", "onboarding", "replay", "cobalt", "ribbon", "scanline") {
-                val liveMotion by AppSettings.liveMotion.collectAsStateWithLifecycle()
-                val liveMotionOn by AppSettings.liveMotionOn.collectAsStateWithLifecycle()
-                SettingsRow(
-                    icon = SfIcons.Gradient,
-                    title = liveMotionTitle,
-                    subtitle = stringResource(R.string.live_motion_subtitle),
-                    trailing = {
-                        IosSwitch(checked = liveMotionOn, onCheckedChange = AppSettings::setLiveMotionOn)
-                    },
-                    onClick = { AppSettings.setLiveMotionOn(!liveMotionOn) },
-                )
-                SegmentedControl(
-                    options = listOf(
-                        stringResource(R.string.live_motion_ribbon),
-                        stringResource(R.string.live_motion_cobalt),
-                        stringResource(R.string.live_motion_lines),
-                        stringResource(R.string.live_motion_ink),
-                        stringResource(R.string.live_motion_scanline),
-                    ),
-                    selectedIndex = app.ciel.haze.data.settings.LiveMotion.entries.indexOf(liveMotion),
-                    onSelect = { AppSettings.setLiveMotion(app.ciel.haze.data.settings.LiveMotion.entries[it]) },
-                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 12.dp),
-                )
-            }
             val accentTitle = stringResource(R.string.accent_style)
             row(accentTitle, "accent", "colour", "color", "gradient", "mesh", "single", "ink") {
                 val accentStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
@@ -1539,27 +1488,74 @@ fun SettingsScreen(
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 12.dp),
                 )
                 val picked by AppSettings.accentColor.collectAsStateWithLifecycle()
+                // Under Multi the colours below change the one picked of your own, not the accent.
+                val multi by AppSettings.multiAccent.collectAsStateWithLifecycle()
+                var slot by remember { mutableIntStateOf(0) }
+                val editingMulti = accentStyle == AccentStyle.MULTI
+                val at = slot.coerceIn(multi.indices)
+                val current = if (editingMulti) multi[at] else picked
+                val choose: (Int) -> Unit = { color ->
+                    if (editingMulti) AppSettings.setMultiAccent(multi.toMutableList().also { it[at] = color })
+                    else AppSettings.setAccentColor(color)
+                }
+                if (editingMulti) {
+                    Text(
+                        stringResource(R.string.accent_multi_colors),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 8.dp),
+                    )
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        multi.forEachIndexed { i, color ->
+                            val on = i == at
+                            Box(
+                                Modifier
+                                    .weight(1f, fill = false)
+                                    .size(26.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(color))
+                                    .then(if (on) Modifier.border(3.dp, MaterialTheme.colorScheme.onBackground, CircleShape) else Modifier)
+                                    .clickable { slot = i }
+                                    .semantics { selected = on },
+                            )
+                        }
+                        if (multi.size < 10) {
+                            IconButton(onClick = { AppSettings.setMultiAccent(multi + multi[at]); slot = multi.size }, modifier = Modifier.size(30.dp)) {
+                                Icon(SfIcons.Add, contentDescription = stringResource(R.string.accent_add_color), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                        if (multi.size > 2) {
+                            IconButton(onClick = { AppSettings.setMultiAccent(multi.filterIndexed { i, _ -> i != at }); slot = (at - 1).coerceAtLeast(0) }, modifier = Modifier.size(30.dp)) {
+                                Icon(SfIcons.Trash, contentDescription = stringResource(R.string.accent_remove_color), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    }
+                }
                 app.ciel.haze.ui.theme.AccentChoices.chunked(6).forEach { line ->
                     Row(
                         Modifier.fillMaxWidth().padding(start = ROW_INSET, end = ROW_INSET, bottom = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         line.forEach { choice ->
-                            val on = choice == picked
+                            val on = choice == current
                             Box(
                                 Modifier
                                     .size(36.dp)
                                     .clip(CircleShape)
                                     .background(Color(choice))
                                     .then(if (on) Modifier.border(3.dp, MaterialTheme.colorScheme.onBackground, CircleShape) else Modifier)
-                                    .clickable { AppSettings.setAccentColor(choice) }
+                                    .clickable { choose(choice) }
                                     .semantics { selected = on },
                             )
                         }
                     }
                 }
                 // Any colour by its code: applied as soon as six hex digits are typed.
-                var hex by remember(picked) { mutableStateOf(String.format("#%06X", picked and 0xFFFFFF)) }
+                var hex by remember(current) { mutableStateOf(String.format("#%06X", current and 0xFFFFFF)) }
                 Row(
                     Modifier.fillMaxWidth().padding(start = ROW_INSET, end = ROW_INSET, bottom = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1575,7 +1571,7 @@ fun SettingsScreen(
                         onValueChange = { typed ->
                             hex = typed.take(7)
                             Regex("#?([0-9A-Fa-f]{6})").matchEntire(hex)?.let {
-                                AppSettings.setAccentColor(0xFF000000.toInt() or it.groupValues[1].toInt(16))
+                                choose(0xFF000000.toInt() or it.groupValues[1].toInt(16))
                             }
                         },
                         singleLine = true,
@@ -3081,7 +3077,6 @@ internal fun SettingsGroup(
     topSpacing: Dp = 26.dp,
     content: @Composable () -> Unit,
 ) {
-    val glassBackdrop = LocalSettingsGlassBackdrop.current
     if (header != null) {
         Text(
             text = header.uppercase(Locale.ROOT),
@@ -3101,14 +3096,8 @@ internal fun SettingsGroup(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
-            .then(
-                if (glassBackdrop != null) {
-                    Modifier.liquidGlass(GroupShape, material = GlassMaterial.Sheet, backdropOverride = glassBackdrop)
-                        .clip(GroupShape)
-                } else {
-                    Modifier.clip(GroupShape).background(MaterialTheme.colorScheme.surfaceVariant)
-                },
-            ),
+            .clip(GroupShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
         content()
     }

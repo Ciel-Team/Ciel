@@ -1591,8 +1591,6 @@
     <string name="netease_uploading">Wird in die NetEase-Cloud hochgeladen…</string>
     <string name="netease_in_cloud">In deiner NetEase-Cloud</string>
     <string name="netease_upload">In die NetEase-Cloud hochladen</string>
-    <string name="netease_features">NetEase-Funktionen anzeigen</string>
-    <string name="netease_features_summary">NetEase-Charts und Tagestipps auf der Startseite, NetEase-Scrobbling und Cloud-Upload. Benötigt die NetEase-Quelle; Tagestipps, Scrobbling und Upload benötigen eine NetEase-Anmeldung.</string>
     <string name="glass_tuning">Glas-Feinabstimmung</string>
     <string name="glass_tuning_summary">Voreinstellungen, Unschärfe, Linse und Tönung</string>
     <string name="netease_error_verify">NetEase möchte diese Anmeldung bestätigen. Öffne die NetEase-Cloud-Music-App und versuche es dann erneut.</string>
@@ -1772,8 +1770,6 @@
     <string name="equalizer_curve_higher">Mitten anheben</string>
     <string name="equalizer_curve_lower">Mitten absenken</string>
     <string name="equalizer_curve_reset">Klang zurücksetzen</string>
-    <string name="glass_settings">Glasflächen in den Einstellungen</string>
-    <string name="glass_settings_summary">Glas-Hintergrund der Blätter für Einstellungen und ihre Seiten verwenden.</string>
     <string name="connect_track_not_portable">Dieser Titel kann auf %1$s nicht abgespielt werden</string>
     <string name="connect_now_playing_here">Lokale Wiedergabe von %1$s</string>
     <string name="connect_pair_title">Mit %1$s koppeln?</string>
@@ -1823,12 +1819,8 @@
     <string name="reset_taste_done">Musikgeschmack zurückgesetzt. %1$d YouTube-Verlaufseinträge entfernt.</string>
     <string name="reset_taste_failed">Ciel hat deinen Geschmack vergessen, aber der YouTube-Verlauf ließ sich nicht löschen. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="accent_multi">Bunt</string>
-    <string name="live_motion">Live-Hintergrund</string>
-    <string name="live_motion_subtitle">Was sich hinter dem Start und den Replay-Karten bewegt</string>
-    <string name="live_motion_cobalt">Kobalt</string>
-    <string name="live_motion_lines">Linien</string>
-    <string name="live_motion_ink">Tinte</string>
-    <string name="live_motion_ribbon">Band</string>
     <string name="persian">Persisch</string>
-    <string name="live_motion_scanline">Scanlines</string>
+    <string name="accent_multi_colors">Deine Farben, von links nach rechts. Tippe eine an und wähle unten ihre Farbe.</string>
+    <string name="accent_add_color">Farbe hinzufügen</string>
+    <string name="accent_remove_color">Diese Farbe entfernen</string>
 </resources>
