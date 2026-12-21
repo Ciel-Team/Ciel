@@ -61,4 +61,4 @@ Run the JVM and Android unit tests with
 
 ## License
 
-Ciel is distributed under the [GNU GPL version 3](LICENSE). See [THIRD_PARTY](THIRD_PARTY) for notices and component licenses.
+Ciel is distributed under the [GNU GPL version 3](LICENSE). See [third_party.md](third_party.md) for notices and component licenses.
