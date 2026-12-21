@@ -51,6 +51,49 @@ class PlaylistIntelligenceTest {
         assertTrue("energy" !in b.moods)
     }
 
+    @Test fun unrecognisedActivityIsStillSearched() {
+        val b = RuleIntentParser.parse("songs for night bike riding")
+        assertTrue(QueryPlanner.plan(b).any { it.kind == QueryKind.PLAYLISTS && it.text == "songs for night bike riding" })
+    }
+
+    @Test fun energyReadsThePromptAsAWhole() {
+        fun energy(prompt: String) = Lexicon.energyOf(RuleIntentParser.parse(prompt).moods)!!
+        val drive = energy("night drive")
+        val relaxing = energy("late-night relaxing music")
+        val riding = energy("songs for night bike riding")
+        assertEquals(0.45f, drive, 0.001f)
+        assertTrue(relaxing < 0.25f, "late-night relaxing = $relaxing")
+        assertTrue(riding > 0.55f, "night bike riding = $riding")
+        assertTrue("bike riding" in RuleIntentParser.parse("songs for night bike riding").moods)
+    }
+
+    @Test fun promptSearchFillsAboutSeventyPercent() {
+        val brief = PlaylistBrief(prompt = "songs for night bike riding", title = "t", songCount = 20)
+        val promptQuery = DiscoveryQuery(brief.prompt, QueryKind.PLAYLISTS, null, 1f, fullPrompt = true)
+        val keyword = DiscoveryQuery("night", QueryKind.PLAYLISTS, null, 1f)
+        // Keyword songs rank higher on their own, so only the split keeps the prompt songs in.
+        val keywordSongs = (0 until 30).map { Candidate(song("k$it", "Keyword $it", "KA$it"), mutableListOf(Hit(keyword, it, "fake"))) }
+        fun pick(promptCount: Int): List<DraftTrack> {
+            val promptSongs = (0 until promptCount).map { Candidate(song("p$it", "Prompt $it", "PA$it"), mutableListOf(Hit(promptQuery, 20 + it, "fake"))) }
+            return PlaylistRanker.select(brief, keywordSongs + promptSongs, TasteSnapshot.EMPTY, null, emptyMap(), emptyList(), emptySet())
+        }
+        val full = pick(30)
+        assertEquals(20, full.size)
+        assertEquals(6, full.count { it.song.videoId.startsWith("k") })
+        val dry = pick(5)
+        assertEquals(20, dry.size)
+        assertEquals(5, dry.count { it.song.videoId.startsWith("p") })
+    }
+
+    @Test fun fanUploadsAreSpotted() {
+        assertTrue(PlaylistRanker.isReupload(song("a", "Kylie Minogue - Can't Get You Out of My Head", "music_hiker")))
+        assertTrue(PlaylistRanker.isReupload(song("b", "Linkin Park – In The End (Mellen Gi)", "Crikex")))
+        assertFalse(PlaylistRanker.isReupload(song("c", "Linkin Park - In The End", "Linkin Park")))
+        assertFalse(PlaylistRanker.isReupload(song("d", "Oh Wonder - Lose It", "OhWonderVEVO")))
+        assertFalse(PlaylistRanker.isReupload(song("e", "Bad At Love", "Halsey")))
+        assertFalse(PlaylistRanker.isReupload(song("f", "Beyoncé - Halo", "Beyonce")))
+    }
+
     @Test fun songSearchesLeaveMoodsOut() {
         val b = RuleIntentParser.parse("20 songs for a rainy night, alternative rnb and uk garage")
         assertTrue("alternative rnb" in b.genres, b.genres.toString())
