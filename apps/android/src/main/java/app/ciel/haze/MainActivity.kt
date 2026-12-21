@@ -2,6 +2,7 @@
 
 package app.ciel.haze
 
+import app.ciel.haze.ui.followReduceMotion
 import app.ciel.haze.ui.icons.Glyphs
 import app.ciel.haze.ui.components.LocalSheetBackdrop
 import app.ciel.haze.ui.components.SettingsGlassBackdrop
@@ -475,6 +476,7 @@ class MainActivity : AppCompatActivity() {
         AppIcon.ensureOne(applicationContext)
         MusicLink.consume(intent)
         val playIntro = savedInstanceState == null && intent?.hasCategory(Intent.CATEGORY_LAUNCHER) == true
+        followReduceMotion()
         setContent {
             var showIntro by rememberSaveable { mutableStateOf(playIntro) }
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()

@@ -34,6 +34,7 @@ fun LiveMotionBackground(
 ) {
     val motion by AppSettings.liveMotion.collectAsStateWithLifecycle()
     val on by AppSettings.liveMotionOn.collectAsStateWithLifecycle()
+    val still by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val shaderReady = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     when {
         motion == LiveMotion.RIBBON_GLOW && shaderReady -> ShaderMotion(modifier, RIBBON_GLOW, rate = 1f)
@@ -45,7 +46,7 @@ fun LiveMotionBackground(
         }
         motion == LiveMotion.SINE_GLOW && shaderReady -> ShaderMotion(modifier, SINE_GLOW, rate = 0.6f)
         // Shaders need Android 13; older phones keep the ink video.
-        !on -> Box(modifier.fillMaxSize().background(fallbackColor))
+        !on || still -> Box(modifier.fillMaxSize().background(fallbackColor))
         else -> CielBackgroundVideo(modifier = modifier, fallbackColor = fallbackColor, onFailure = onFailure)
     }
 }
