@@ -822,7 +822,26 @@ private fun CielApp(
     }
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
-    val exploreState by viewModel.explore.collectAsStateWithLifecycle()
+    val exploreFeed by viewModel.explore.collectAsStateWithLifecycle()
+    // NetEase charts join the YouTube categories: Home chips, Search's grid and Explore's list.
+    val neteaseHome = app.ciel.haze.data.netease.rememberNeteaseHome()
+    val neteaseChartsTitle = stringResource(R.string.netease_charts)
+    val neteaseCategories = remember(neteaseHome.charts) {
+        neteaseHome.charts.map {
+            app.ciel.haze.data.model.MoodGenre(
+                title = it.name,
+                browseId = app.ciel.haze.data.netease.NETEASE_CHART_PREFIX + it.id,
+                params = null,
+                thumbnailUrl = it.coverUrl,
+                stripeColor = 0xFFE0313F,
+            )
+        }
+    }
+    val exploreState = remember(exploreFeed, neteaseCategories) {
+        val feed = exploreFeed
+        if (neteaseCategories.isEmpty() || feed !is UiState.Success) feed
+        else UiState.Success(feed.data + app.ciel.haze.data.model.MoodGenreSection(neteaseChartsTitle, neteaseCategories))
+    }
     val exploreReleases by viewModel.exploreReleases.collectAsStateWithLifecycle()
     val recentStations by viewModel.recentStations.collectAsStateWithLifecycle()
     val mixesState by viewModel.mixes.collectAsStateWithLifecycle()
@@ -3149,11 +3168,16 @@ private fun CielApp(
                                 contentPadding = listPadding,
                                 onLoadMore = if (selectedHomeChip != null) viewModel::loadMoreHomeChip else viewModel::loadMoreHome,
                                 loadingMore = if (selectedHomeChip != null) homeChipLoadingMore else homeLoadingMore,
-                                chips = homeChips,
+                                chips = homeChips + neteaseCategories.map { app.ciel.haze.data.model.HomeChip(it.title, it.browseId) },
                                 selectedChip = selectedHomeChip,
                                 onChipSelect = if (hideHomeChips) null else { chip ->
-                                    viewModel.selectHomeChip(chip)
-                                    scope.launch { homeListState.scrollToItem(0) }
+                                    val chart = neteaseCategories.firstOrNull { it.browseId == chip?.params }
+                                    if (chart != null) {
+                                        viewModel.openMoodGenre(chart)
+                                    } else {
+                                        viewModel.selectHomeChip(chip)
+                                        scope.launch { homeListState.scrollToItem(0) }
+                                    }
                                 },
                                 recentlyPlayedLoading = homeRecentlyPlayedLoading && !hideRecents,
                                 topPicks = topPicks,

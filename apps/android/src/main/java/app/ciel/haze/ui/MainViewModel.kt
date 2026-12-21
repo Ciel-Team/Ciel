@@ -1531,6 +1531,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun openMoodGenre(item: MoodGenre) {
+        if (item.browseId.startsWith(app.ciel.haze.data.netease.NETEASE_CHART_PREFIX)) {
+            openNeteaseChart(item)
+            return
+        }
         _selectedMoodGenre.value = item
         _moodGenreShelves.value = UiState.Loading
         viewModelScope.launch {
@@ -2568,6 +2572,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _detailStack.value = _detailStack.value.map {
                 if (it.browseId == browseId && it.suggestedSongs.isEmpty()) it.copy(suggestedSongs = picks) else it
             }
+        }
+    }
+
+    private fun openNeteaseChart(item: MoodGenre) {
+        val browseId = item.browseId
+        if (_detailStack.value.lastOrNull()?.browseId == browseId) return
+        _detailStack.value += DetailPage(
+            browseId = browseId,
+            title = item.title,
+            subtitle = "NetEase",
+            thumbnailUrl = item.thumbnailUrl,
+            songs = UiState.Loading,
+            type = BrowseType.PLAYLIST,
+        )
+        viewModelScope.launch {
+            val configId = SourceRegistry.configs.value.firstOrNull { it.kind == SourceKind.NETEASE && it.enabled }?.id
+            val chartId = browseId.removePrefix(app.ciel.haze.data.netease.NETEASE_CHART_PREFIX).toLongOrNull()
+            val songs = if (configId == null || chartId == null) Result.success(emptyList()) else withContext(Dispatchers.IO) {
+                runCatching {
+                    app.ciel.haze.auth.NeteaseAccount.client().playlistTracks(chartId)
+                        .map { app.ciel.haze.data.sources.NeteaseSource.song(configId, it) }
+                }
+            }
+            val state: UiState<List<Song>> = songs.fold(
+                onSuccess = { if (it.isEmpty()) UiState.Error(text(R.string.nothing_to_explore)) else UiState.Success(it) },
+                onFailure = { UiState.Error(it.friendly()) },
+            )
+            _detailStack.value = _detailStack.value.map { if (it.browseId == browseId) it.copy(songs = state) else it }
         }
     }
 
