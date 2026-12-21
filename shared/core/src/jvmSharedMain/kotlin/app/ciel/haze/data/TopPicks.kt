@@ -27,7 +27,10 @@ object TopPicks {
 
     private const val TAG = "Ciel"
 
-    private const val ARTISTS = 3
+    private const val ARTISTS = 5
+
+    // Chart artists that fill the shelf when there is little or no listening yet.
+    private const val CHART_FILL = 20
 
     private const val ARTIST_POOL = 10
 
@@ -45,6 +48,8 @@ object TopPicks {
     private const val PICK_PREFIX = "pick:"
 
     private const val MIN_FILTERED_QUEUE = 12
+
+    private const val NEWCOMER_HISTORY = 20
 
     data class LocalTaste(
         val artists: List<ArtistRef> = emptyList(),
@@ -76,7 +81,18 @@ object TopPicks {
             .filter { it.startsWith(ARTIST_PREFIX) }
             .map { it.removePrefix(ARTIST_PREFIX) }
             .toSet()
-        val ranked = rankArtists(history, local.artists, learned)
+        val own = rankArtists(history, local.artists, learned)
+        val ranked = if (own.size >= ARTIST_POOL / 2) own else {
+            val charts = YtMusicRepository.topArtists(CHART_FILL).getOrNull().orEmpty()
+                .map { ArtistRef(name = it.title, browseId = it.browseId) }
+                .filter { chart -> own.none { it.browseId == chart.browseId } }
+            own + charts
+        }
+        // Newcomers get more time-of-day moods to start from; regulars one more besides the usual.
+        val firstMood = moodPick(now, local, random)
+        val moreMoods = moodsForTimeOfDay(now.hour).filter { it != firstMood.mood }.shuffled(random)
+            .take(if (history.size < NEWCOMER_HISTORY) 2 else 1)
+            .map { firstMood.copy(mood = it) }
         val picked = selectArtists(ranked.take(ARTIST_POOL), ARTISTS, recentArtists, random)
         val pages = picked.map { artist ->
             async { YtMusicRepository.artistLanding(artist.browseId!!).getOrNull() }
@@ -94,7 +110,7 @@ object TopPicks {
         val rest = onePerArtist(
             cards = listOf(
                 personalStation(mixes, history, local),
-                moodPick(now, local, random),
+                firstMood,
                 artists.getOrNull(0)?.let { andSimilar(it, photos) },
                 artists.getOrNull(1)?.let { featured(it, photos) },
                 mixes[Mix.NEW_RELEASE]?.let { mix ->
@@ -107,8 +123,10 @@ object TopPicks {
                     )
                 },
                 artists.getOrNull(2)?.let { andSimilar(it, photos) },
+                artists.getOrNull(3)?.let { featured(it, photos) },
+                artists.getOrNull(4)?.let { andSimilar(it, photos) },
                 discoveryStation(mixes, artists, history),
-            ),
+            ) + moreMoods,
             preUsed = lead?.artistName?.let(::normalizedArtistName)?.let { setOf(it) }.orEmpty(),
         ).shuffled(random)
         val picks = listOfNotNull(lead) + rest
