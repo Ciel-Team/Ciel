@@ -130,9 +130,9 @@ object PlaylistRanker {
         TrackMatcher.foldLatin(TrackMatcher.normalize(song.title)).replace(BRACKETS, "").replace(NON_WORD, "") +
             "|" + artistKey(song)
 
-    fun artistKey(song: Song): String =
-        TrackMatcher.foldLatin(TrackMatcher.normalize(song.artists.firstOrNull()?.name ?: song.artist.substringBefore(",")))
-            .replace(NON_WORD, "")
+    fun artistKey(song: Song): String = artistKey(song.artists.firstOrNull()?.name ?: song.artist.substringBefore(","))
+
+    fun artistKey(name: String): String = TrackMatcher.foldLatin(TrackMatcher.normalize(name)).replace(NON_WORD, "")
 
     fun seconds(song: Song): Int? = song.durationText?.split(':')?.mapNotNull { it.trim().toIntOrNull() }
         ?.takeIf { it.isNotEmpty() && it.size <= 3 }?.fold(0) { acc, n -> acc * 60 + n }

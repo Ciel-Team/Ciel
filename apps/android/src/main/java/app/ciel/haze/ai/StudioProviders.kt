@@ -82,14 +82,17 @@ private fun List<SearchResult>.songs(): List<Song> = mapNotNull {
 }
 
 suspend fun localTaste(): TasteSnapshot {
-    val summary = runCatching { ListeningStats.summary(ReplayPeriod.ALL_TIME) }.getOrNull() ?: return TasteSnapshot.EMPTY
+    // The artists picked in onboarding are loved from the start, history or not.
+    val picked = app.ciel.haze.data.stats.TasteProfile.seedArtists.value.associate { PlaylistRanker.artistKey(it.name) to 1f }
+    val summary = runCatching { ListeningStats.summary(ReplayPeriod.ALL_TIME) }.getOrNull()
+        ?: return if (picked.isEmpty()) TasteSnapshot.EMPTY else TasteSnapshot.EMPTY.copy(artistAffinity = picked)
     val top = summary.songs.maxOfOrNull { it.plays }?.toFloat()?.coerceAtLeast(1f) ?: 1f
     val affinity = HashMap<String, Float>()
     summary.songs.forEach { r ->
         val key = PlaylistRanker.artistKey(r.song)
         affinity[key] = maxOf(affinity[key] ?: 0f, (r.plays / top).coerceIn(0f, 1f))
     }
-    TasteFeedback.likedArtists().forEach { (k, v) -> affinity[k] = maxOf(affinity[k] ?: 0f, v) }
+    (TasteFeedback.likedArtists() + picked).forEach { (k, v) -> affinity[k] = maxOf(affinity[k] ?: 0f, v) }
     return TasteSnapshot(
         artistAffinity = affinity,
         knownTracks = summary.songs.map { it.song.videoId }.toSet(),

@@ -52,8 +52,10 @@ import app.ciel.haze.R
 import app.ciel.haze.data.AppleCatalogue
 import app.ciel.haze.data.AppleCharts
 import app.ciel.haze.data.ContentCountries
+import app.ciel.haze.data.GuestLibrary
 import app.ciel.haze.data.YtMusicRepository
 import app.ciel.haze.data.model.ArtistRef
+import app.ciel.haze.data.model.ShelfItem
 import app.ciel.haze.data.stats.TasteProfile
 import app.ciel.haze.ui.icons.CielIcons
 import app.ciel.haze.ui.icons.Icon
@@ -61,6 +63,8 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -143,17 +147,25 @@ internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, las
         searching = false
     }
     // Saved picks keep no picture: take it from the charts or a search once they come in, else look the artist up.
-    LaunchedEffect(picked.any { it.photo == null }, top, results) {
+    // Keyed on the grid being ready, not on each artist streaming in, so the lookups aren't restarted before they finish.
+    LaunchedEffect(picked.any { it.photo == null }, loadingTop, results) {
         val known = (top + results).associate { it.artist.browseId to it.photo }
         var filled = picked.map { if (it.photo == null) it.copy(photo = known[it.artist.browseId]) else it }
         if (!loadingTop) {
-            filled = filled.map { choice ->
-                if (choice.photo != null) return@map choice
-                val found = YtMusicRepository.searchArtists(choice.artist.name).getOrNull().orEmpty()
-                choice.copy(photo = (found.firstOrNull { it.browseId == choice.artist.browseId } ?: found.firstOrNull())?.thumbnailUrl)
+            filled = coroutineScope {
+                filled.map { choice ->
+                    async {
+                        if (choice.photo != null) return@async choice
+                        val found = YtMusicRepository.searchArtists(choice.artist.name).getOrNull().orEmpty()
+                        choice.copy(photo = (found.firstOrNull { it.browseId == choice.artist.browseId } ?: found.firstOrNull())?.thumbnailUrl)
+                    }
+                }.awaitAll()
             }
         }
-        if (filled != picked) picked = filled
+        // Picks may have changed while the lookups ran: only their photos are filled in.
+        val photos = filled.associate { it.artist.browseId to it.photo }
+        val updated = picked.map { if (it.photo == null) it.copy(photo = photos[it.artist.browseId]) else it }
+        if (updated != picked) picked = updated
     }
     val pickedIds = picked.map { it.artist.browseId }.toSet()
     // Usually ready since the splash; each pick asks for a few more.
@@ -235,6 +247,7 @@ internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, las
         label = stringResource(if (last) R.string.onboarding_start else R.string.onboarding_next),
         onClick = {
             TasteProfile.setSeedArtists(picked.map { it.artist })
+            follow(picked)
             onNext()
         },
         primary = true,
@@ -243,6 +256,18 @@ internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, las
     Spacer(Modifier.height(12.dp))
     PillButton(label = stringResource(R.string.onboarding_skip_sign_in), onClick = onNext, primary = false)
     Spacer(Modifier.height(16.dp))
+}
+
+/** Picked artists are followed too: on YouTube Music when signed in, else in your library on this phone. */
+private fun follow(picks: List<ArtistChoice>) {
+    val ids = picks.mapNotNull { choice -> choice.artist.browseId?.let { it to choice } }
+    if (!app.ciel.haze.CielApplication.authStore.isSignedIn) {
+        ids.filterNot { (id, _) -> GuestLibrary.isFollowed(id) }.forEach { (id, choice) ->
+            GuestLibrary.toggleFollowed(ShelfItem(choice.artist.name, "", choice.photo, videoId = null, browseId = id))
+        }
+        return
+    }
+    CoroutineScope(Dispatchers.IO).launch { ids.forEach { (id, _) -> YtMusicRepository.setSubscribed(id, true) } }
 }
 
 @Composable

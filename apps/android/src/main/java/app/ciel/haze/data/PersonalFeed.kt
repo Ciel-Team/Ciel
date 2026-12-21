@@ -57,7 +57,8 @@ object PersonalFeed {
         // A signed-in account's YouTube Music history always seeds too, its share shrinking as Ciel's own grows;
         // the onboarding picks only stand in until Ciel has a few plays.
         val account = accountSeeds(accountShare(allTime.size))
-        val picks = if (played.size < FEW_PLAYED) starterSeeds() else emptyList()
+        // The onboarding picks always seed: all of them at first, a few once Ciel has plays of its own.
+        val picks = starterSeeds(if (played.size < FEW_PLAYED) Int.MAX_VALUE else PICKS_WITH_HISTORY)
         val seeds = (played + account + picks).distinctBy { it.videoId }
         val topArtists = month?.artists.orEmpty().take(TOP_ARTISTS).map { artistKey(it.title) }.toSet() +
             TasteProfile.seedArtists.value.map { artistKey(it.name) } + account.map { artistKey(it.artist) }
@@ -165,8 +166,8 @@ object PersonalFeed {
         (ACCOUNT_SEEDS - cielSongs / CIEL_SONGS_PER_ACCOUNT_SEED).coerceAtLeast(MIN_ACCOUNT_SEEDS)
 
     // Cold start: each picked artist's best-known song stands in for a played one.
-    private suspend fun starterSeeds(): List<Song> = coroutineScope {
-        TasteProfile.seedArtists.value.mapNotNull { it.browseId }.map { id ->
+    private suspend fun starterSeeds(limit: Int): List<Song> = coroutineScope {
+        TasteProfile.seedArtists.value.mapNotNull { it.browseId }.take(limit).map { id ->
             async {
                 YtMusicRepository.artistPage(id).getOrNull()?.songs
                     ?.firstOrNull { !it.isUgc && AiMusic.isYouTubeId(it.videoId) }
@@ -192,6 +193,7 @@ object PersonalFeed {
     private const val ALL_TIME_SEEDS = 10
     private const val LIVE_FETCHES = 5
     private const val FEW_PLAYED = 5
+    private const val PICKS_WITH_HISTORY = 4
     private const val ACCOUNT_SEEDS = 8
     private const val MIN_ACCOUNT_SEEDS = 3
     private const val CIEL_SONGS_PER_ACCOUNT_SEED = 10

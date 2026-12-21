@@ -1733,10 +1733,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun localTaste(): TopPicks.LocalTaste {
         val month = runCatching { ListeningStats.summary(ReplayPeriod.THIS_MONTH) }.getOrNull()
+        val picked = TasteProfile.seedArtists.value
         // No history yet: start from the artists picked in onboarding.
-        if (month == null || month.artists.isEmpty()) return TopPicks.LocalTaste(artists = TasteProfile.seedArtists.value)
+        if (month == null || month.artists.isEmpty()) return TopPicks.LocalTaste(artists = picked)
+        val played = month.artists.take(10).map { ArtistRef(name = it.title, browseId = it.browseId) }
         return TopPicks.LocalTaste(
-            artists = month.artists.take(10).map { ArtistRef(name = it.title, browseId = it.browseId) },
+            // The onboarding picks keep counting: they take turns with the artists you play.
+            artists = (0 until maxOf(played.size, picked.size))
+                .flatMap { listOfNotNull(played.getOrNull(it), picked.getOrNull(it)) }
+                .distinctBy { it.name.lowercase() },
             songs = month.songs.take(5).map { it.song },
             genres = month.genres.take(3).map { it.title },
             artistPlays = month.artists.mapNotNull { entry ->
