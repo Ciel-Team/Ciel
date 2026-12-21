@@ -1788,4 +1788,13 @@
     <string name="accent_gradient">Gradien</string>
     <string name="accent_mesh">Mesh</string>
     <string name="accent_custom_code">Kode warna</string>
+    <string name="reset_taste">Atur ulang selera musik</string>
+    <string name="reset_taste_subtitle">Hapus yang dipelajari Ciel dan YouTube Music tentang kamu</string>
+    <string name="reset_taste_running">Menghapus… kamu boleh keluar dari halaman ini</string>
+    <string name="reset_taste_title">Atur ulang selera musikmu?</string>
+    <string name="reset_taste_warning">Ini tidak bisa dibatalkan. Ciel melupakan lagu yang kamu lewati, suka dan tidak suka untuk saran, serta artis yang kamu pilih di awal. Jika masuk, seluruh riwayat YouTube Music juga dihapus dari akun Google-mu. Lagu yang disukai, playlist, unduhan, dan statistik Replay tetap ada.</string>
+    <string name="reset_taste_confirm">Hapus</string>
+    <string name="reset_taste_done">Selera musik diatur ulang. %1$d entri riwayat YouTube dihapus.</string>
+    <string name="reset_taste_failed">Ciel melupakan seleramu, tapi riwayat YouTube tidak bisa dihapus. Periksa koneksi lalu coba lagi.</string>
+    <string name="accent_multi">Warna-warni</string>
 </resources>

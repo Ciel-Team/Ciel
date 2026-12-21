@@ -28,4 +28,4 @@ enum class LastPlayerScreen {
 }
 
 /** How the accent fills a control: one ink colour, a moving gradient or a drifting mesh. */
-enum class AccentStyle { SINGLE, GRADIENT, MESH }
+enum class AccentStyle { SINGLE, GRADIENT, MESH, MULTI }

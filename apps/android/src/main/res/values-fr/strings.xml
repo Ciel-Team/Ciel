@@ -1840,4 +1840,13 @@
     <string name="accent_gradient">Dégradé</string>
     <string name="accent_mesh">Maillage</string>
     <string name="accent_custom_code">Code couleur</string>
+    <string name="reset_taste">Réinitialiser vos goûts musicaux</string>
+    <string name="reset_taste_subtitle">Efface ce que Ciel et YouTube Music ont appris sur vous</string>
+    <string name="reset_taste_running">Effacement… vous pouvez quitter cette page</string>
+    <string name="reset_taste_title">Réinitialiser vos goûts musicaux ?</string>
+    <string name="reset_taste_warning">Action irréversible. Ciel oublie vos titres passés, j’aime et je n’aime pas utilisés pour les suggestions, ainsi que les artistes choisis au départ. Si vous êtes connecté, tout votre historique YouTube Music est aussi supprimé de votre compte Google. Titres aimés, playlists, téléchargements et statistiques Replay restent.</string>
+    <string name="reset_taste_confirm">Effacer</string>
+    <string name="reset_taste_done">Goûts réinitialisés. %1$d entrées d’historique YouTube supprimées.</string>
+    <string name="reset_taste_failed">Ciel a oublié vos goûts, mais l’historique YouTube n’a pas pu être effacé. Vérifiez la connexion et réessayez.</string>
+    <string name="accent_multi">Multicolore</string>
 </resources>

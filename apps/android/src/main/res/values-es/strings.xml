@@ -1811,4 +1811,13 @@
     <string name="accent_gradient">Degradado</string>
     <string name="accent_mesh">Malla</string>
     <string name="accent_custom_code">Código de color</string>
+    <string name="reset_taste">Restablecer gustos musicales</string>
+    <string name="reset_taste_subtitle">Borra lo que Ciel y YouTube Music aprendieron de ti</string>
+    <string name="reset_taste_running">Borrando… puedes salir de esta página</string>
+    <string name="reset_taste_title">¿Restablecer tus gustos musicales?</string>
+    <string name="reset_taste_warning">No se puede deshacer. Ciel olvida tus saltos, me gusta y no me gusta usados para sugerencias, y los artistas que elegiste al principio. Si iniciaste sesión, también se borra todo tu historial de YouTube Music de tu cuenta de Google. Canciones que te gustan, playlists, descargas y estadísticas de Replay se quedan.</string>
+    <string name="reset_taste_confirm">Borrar</string>
+    <string name="reset_taste_done">Gustos restablecidos. %1$d entradas del historial de YouTube eliminadas.</string>
+    <string name="reset_taste_failed">Ciel olvidó tus gustos, pero no se pudo borrar el historial de YouTube. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="accent_multi">Multicolor</string>
 </resources>

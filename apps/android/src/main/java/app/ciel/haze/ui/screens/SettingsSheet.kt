@@ -1487,6 +1487,7 @@ fun SettingsScreen(
                         stringResource(R.string.accent_single),
                         stringResource(R.string.accent_gradient),
                         stringResource(R.string.accent_mesh),
+                        stringResource(R.string.accent_multi),
                     ),
                     selectedIndex = AccentStyle.entries.indexOf(accentStyle),
                     onSelect = { AppSettings.setAccentStyle(AccentStyle.entries[it]) },
@@ -2050,6 +2051,39 @@ fun SettingsScreen(
         }
 
         if (shows(SettingsCategory.MISCELLANEOUS)) SearchableSettingsGroup(search, header = stringResource(R.string.miscellaneous)) {
+            val resetTasteTitle = stringResource(R.string.reset_taste)
+            row(resetTasteTitle, "taste", "recommendations", "history", "youtube", "wipe", "forget") {
+                var confirm by remember { mutableStateOf(false) }
+                val wiping by app.ciel.haze.data.stats.TasteReset.running.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = SfIcons.Trash,
+                    title = resetTasteTitle,
+                    subtitle = stringResource(if (wiping) R.string.reset_taste_running else R.string.reset_taste_subtitle),
+                    onClick = { if (!wiping) confirm = true },
+                )
+                if (confirm) {
+                    GlassAlertDialog(
+                        onDismissRequest = { confirm = false },
+                        title = { Text(stringResource(R.string.reset_taste_title)) },
+                        text = { Text(stringResource(R.string.reset_taste_warning)) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                confirm = false
+                                app.ciel.haze.data.stats.TasteReset.start { result ->
+                                    val message = result.fold(
+                                        { resources.getString(R.string.reset_taste_done, it) },
+                                        { resources.getString(R.string.reset_taste_failed) },
+                                    )
+                                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                                }
+                            }) { Text(stringResource(R.string.reset_taste_confirm), color = Color(0xFFFF453A)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) }
+                        },
+                    )
+                }
+            }
             val followNightly by AppUpdateChecker.nightly.collectAsStateWithLifecycle()
             val nightlyTitle = stringResource(R.string.nightly_updates)
             row(nightlyTitle, "beta", "preview", "release", "update") {
@@ -2451,6 +2485,7 @@ fun SettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     confirmResetSettings = false
+                    app.ciel.haze.data.stats.TasteReset.start { }
                     resetSettings()
                 }) { Text(stringResource(R.string.reset_settings)) }
             },

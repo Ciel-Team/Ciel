@@ -1255,7 +1255,13 @@ private fun PillSegment(
             .width(width)
             .height(BOTTOM_ACTION_SIZE)
             .additiveChrome(chrome && !vibrant)
-            .background(if (highlighted) Color.White.copy(alpha = 0.14f) else Color.Transparent)
+            .then(
+                when {
+                    !highlighted -> Modifier
+                    else -> app.ciel.haze.ui.components.LocalAccentFill.current?.invoke()
+                        ?: Modifier.background(Color.White.copy(alpha = 0.14f))
+                },
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

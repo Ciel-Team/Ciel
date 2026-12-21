@@ -1872,4 +1872,13 @@
     <string name="accent_gradient">Gradient</string>
     <string name="accent_mesh">Siatka</string>
     <string name="accent_custom_code">Kod koloru</string>
+    <string name="reset_taste">Zresetuj gust muzyczny</string>
+    <string name="reset_taste_subtitle">Usuwa to, czego Ciel i YouTube Music się o tobie nauczyły</string>
+    <string name="reset_taste_running">Usuwanie… możesz opuścić tę stronę</string>
+    <string name="reset_taste_title">Zresetować twój gust muzyczny?</string>
+    <string name="reset_taste_warning">Tego nie da się cofnąć. Ciel zapomina pominięcia, polubienia i niepolubienia używane do propozycji oraz artystów wybranych na początku. Jeśli jesteś zalogowany, cała historia YouTube Music zostanie też usunięta z konta Google. Polubione utwory, playlisty, pobrane pliki i statystyki Replay zostają.</string>
+    <string name="reset_taste_confirm">Usuń</string>
+    <string name="reset_taste_done">Gust zresetowany. Usunięto %1$d wpisów historii YouTube.</string>
+    <string name="reset_taste_failed">Ciel zapomniał twój gust, ale nie udało się wyczyścić historii YouTube. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="accent_multi">Wielobarwny</string>
 </resources>

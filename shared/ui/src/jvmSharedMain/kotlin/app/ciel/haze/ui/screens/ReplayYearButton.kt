@@ -96,7 +96,7 @@ fun ReplayYearButton(badge: ReplayYearBadge, height: Dp, modifier: Modifier = Mo
             }
             .height(height)
             .clip(RoundedCornerShape(height / 2))
-            .replayFlow()
+            .then(app.ciel.haze.ui.components.LocalAccentFill.current?.invoke() ?: Modifier.replayFlow())
             .clickable(interactionSource = interaction, indication = null, role = Role.Button) {
                 if (HapticsSettings.enabled) {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)

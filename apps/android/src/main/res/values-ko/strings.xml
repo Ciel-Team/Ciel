@@ -1648,4 +1648,13 @@
     <string name="accent_gradient">그라데이션</string>
     <string name="accent_mesh">메시</string>
     <string name="accent_custom_code">색상 코드</string>
+    <string name="reset_taste">음악 취향 초기화</string>
+    <string name="reset_taste_subtitle">Ciel과 YouTube Music이 학습한 내용을 지웁니다</string>
+    <string name="reset_taste_running">지우는 중… 이 페이지를 나가도 됩니다</string>
+    <string name="reset_taste_title">음악 취향을 초기화할까요?</string>
+    <string name="reset_taste_warning">되돌릴 수 없습니다. Ciel은 추천에 쓰는 건너뛰기, 좋아요·싫어요와 처음 고른 아티스트를 잊습니다. 로그인했다면 YouTube Music 시청 기록 전체도 Google 계정에서 삭제됩니다. 좋아요한 곡, 플레이리스트, 다운로드, Replay 통계는 유지됩니다.</string>
+    <string name="reset_taste_confirm">지우기</string>
+    <string name="reset_taste_done">취향을 초기화했습니다. YouTube 기록 %1$d개를 삭제했습니다.</string>
+    <string name="reset_taste_failed">Ciel은 취향을 잊었지만 YouTube 기록은 지우지 못했습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="accent_multi">멀티 컬러</string>
 </resources>

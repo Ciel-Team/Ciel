@@ -58,7 +58,7 @@ object CustomizationSchema {
         choice("theme_mode", ap, "DARK", listOf("SYSTEM", "LIGHT", "DARK"), PHONE_WEB)
         choice("app_font", ap, "DEFAULT", listOf("DEFAULT", "LEGACY"))
         choice("player_theme", ap, "DEFAULT", listOf("DEFAULT", "LEGACY", "SIMPLE"))
-        choice("accent_style", ap, "GRADIENT", listOf("SINGLE", "GRADIENT", "MESH"))
+        choice("accent_style", ap, "GRADIENT", listOf("SINGLE", "GRADIENT", "MESH", "MULTI"))
         text("accent_color", ap, "#2B45D8", 7)
         listOf("hide_volume_bar", "hide_player_handle", "mini_player_previous", "hide_status_bar_in_player", "hide_song_status", "square_video_thumbnails",
             "disable_blend_effects", "progressive_blur", "disable_artist_video",

@@ -1771,4 +1771,13 @@
     <string name="accent_gradient">Geçiş</string>
     <string name="accent_mesh">Ağ</string>
     <string name="accent_custom_code">Renk kodu</string>
+    <string name="reset_taste">Müzik zevkini sıfırla</string>
+    <string name="reset_taste_subtitle">Ciel ve YouTube Music’in senin hakkında öğrendiklerini siler</string>
+    <string name="reset_taste_running">Siliniyor… bu sayfadan çıkabilirsin</string>
+    <string name="reset_taste_title">Müzik zevkin sıfırlansın mı?</string>
+    <string name="reset_taste_warning">Bu geri alınamaz. Ciel öneriler için kullandığı atlamaları, beğenileri ve beğenmemeleri ve başta seçtiğin sanatçıları unutur. Oturum açıksa tüm YouTube Music geçmişin Google hesabından da silinir. Beğenilen şarkılar, çalma listeleri, indirmeler ve Replay istatistikleri kalır.</string>
+    <string name="reset_taste_confirm">Sil</string>
+    <string name="reset_taste_done">Müzik zevki sıfırlandı. %1$d YouTube geçmişi kaydı silindi.</string>
+    <string name="reset_taste_failed">Ciel zevkini unuttu ama YouTube geçmişi silinemedi. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="accent_multi">Çok renkli</string>
 </resources>

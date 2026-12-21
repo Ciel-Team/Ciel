@@ -1844,4 +1844,13 @@
     <string name="accent_gradient">מעבר צבע</string>
     <string name="accent_mesh">רשת</string>
     <string name="accent_custom_code">קוד צבע</string>
+    <string name="reset_taste">איפוס הטעם המוזיקלי</string>
+    <string name="reset_taste_subtitle">מוחק את מה ש-Ciel ו-YouTube Music למדו עליך</string>
+    <string name="reset_taste_running">מוחק… אפשר לצאת מהעמוד</string>
+    <string name="reset_taste_title">לאפס את הטעם המוזיקלי?</string>
+    <string name="reset_taste_warning">אי אפשר לבטל. Ciel שוכחת את הדילוגים, הלייקים והדיסלייקים שלך ואת האמנים שבחרת בהתחלה. אם התחברת, כל היסטוריית YouTube Music שלך נמחקת גם מחשבון Google. שירים שאהבת, פלייליסטים, הורדות ונתוני Replay נשארים.</string>
+    <string name="reset_taste_confirm">מחק</string>
+    <string name="reset_taste_done">הטעם אופס. %1$d רשומות היסטוריה ב-YouTube נמחקו.</string>
+    <string name="reset_taste_failed">Ciel שכחה את הטעם שלך, אבל לא ניתן היה למחוק את היסטוריית YouTube. בדוק חיבור ונסה שוב.</string>
+    <string name="accent_multi">צבעוני</string>
 </resources>

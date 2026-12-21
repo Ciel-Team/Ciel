@@ -1844,4 +1844,13 @@
     <string name="accent_gradient">Gradiente</string>
     <string name="accent_mesh">Malha</string>
     <string name="accent_custom_code">Código da cor</string>
+    <string name="reset_taste">Redefinir gosto musical</string>
+    <string name="reset_taste_subtitle">Apaga o que o Ciel e o YouTube Music aprenderam sobre você</string>
+    <string name="reset_taste_running">Apagando… você pode sair desta página</string>
+    <string name="reset_taste_title">Redefinir seu gosto musical?</string>
+    <string name="reset_taste_warning">Não dá para desfazer. O Ciel esquece suas faixas puladas, curtidas e descurtidas usadas em sugestões e os artistas escolhidos no início. Se você estiver conectado, todo o histórico do YouTube Music também é apagado da sua conta Google. Músicas curtidas, playlists, downloads e estatísticas do Replay continuam.</string>
+    <string name="reset_taste_confirm">Apagar</string>
+    <string name="reset_taste_done">Gosto redefinido. %1$d itens do histórico do YouTube removidos.</string>
+    <string name="reset_taste_failed">O Ciel esqueceu seu gosto, mas o histórico do YouTube não foi apagado. Verifique a conexão e tente de novo.</string>
+    <string name="accent_multi">Multicor</string>
 </resources>

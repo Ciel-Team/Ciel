@@ -1794,4 +1794,13 @@
     <string name="accent_gradient">ไล่ระดับสี</string>
     <string name="accent_mesh">เมช</string>
     <string name="accent_custom_code">รหัสสี</string>
+    <string name="reset_taste">รีเซ็ตรสนิยมเพลง</string>
+    <string name="reset_taste_subtitle">ลบสิ่งที่ Ciel และ YouTube Music เรียนรู้เกี่ยวกับคุณ</string>
+    <string name="reset_taste_running">กำลังลบ… ออกจากหน้านี้ได้</string>
+    <string name="reset_taste_title">รีเซ็ตรสนิยมเพลงของคุณ?</string>
+    <string name="reset_taste_warning">ย้อนกลับไม่ได้ Ciel จะลืมเพลงที่ข้าม การกดชอบและไม่ชอบที่ใช้แนะนำ และศิลปินที่เลือกตอนเริ่ม หากลงชื่อเข้าใช้ ประวัติ YouTube Music ทั้งหมดจะถูกลบจากบัญชี Google ด้วย เพลงที่ชอบ เพลย์ลิสต์ ดาวน์โหลด และสถิติ Replay ยังอยู่</string>
+    <string name="reset_taste_confirm">ลบ</string>
+    <string name="reset_taste_done">รีเซ็ตรสนิยมแล้ว ลบประวัติ YouTube %1$d รายการ</string>
+    <string name="reset_taste_failed">Ciel ลืมรสนิยมของคุณแล้ว แต่ล้างประวัติ YouTube ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="accent_multi">หลายสี</string>
 </resources>

@@ -1814,4 +1814,13 @@
     <string name="accent_gradient">ग्रेडिएंट</string>
     <string name="accent_mesh">मेश</string>
     <string name="accent_custom_code">रंग कोड</string>
+    <string name="reset_taste">संगीत पसंद रीसेट करें</string>
+    <string name="reset_taste_subtitle">Ciel और YouTube Music ने आपके बारे में जो सीखा उसे मिटाएँ</string>
+    <string name="reset_taste_running">मिटाया जा रहा है… आप यह पेज छोड़ सकते हैं</string>
+    <string name="reset_taste_title">अपनी संगीत पसंद रीसेट करें?</string>
+    <string name="reset_taste_warning">इसे वापस नहीं किया जा सकता। Ciel सुझावों के लिए आपके स्किप, लाइक और डिसलाइक और शुरुआत में चुने कलाकार भूल जाता है। साइन इन होने पर आपका पूरा YouTube Music इतिहास भी Google खाते से हटा दिया जाता है। पसंद किए गाने, प्लेलिस्ट, डाउनलोड और Replay आँकड़े बने रहते हैं।</string>
+    <string name="reset_taste_confirm">मिटाएँ</string>
+    <string name="reset_taste_done">संगीत पसंद रीसेट हुई। YouTube इतिहास की %1$d प्रविष्टियाँ हटाई गईं।</string>
+    <string name="reset_taste_failed">Ciel आपकी पसंद भूल गया, पर YouTube इतिहास साफ़ नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="accent_multi">बहुरंगी</string>
 </resources>

@@ -1778,4 +1778,13 @@
     <string name="accent_gradient">Sfumatura</string>
     <string name="accent_mesh">Mesh</string>
     <string name="accent_custom_code">Codice colore</string>
+    <string name="reset_taste">Azzera i gusti musicali</string>
+    <string name="reset_taste_subtitle">Cancella ciò che Ciel e YouTube Music hanno imparato su di te</string>
+    <string name="reset_taste_running">Cancellazione… puoi lasciare questa pagina</string>
+    <string name="reset_taste_title">Azzerare i tuoi gusti musicali?</string>
+    <string name="reset_taste_warning">Non si può annullare. Ciel dimentica i brani saltati, i mi piace e non mi piace usati per i suggerimenti e gli artisti scelti all’inizio. Se hai effettuato l’accesso, anche tutta la cronologia di YouTube Music viene eliminata dal tuo account Google. Brani piaciuti, playlist, download e statistiche Replay restano.</string>
+    <string name="reset_taste_confirm">Cancella</string>
+    <string name="reset_taste_done">Gusti azzerati. %1$d voci della cronologia YouTube rimosse.</string>
+    <string name="reset_taste_failed">Ciel ha dimenticato i tuoi gusti, ma la cronologia YouTube non è stata cancellata. Controlla la connessione e riprova.</string>
+    <string name="accent_multi">Multicolore</string>
 </resources>

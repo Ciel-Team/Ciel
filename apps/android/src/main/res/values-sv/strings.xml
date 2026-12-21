@@ -1657,4 +1657,13 @@
     <string name="accent_gradient">Övertoning</string>
     <string name="accent_mesh">Mesh</string>
     <string name="accent_custom_code">Färgkod</string>
+    <string name="reset_taste">Återställ musiksmak</string>
+    <string name="reset_taste_subtitle">Raderar det Ciel och YouTube Music lärt sig om dig</string>
+    <string name="reset_taste_running">Raderar… du kan lämna sidan</string>
+    <string name="reset_taste_title">Återställa din musiksmak?</string>
+    <string name="reset_taste_warning">Det går inte att ångra. Ciel glömmer dina överhoppningar, gillanden och ogillanden för förslag och artisterna du valde i början. Är du inloggad raderas även hela din YouTube Music-historik från ditt Google-konto. Gillade låtar, spellistor, nedladdningar och Replay-statistik finns kvar.</string>
+    <string name="reset_taste_confirm">Radera</string>
+    <string name="reset_taste_done">Musiksmaken återställd. %1$d poster i YouTube-historiken togs bort.</string>
+    <string name="reset_taste_failed">Ciel glömde din smak, men YouTube-historiken kunde inte rensas. Kontrollera anslutningen och försök igen.</string>
+    <string name="accent_multi">Flerfärgad</string>
 </resources>

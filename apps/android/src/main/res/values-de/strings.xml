@@ -1814,4 +1814,13 @@
     <string name="accent_gradient">Verlauf</string>
     <string name="accent_mesh">Mesh</string>
     <string name="accent_custom_code">Farbcode</string>
+    <string name="reset_taste">Musikgeschmack zurücksetzen</string>
+    <string name="reset_taste_subtitle">Löscht, was Ciel und YouTube Music über dich gelernt haben</string>
+    <string name="reset_taste_running">Wird gelöscht … du kannst die Seite verlassen</string>
+    <string name="reset_taste_title">Musikgeschmack zurücksetzen?</string>
+    <string name="reset_taste_warning">Das lässt sich nicht rückgängig machen. Ciel vergisst deine Überspringer, Likes und Dislikes für Vorschläge sowie die Künstler vom Start. Bist du angemeldet, wird auch dein gesamter YouTube-Music-Verlauf aus deinem Google-Konto gelöscht. Gelikte Songs, Playlists, Downloads und Replay-Statistiken bleiben.</string>
+    <string name="reset_taste_confirm">Löschen</string>
+    <string name="reset_taste_done">Musikgeschmack zurückgesetzt. %1$d YouTube-Verlaufseinträge entfernt.</string>
+    <string name="reset_taste_failed">Ciel hat deinen Geschmack vergessen, aber der YouTube-Verlauf ließ sich nicht löschen. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="accent_multi">Bunt</string>
 </resources>

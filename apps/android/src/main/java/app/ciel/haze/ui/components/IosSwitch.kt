@@ -1,5 +1,6 @@
 package app.ciel.haze.ui.components
 
+import app.ciel.haze.ui.theme.accent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -58,7 +59,6 @@ fun IosSwitch(
     )
     val track by animateColorAsState(
         targetValue = when {
-            checked -> app.ciel.haze.ui.theme.accentColor()
             else -> Color(0xFF8E8E93).copy(alpha = if (dark) 0.36f else 0.22f)
         },
         label = "iosSwitchTrack",
@@ -91,7 +91,8 @@ fun IosSwitch(
             )
             .size(TrackWidth, TrackHeight)
             .clip(CircleShape)
-            .background(track),
+            .background(track)
+            .then(Modifier.accent(checked)),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(

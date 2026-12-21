@@ -271,6 +271,20 @@ object YtMusicRepository {
         Innertube.sendFeedback(token)
     }
 
+    /** Removes every entry from the account's YouTube Music history, a page at a time; returns how many went. */
+    suspend fun clearHistory(): Result<Int> = call("clearHistory") {
+        var removed = 0
+        // shortcut: stops after 50 pages (thousands of plays); running it again clears the rest.
+        for (round in 0 until 50) {
+            historyMemo = null
+            val tokens = InnertubeParser.collectSongsDeep(Innertube.browse(HISTORY)).mapNotNull { it.feedbackToken }.distinct()
+            if (tokens.isEmpty()) break
+            tokens.forEach { Innertube.sendFeedback(it); removed++ }
+        }
+        historyMemo = null
+        removed
+    }
+
     fun invalidateHistoryCache() {
         historyMemo = null
     }

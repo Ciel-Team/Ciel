@@ -63,6 +63,13 @@ object TasteProfile {
         prefs?.edit()?.putString(KEY_SEED_ARTISTS, stored.toString())?.apply()
     }
 
+    /** Forgets every skip, finish and onboarding artist pick. */
+    fun clear() {
+        synchronized(signals) { signals.clear() }
+        _seedArtists.value = emptyList()
+        prefs?.edit()?.remove(KEY_SIGNALS)?.remove(KEY_SEED_ARTISTS)?.apply()
+    }
+
     private fun bump(videoId: String, slot: Int) {
         val snapshot = synchronized(signals) {
             val counts = signals.remove(videoId) ?: intArrayOf(0, 0)

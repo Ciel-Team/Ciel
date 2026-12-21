@@ -393,6 +393,7 @@
     <string name="accent_single">Single colour</string>
     <string name="accent_gradient">Gradient</string>
     <string name="accent_mesh">Mesh</string>
+    <string name="accent_multi">Multi</string>
     <string name="player_theme">Player theme</string>
     <string name="player_theme_default">Default</string>
     <string name="player_theme_legacy">Drifting Mesh</string>
@@ -1584,7 +1585,7 @@
     <string name="nightly_updates_subtitle">Include nightly builds when checking for updates. Stable releases remain available.</string>
     <string name="ciel_account_use_youtube_photo">Use YouTube photo</string>
     <string name="reset_settings">Reset settings</string>
-    <string name="reset_settings_confirmation">Restore default settings and return to onboarding? Your accounts, library and downloads will be kept.</string>
+    <string name="reset_settings_confirmation">Restore default settings and return to onboarding? This also resets your music taste: Ciel forgets what it learned and, if you\'re signed in, your YouTube Music watch history is deleted. Your accounts, library, downloads and Replay stats are kept.</string>
     <string name="artist_catalog_loading">Loading catalog…</string>
     <string name="artist_catalog_progress">Downloading %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">Downloaded</string>
@@ -1632,4 +1633,12 @@
     <string name="app_icon_christmas_ice">Christmas Ice</string>
     <string name="app_icon_light">Light</string>
     <string name="app_icon_dark">Dark</string>
+    <string name="reset_taste">Reset music taste</string>
+    <string name="reset_taste_subtitle">Wipe what Ciel and YouTube Music learned about you</string>
+    <string name="reset_taste_running">Wiping… you can leave this page</string>
+    <string name="reset_taste_title">Reset your music taste?</string>
+    <string name="reset_taste_warning">This can\'t be undone. Ciel forgets your skips, likes and dislikes used for suggestions, and the artists you picked at the start. If you\'re signed in, your whole YouTube Music watch history is deleted from your Google account too, so YouTube\'s own recommendations start over. Liked songs, playlists, downloads and Replay stats stay.</string>
+    <string name="reset_taste_confirm">Wipe it</string>
+    <string name="reset_taste_done">Music taste reset. %1$d YouTube history entries removed.</string>
+    <string name="reset_taste_failed">Ciel forgot your taste, but YouTube history couldn\'t be cleared. Check you\'re online and try again.</string>
 </resources>

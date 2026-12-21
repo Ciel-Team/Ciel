@@ -1729,4 +1729,13 @@
     <string name="accent_gradient">Chuyển sắc</string>
     <string name="accent_mesh">Lưới</string>
     <string name="accent_custom_code">Mã màu</string>
+    <string name="reset_taste">Đặt lại gu âm nhạc</string>
+    <string name="reset_taste_subtitle">Xóa những gì Ciel và YouTube Music biết về bạn</string>
+    <string name="reset_taste_running">Đang xóa… bạn có thể rời trang này</string>
+    <string name="reset_taste_title">Đặt lại gu âm nhạc?</string>
+    <string name="reset_taste_warning">Không thể hoàn tác. Ciel quên các bài đã bỏ qua, lượt thích và không thích dùng cho gợi ý, cùng nghệ sĩ bạn chọn lúc đầu. Nếu đã đăng nhập, toàn bộ lịch sử YouTube Music cũng bị xóa khỏi tài khoản Google. Bài đã thích, danh sách phát, bản tải xuống và thống kê Replay vẫn giữ.</string>
+    <string name="reset_taste_confirm">Xóa</string>
+    <string name="reset_taste_done">Đã đặt lại gu. Đã xóa %1$d mục lịch sử YouTube.</string>
+    <string name="reset_taste_failed">Ciel đã quên gu của bạn nhưng không xóa được lịch sử YouTube. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="accent_multi">Nhiều màu</string>
 </resources>

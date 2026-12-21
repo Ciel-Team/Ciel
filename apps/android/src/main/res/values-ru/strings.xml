@@ -1853,4 +1853,13 @@
     <string name="accent_gradient">Градиент</string>
     <string name="accent_mesh">Сетка</string>
     <string name="accent_custom_code">Код цвета</string>
+    <string name="reset_taste">Сбросить музыкальные вкусы</string>
+    <string name="reset_taste_subtitle">Стирает то, что Ciel и YouTube Music узнали о вас</string>
+    <string name="reset_taste_running">Стираем… можно уйти с этой страницы</string>
+    <string name="reset_taste_title">Сбросить музыкальные вкусы?</string>
+    <string name="reset_taste_warning">Это нельзя отменить. Ciel забудет пропуски, лайки и дизлайки для рекомендаций и артистов, выбранных в начале. Если вы вошли в аккаунт, вся история YouTube Music тоже будет удалена из аккаунта Google. Понравившиеся треки, плейлисты, загрузки и статистика Replay останутся.</string>
+    <string name="reset_taste_confirm">Стереть</string>
+    <string name="reset_taste_done">Вкусы сброшены. Удалено записей истории YouTube: %1$d.</string>
+    <string name="reset_taste_failed">Ciel забыл ваши вкусы, но историю YouTube очистить не удалось. Проверьте соединение и повторите.</string>
+    <string name="accent_multi">Разноцветный</string>
 </resources>

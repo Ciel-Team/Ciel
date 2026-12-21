@@ -1788,4 +1788,13 @@
     <string name="accent_gradient">渐变</string>
     <string name="accent_mesh">网格渐变</string>
     <string name="accent_custom_code">颜色代码</string>
+    <string name="reset_taste">重置音乐品味</string>
+    <string name="reset_taste_subtitle">清除 Ciel 和 YouTube Music 对你的了解</string>
+    <string name="reset_taste_running">正在清除…可以离开此页</string>
+    <string name="reset_taste_title">要重置音乐品味吗？</string>
+    <string name="reset_taste_warning">此操作无法撤销。Ciel 会忘记用于推荐的跳过、喜欢和不喜欢，以及你一开始选择的艺人。若已登录，你 Google 账号中的 YouTube Music 观看记录也会全部删除。喜欢的歌曲、播放列表、下载和 Replay 统计会保留。</string>
+    <string name="reset_taste_confirm">清除</string>
+    <string name="reset_taste_done">品味已重置，删除了 %1$d 条 YouTube 记录。</string>
+    <string name="reset_taste_failed">Ciel 已忘记你的品味，但无法清除 YouTube 记录。请检查网络后重试。</string>
+    <string name="accent_multi">多色</string>
 </resources>
