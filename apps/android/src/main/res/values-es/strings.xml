@@ -1827,4 +1827,5 @@
     <string name="live_motion_ink">Tinta</string>
     <string name="live_motion_ribbon">Cinta</string>
     <string name="persian">Persa</string>
+    <string name="live_motion_scanline">Líneas de barrido</string>
 </resources>

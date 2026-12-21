@@ -1664,4 +1664,5 @@
     <string name="live_motion_ink">잉크</string>
     <string name="live_motion_ribbon">리본</string>
     <string name="persian">페르시아어</string>
+    <string name="live_motion_scanline">스캔라인</string>
 </resources>

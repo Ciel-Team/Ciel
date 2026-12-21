@@ -1830,4 +1830,5 @@
     <string name="live_motion_ink">Tinte</string>
     <string name="live_motion_ribbon">Band</string>
     <string name="persian">Persisch</string>
+    <string name="live_motion_scanline">Scanlines</string>
 </resources>

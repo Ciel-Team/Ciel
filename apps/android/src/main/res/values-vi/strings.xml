@@ -1745,4 +1745,5 @@
     <string name="live_motion_ink">Mực</string>
     <string name="live_motion_ribbon">Dải lụa</string>
     <string name="persian">Tiếng Ba Tư</string>
+    <string name="live_motion_scanline">Đường quét</string>
 </resources>

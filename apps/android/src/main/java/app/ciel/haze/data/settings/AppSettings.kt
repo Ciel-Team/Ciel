@@ -299,7 +299,6 @@ object AppSettings {
 
     val homeRecognitionButton = MutableStateFlow(false)
     // shortcut: popup search is gone, so this stays off and its branches in MainActivity never run; delete them when next in there.
-    val searchPopup = MutableStateFlow(false)
     val communityPromptHidden = MutableStateFlow(false)
 
     val glassPerformance = MutableStateFlow(true)
@@ -2306,7 +2305,7 @@ object AppSettings {
     private const val KEY_LIVE_MOTION = "live_motion"
     private const val KEY_LIVE_MOTION_ON = "live_motion_on"
     private const val KEY_ACCENT_COLOR = "accent_color"
-    private const val DEFAULT_ACCENT = 0xFF2B45D8.toInt()
+    internal const val DEFAULT_ACCENT = 0xFF2B45D8.toInt()
     private const val KEY_LEGACY_MESH_GRADIENT = "legacy_mesh_gradient"
     private const val KEY_LAST_PLAYER_SCREEN = "last_player_screen"
     private const val KEY_SYNCED_LYRICS = "synced_lyrics"

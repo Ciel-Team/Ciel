@@ -1494,7 +1494,7 @@ fun SettingsScreen(
                 )
             }
             val liveMotionTitle = stringResource(R.string.live_motion)
-            row(liveMotionTitle, "live", "motion", "background", "animation", "onboarding", "replay", "cobalt", "ribbon") {
+            row(liveMotionTitle, "live", "motion", "background", "animation", "onboarding", "replay", "cobalt", "ribbon", "scanline") {
                 val liveMotion by AppSettings.liveMotion.collectAsStateWithLifecycle()
                 val liveMotionOn by AppSettings.liveMotionOn.collectAsStateWithLifecycle()
                 SettingsRow(
@@ -1512,6 +1512,7 @@ fun SettingsScreen(
                         stringResource(R.string.live_motion_cobalt),
                         stringResource(R.string.live_motion_lines),
                         stringResource(R.string.live_motion_ink),
+                        stringResource(R.string.live_motion_scanline),
                     ),
                     selectedIndex = app.ciel.haze.data.settings.LiveMotion.entries.indexOf(liveMotion),
                     onSelect = { AppSettings.setLiveMotion(app.ciel.haze.data.settings.LiveMotion.entries[it]) },

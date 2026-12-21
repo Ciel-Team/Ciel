@@ -7,7 +7,6 @@ import app.ciel.haze.ui.icons.Glyphs
 import app.ciel.haze.ui.components.LocalSheetBackdrop
 import app.ciel.haze.ui.components.SettingsGlassBackdrop
 import app.ciel.haze.ui.components.ModalSheetTopShape
-import app.ciel.haze.ui.components.SearchPopup
 import app.ciel.haze.ui.components.SheetBackdropHost
 import app.ciel.haze.ui.components.sheetGlass
 import app.ciel.haze.ui.components.GlassSheetContent
@@ -722,9 +721,6 @@ private fun CielApp(
     val listenBrainzToken by AppSettings.listenBrainzToken.collectAsStateWithLifecycle()
     var searchFocusRequested by remember { mutableStateOf(false) }
     val searchFieldFocus = remember { FocusRequester() }
-    val popupSearch by AppSettings.searchPopup.collectAsStateWithLifecycle()
-    var searchPopupOpen by rememberSaveable { mutableStateOf(false) }
-    var focusSearchPopup by rememberSaveable { mutableStateOf(false) }
     var playRequestGeneration by remember { mutableIntStateOf(0) }
     var activeRadioSeed by remember { mutableStateOf<Pair<String, String>?>(null) }
 
@@ -737,20 +733,12 @@ private fun CielApp(
     fun openSearchPresentation(focus: Boolean) {
         // A Search-tab tap starts a fresh search; reopening from a played result keeps it.
         if (focus) viewModel.onQueryChange("")
-        if (popupSearch) {
-            focusSearchPopup = focus
-            searchPopupOpen = true
-        } else {
-            navigator.clear()
-            viewModel.closeMoodGenre()
-            selectedTab = TAB_SEARCH
-            if (focus) searchFocusRequested = true
-        }
+        navigator.clear()
+        viewModel.closeMoodGenre()
+        selectedTab = TAB_SEARCH
+        if (focus) searchFocusRequested = true
     }
 
-    LaunchedEffect(popupSearch) {
-        if (!popupSearch) searchPopupOpen = false
-    }
     val detailStack by viewModel.detailStack.collectAsStateWithLifecycle()
     val topEntry = navigator.visibleEntry(detailStack.size)
     val artistShelfRoute = topEntry?.route as? AppRoute.ArtistShelf
@@ -1088,7 +1076,6 @@ private fun CielApp(
     val libraryShowAllGridState = rememberLazyGridState()
     val moodsGridState = rememberLazyGridState()
     val searchListState = rememberLazyListState()
-    val popupSearchListState = rememberLazyListState()
     val mixesListState = rememberLazyListState()
     val currentListState = when (selectedTab) {
         TAB_HOME -> homeListState
@@ -2428,7 +2415,7 @@ private fun CielApp(
     )
 
     @Composable
-    fun SearchPane(contentPadding: PaddingValues, topPadding: Dp, popup: Boolean) {
+    fun SearchPane(contentPadding: PaddingValues, topPadding: Dp) {
         LaunchedEffect(Unit) { viewModel.onExploreShown() }
         SearchScreen(
             query = query,
@@ -2440,9 +2427,9 @@ private fun CielApp(
             results = results,
             loadingMore = searchLoadingMore,
             onLoadMore = viewModel::loadMoreSearchResults,
-            listState = if (popup) popupSearchListState else searchListState,
+            listState = searchListState,
             scrollResetTrigger = searchScrollReset,
-            focusRequested = !popup && searchFocusRequested,
+            focusRequested = searchFocusRequested,
             onFocusHandled = { searchFocusRequested = false },
             onSongClick = { songs, index ->
                 songs.getOrNull(index)?.let { song ->
@@ -2480,7 +2467,6 @@ private fun CielApp(
                 playlistTarget = song
             },
             onBrowseClick = { item ->
-                if (popup) searchPopupOpen = false
                 viewModel.recordEntity(SearchHistoryEntity(
                     id = item.browseId ?: "",
                     title = item.title,
@@ -2534,7 +2520,6 @@ private fun CielApp(
                         )
                     }
                     EntityType.ALBUM, EntityType.ARTIST, EntityType.PLAYLIST, EntityType.OTHER -> {
-                        if (popup) searchPopupOpen = false
                         viewModel.openDetail(
                             browseId = entity.id,
                             title = entity.title,
@@ -2556,11 +2541,6 @@ private fun CielApp(
                     .distinctBy { it.browseId to it.params }
             },
             onCategoryClick = { mood ->
-                if (popup) {
-                    searchPopupOpen = false
-                    navigator.clear()
-                    selectedTab = TAB_EXPLORE
-                }
                 viewModel.openMoodGenre(mood)
             },
             sourceSwitcher = {
@@ -2586,7 +2566,6 @@ private fun CielApp(
                             subscribed = channel.channelId in subscribedChannels,
                             canSubscribe = signedIn,
                             onOpen = {
-                                if (popup) searchPopupOpen = false
                                 viewModel.openDetail(channel.channelId, channel.name, channel.subscribers.orEmpty(), channel.photo, BrowseType.ARTIST)
                             },
                             onSubscribe = { viewModel.toggleChannelSubscription(channel.channelId) },
@@ -2602,7 +2581,6 @@ private fun CielApp(
                 Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = viewModel::retryAddonSearch) { Text(stringResource(R.string.retry)) }
                     TextButton(onClick = {
-                        searchPopupOpen = false
                         navigator.pushAll(AppRoute.Settings, AppRoute.Sources)
                     }) { Text(stringResource(R.string.source)) }
                 }
@@ -3262,7 +3240,7 @@ private fun CielApp(
                                 },
                                 onReleaseLongPress = onShelfLongPress,
                             )
-                            TAB_SEARCH -> SearchPane(listPadding, topBarHeight() + 4.dp, popup = false)
+                            TAB_SEARCH -> SearchPane(listPadding, topBarHeight() + 4.dp)
                             TAB_RADIO -> MixesScreen(
                                 extraRows = app.ciel.haze.ui.components.SourceRadioRows,
                                 title = radioLabel,
@@ -3719,10 +3697,7 @@ private fun CielApp(
                 var scrollJob by remember { mutableStateOf<Job?>(null) }
                 val onActiveTabTap: () -> Unit = fun() {
                     if (route != null || detail != null || selectedMoodGenre != null) return
-                    if (selectedTab == TAB_SEARCH) {
-                        if (popupSearch) openSearchPresentation(focus = true)
-                        return
-                    }
+                    if (selectedTab == TAB_SEARCH) return
                     haptics.play(Haptic.Select)
                     scrollJob?.cancel()
                     scrollJob = scrollScope.launch {
@@ -5524,7 +5499,6 @@ private fun CielApp(
         BackHandler(enabled = editingPartyServer) { editingPartyServer = false }
         BackHandler(enabled = editingSignatureApi) { editingSignatureApi = false }
 
-        val searchVisible = popupSearch && searchPopupOpen
         val glassSettings by AppSettings.glassSettings.collectAsStateWithLifecycle()
         val inSettings = route != null && AppRoute.Settings in navigator
         val settingsGlassActive = inSettings && glassSettings && glassActive && !reduceDynamicBlur
@@ -5532,21 +5506,8 @@ private fun CielApp(
             if (inSettings && isGlassSupported()) settingsBackdrop.capture()
             else settingsBackdrop.release()
         }
-        Box(if (searchVisible) Modifier.clearAndSetSemantics {} else Modifier) {
-            SettingsGlassBackdrop(settingsBackdrop, settingsGlassActive) {
-                MainPageContent()
-            }
-        }
-        SearchPopup(
-            visible = searchVisible,
-            autoFocus = focusSearchPopup,
-            query = query,
-            onQueryChange = viewModel::onQueryChange,
-            onSubmit = viewModel::submitSearch,
-            onClose = { searchPopupOpen = false },
-            placeholder = searchFieldHint(),
-        ) { padding, toolbarBottom ->
-            SearchPane(padding, toolbarBottom, popup = true)
+        SettingsGlassBackdrop(settingsBackdrop, settingsGlassActive) {
+            MainPageContent()
         }
         OverlayContent()
 }

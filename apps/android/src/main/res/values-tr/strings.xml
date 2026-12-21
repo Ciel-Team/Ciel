@@ -1787,4 +1787,5 @@
     <string name="live_motion_ink">Mürekkep</string>
     <string name="live_motion_ribbon">Kurdele</string>
     <string name="persian">Farsça</string>
+    <string name="live_motion_scanline">Tarama çizgileri</string>
 </resources>

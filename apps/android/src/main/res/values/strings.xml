@@ -1647,5 +1647,6 @@
     <string name="live_motion_cobalt">Cobalt</string>
     <string name="live_motion_lines">Lines</string>
     <string name="live_motion_ink">Ink</string>
+    <string name="live_motion_scanline">Scanline</string>
     <string name="live_motion_ribbon">Ribbon</string>
 </resources>

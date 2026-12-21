@@ -1804,4 +1804,5 @@
     <string name="live_motion_ink">墨水</string>
     <string name="live_motion_ribbon">緞帶</string>
     <string name="persian">波斯語</string>
+    <string name="live_motion_scanline">掃描線</string>
 </resources>

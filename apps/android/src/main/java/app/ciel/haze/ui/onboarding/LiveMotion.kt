@@ -14,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,7 +39,14 @@ fun LiveMotionBackground(
     val still by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val shaderReady = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     when {
-        motion == LiveMotion.RIBBON_GLOW && shaderReady -> ShaderMotion(modifier, RIBBON_GLOW, rate = 1f)
+        motion == LiveMotion.RIBBON_GLOW && shaderReady -> {
+            // The ribbon's violet half takes the accent once the user picks their own colour.
+            val accent by AppSettings.accentColor.collectAsStateWithLifecycle()
+            val tint = if (accent == AppSettings.DEFAULT_ACCENT) RIBBON_VIOLET else Color(accent)
+            ShaderMotion(modifier, RIBBON_GLOW, rate = 1f) { shader ->
+                shader.setFloatUniform("C2", tint.red, tint.green, tint.blue)
+            }
+        }
         motion == LiveMotion.COBALT_LOUVRE && shaderReady -> {
             val glow = accentColor()
             ShaderMotion(modifier, COBALT_LOUVRE, rate = -0.99f) { shader ->
@@ -45,11 +54,22 @@ fun LiveMotionBackground(
             }
         }
         motion == LiveMotion.SINE_GLOW && shaderReady -> ShaderMotion(modifier, SINE_GLOW, rate = 0.6f)
+        motion == LiveMotion.SCANLINE_RIBBONS && shaderReady -> {
+            // Built once per size; a plain holder, so filling it doesn't redraw.
+            val field = remember { arrayOfNulls<Pair<Size, android.graphics.BitmapShader>>(1) }
+            ShaderMotion(modifier, ScanlineRibbons.SOURCE, rate = ScanlineRibbons.RATE) { shader ->
+                val made = field[0]?.takeIf { it.first == size }
+                    ?: (size to ScanlineRibbons.field(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))).also { field[0] = it }
+                shader.setInputBuffer("field", made.second)
+            }
+        }
         // Shaders need Android 13; older phones keep the ink video.
         !on || still -> Box(modifier.fillMaxSize().background(fallbackColor))
         else -> CielBackgroundVideo(modifier = modifier, fallbackColor = fallbackColor, onFailure = onFailure)
     }
 }
+
+private val RIBBON_VIOLET = Color(0xFF7B61FF)
 
 /** Runs [source] full size; its `time` uniform advances [rate] a second and stops under Reduce motion. */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -58,7 +78,7 @@ private fun ShaderMotion(
     modifier: Modifier,
     source: String,
     rate: Float,
-    extra: (RuntimeShader) -> Unit = {},
+    extra: DrawScope.(RuntimeShader) -> Unit = {},
 ) {
     val reducedMotion by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val on by AppSettings.liveMotionOn.collectAsStateWithLifecycle()
@@ -114,7 +134,7 @@ const float CYCLE = 0.16;
 const float HUE_TRAVEL = 2.0;
 const float ANGLE = -3.14159265;
 const float3 C1 = float3(0.1843, 0.8275, 0.9490);
-const float3 C2 = float3(0.4824, 0.3804, 1.0);
+uniform float3 C2;
 const float3 BG = float3(0.0431, 0.0392, 0.0627);
 
 float2x2 rot(float a) { float c = cos(a); float s = sin(a); return float2x2(c, s, -s, c); }

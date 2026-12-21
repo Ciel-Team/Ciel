@@ -1673,4 +1673,5 @@
     <string name="live_motion_ink">Bläck</string>
     <string name="live_motion_ribbon">Band</string>
     <string name="persian">Persiska</string>
+    <string name="live_motion_scanline">Svepande linjer</string>
 </resources>

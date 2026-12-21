@@ -1810,4 +1810,5 @@
     <string name="live_motion_ink">หมึก</string>
     <string name="live_motion_ribbon">ริบบิ้น</string>
     <string name="persian">ภาษาเปอร์เซีย</string>
+    <string name="live_motion_scanline">เส้นสแกน</string>
 </resources>

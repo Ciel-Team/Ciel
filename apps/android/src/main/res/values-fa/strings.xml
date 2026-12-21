@@ -1565,4 +1565,5 @@
     <string name="live_motion_ink">جوهر</string>
     <string name="live_motion_ribbon">روبان</string>
     <string name="persian">فارسی</string>
+    <string name="live_motion_scanline">خطوط اسکن</string>
 </resources>

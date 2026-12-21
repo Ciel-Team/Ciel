@@ -1830,4 +1830,5 @@
     <string name="live_motion_ink">स्याही</string>
     <string name="live_motion_ribbon">रिबन</string>
     <string name="persian">फ़ारसी</string>
+    <string name="live_motion_scanline">स्कैनलाइन</string>
 </resources>

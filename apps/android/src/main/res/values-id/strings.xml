@@ -1804,4 +1804,5 @@
     <string name="live_motion_ink">Tinta</string>
     <string name="live_motion_ribbon">Pita</string>
     <string name="persian">Persia</string>
+    <string name="live_motion_scanline">Garis pindai</string>
 </resources>
