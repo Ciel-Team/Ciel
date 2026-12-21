@@ -1793,4 +1793,5 @@
     <string name="accent_single">สีเดียว</string>
     <string name="accent_gradient">ไล่ระดับสี</string>
     <string name="accent_mesh">เมช</string>
+    <string name="accent_custom_code">รหัสสี</string>
 </resources>

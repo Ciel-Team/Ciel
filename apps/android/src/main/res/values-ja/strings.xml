@@ -1788,4 +1788,5 @@
     <string name="accent_single">単色</string>
     <string name="accent_gradient">グラデーション</string>
     <string name="accent_mesh">メッシュ</string>
+    <string name="accent_custom_code">カラーコード</string>
 </resources>

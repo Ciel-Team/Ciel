@@ -346,6 +346,7 @@ object AppSettings {
 
     val playerTheme = MutableStateFlow(PlayerTheme.DEFAULT)
     val accentStyle = MutableStateFlow(AccentStyle.GRADIENT)
+    val accentColor = MutableStateFlow(DEFAULT_ACCENT)
 
     val lastPlayerScreen = MutableStateFlow(LastPlayerScreen.MAIN)
 
@@ -762,6 +763,7 @@ object AppSettings {
         fullBleedArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_ARTWORK, true)
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, true)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, false)
+        accentColor.value = prefs.getString(KEY_ACCENT_COLOR, null)?.let { runCatching { android.graphics.Color.parseColor(it) }.getOrNull() } ?: DEFAULT_ACCENT
         accentStyle.value = runCatching { AccentStyle.valueOf(prefs.getString(KEY_ACCENT_STYLE, null).orEmpty()) }
             .getOrDefault(AccentStyle.GRADIENT)
         playerTheme.value = runCatching {
@@ -1614,6 +1616,11 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_SHOW_TOTAL_DURATION, value).apply()
     }
 
+    fun setAccentColor(value: Int) {
+        accentColor.value = value
+        prefs.edit().putString(KEY_ACCENT_COLOR, String.format("#%06X", value and 0xFFFFFF)).apply()
+    }
+
     fun setAccentStyle(value: AccentStyle) {
         accentStyle.value = value
         prefs.edit().putString(KEY_ACCENT_STYLE, value.name).apply()
@@ -2281,6 +2288,8 @@ object AppSettings {
     private const val KEY_SHOW_TOTAL_DURATION = "show_total_duration"
     private const val KEY_PLAYER_THEME = "player_theme"
     private const val KEY_ACCENT_STYLE = "accent_style"
+    private const val KEY_ACCENT_COLOR = "accent_color"
+    private const val DEFAULT_ACCENT = 0xFF2B45D8.toInt()
     private const val KEY_LEGACY_MESH_GRADIENT = "legacy_mesh_gradient"
     private const val KEY_LAST_PLAYER_SCREEN = "last_player_screen"
     private const val KEY_SYNCED_LYRICS = "synced_lyrics"

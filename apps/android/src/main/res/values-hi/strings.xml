@@ -1813,4 +1813,5 @@
     <string name="accent_single">एक रंग</string>
     <string name="accent_gradient">ग्रेडिएंट</string>
     <string name="accent_mesh">मेश</string>
+    <string name="accent_custom_code">रंग कोड</string>
 </resources>

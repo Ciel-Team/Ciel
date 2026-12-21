@@ -65,7 +65,7 @@ import app.ciel.haze.ui.icons.CielIcons
 import app.ciel.haze.ui.player.MeshGradientBackground
 import app.ciel.haze.ui.player.cold
 import app.ciel.haze.ui.player.rememberArtworkColors
-import app.ciel.haze.ui.theme.InkAccent
+import app.ciel.haze.ui.theme.accentColor
 
 @Composable
 private fun isDarkMode(): Boolean =
@@ -418,7 +418,7 @@ private fun ReplayChartRow(row: ReplayRow, circular: Boolean, dark: Boolean, onC
             .padding(horizontal = PAGE_GUTTER + 4.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RankBadge(row.rank, InkAccent)
+        RankBadge(row.rank, accentColor())
         if (row.artworkUrl != null) {
             AsyncImage(
                 model = row.artworkUrl.artworkAt(ROW_ART_PX),

@@ -1777,4 +1777,5 @@
     <string name="accent_single">Un colore</string>
     <string name="accent_gradient">Sfumatura</string>
     <string name="accent_mesh">Mesh</string>
+    <string name="accent_custom_code">Codice colore</string>
 </resources>

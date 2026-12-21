@@ -1787,4 +1787,5 @@
     <string name="accent_single">Satu warna</string>
     <string name="accent_gradient">Gradien</string>
     <string name="accent_mesh">Mesh</string>
+    <string name="accent_custom_code">Kode warna</string>
 </resources>

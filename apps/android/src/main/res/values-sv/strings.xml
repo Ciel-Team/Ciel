@@ -1656,4 +1656,5 @@
     <string name="accent_single">En färg</string>
     <string name="accent_gradient">Övertoning</string>
     <string name="accent_mesh">Mesh</string>
+    <string name="accent_custom_code">Färgkod</string>
 </resources>

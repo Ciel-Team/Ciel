@@ -1810,4 +1810,5 @@
     <string name="accent_single">Un color</string>
     <string name="accent_gradient">Degradado</string>
     <string name="accent_mesh">Malla</string>
+    <string name="accent_custom_code">Código de color</string>
 </resources>

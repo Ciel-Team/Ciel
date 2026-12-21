@@ -1852,4 +1852,5 @@
     <string name="accent_single">Один цвет</string>
     <string name="accent_gradient">Градиент</string>
     <string name="accent_mesh">Сетка</string>
+    <string name="accent_custom_code">Код цвета</string>
 </resources>

@@ -16,6 +16,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ciel.haze.data.settings.AccentStyle
 import app.ciel.haze.data.settings.AppSettings
@@ -24,15 +26,25 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 
-/** The onboarding clip's ink: its mid blue is the single accent colour. */
-val InkAccent = Color(0xFF2B45D8)
-private val INK = listOf(Color(0xFF0B1660), Color(0xFF2B45D8), Color(0xFF8DA2F2), Color(0xFF1A2A9C), Color(0xFF0B1660))
-private val INK_DEEP = Color(0xFF070D3A)
+/** The colours offered under Appearance → Accent colour; the first, the welcome's ink blue, is the default. */
+val AccentChoices = listOf(
+    0xFF2B45D8, 0xFF0A84FF, 0xFF5AC8FA, 0xFF00A3A3, 0xFF30B158, 0xFFA2C617,
+    0xFFFFCC00, 0xFFFF9500, 0xFFFA2D48, 0xFFE0408A, 0xFF8E4DE0, 0xFF8E8E93,
+).map { it.toInt() }
+
+/** The accent colour the user picked. */
+@Composable
+fun accentColor(): Color = Color(AppSettings.accentColor.collectAsStateWithLifecycle().value)
+
+/** Dark, base, light, mid: the gradient and mesh are built from the one picked colour. */
+private fun paletteOf(base: Color) = listOf(lerp(base, Color.Black, 0.65f), base, lerp(base, Color.White, 0.5f), lerp(base, Color.Black, 0.3f))
 
 /** Fills behind a control with the accent, as Appearance → Accent asks: one colour, a moving gradient or a drifting mesh. */
 @Composable
 fun Modifier.accent(on: Boolean = true): Modifier {
     val style by AppSettings.accentStyle.collectAsStateWithLifecycle()
+    val base = accentColor()
+    val ink = remember(base) { paletteOf(base) }
     val reduced by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val strength by animateFloatAsState(if (on) 1f else 0f, tween(220), label = "accentStrength")
     val motion = rememberInfiniteTransition(label = "accent")
@@ -44,16 +56,16 @@ fun Modifier.accent(on: Boolean = true): Modifier {
         if (strength == 0f || size.minDimension <= 0f) return@drawBehind
         val angle = t * 2f * PI.toFloat()
         when (style) {
-            AccentStyle.SINGLE -> drawRect(InkAccent, alpha = strength)
+            AccentStyle.SINGLE -> drawRect(base, alpha = strength)
             AccentStyle.GRADIENT -> {
                 val start = Offset(size.width * (0.5f + 0.6f * cos(angle)), size.height * (0.5f + 0.9f * sin(angle)))
                 val end = Offset(size.width - start.x, size.height - start.y)
-                drawRect(Brush.linearGradient(INK, start, end, TileMode.Mirror), alpha = strength)
+                drawRect(Brush.linearGradient(ink + ink[0], start, end, TileMode.Mirror), alpha = strength)
             }
             AccentStyle.MESH -> {
-                drawRect(INK_DEEP, alpha = strength)
+                drawRect(lerp(base, Color.Black, 0.8f), alpha = strength)
                 val reach = max(size.width, size.height)
-                listOf(INK[1] to 0f, INK[2] to 2.1f, INK[3] to 4.2f).forEach { (color, phase) ->
+                listOf(ink[1] to 0f, ink[2] to 2.1f, ink[3] to 4.2f).forEach { (color, phase) ->
                     val center = Offset(
                         size.width * (0.5f + 0.42f * cos(angle + phase)),
                         size.height * (0.5f + 0.5f * sin(angle * 2f + phase)),
@@ -65,7 +77,7 @@ fun Modifier.accent(on: Boolean = true): Modifier {
         if (style != AccentStyle.SINGLE) {
             drawRect(
                 Brush.radialGradient(
-                    listOf(Color(0x55C9D4FF), Color.Transparent),
+                    listOf(lerp(base, Color.White, 0.75f).copy(alpha = 0.33f), Color.Transparent),
                     center = Offset(size.width * (0.15f + 0.7f * g), size.height * 0.25f),
                     radius = max(size.width, size.height) * 0.6f,
                 ),

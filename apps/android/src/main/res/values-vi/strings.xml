@@ -1728,4 +1728,5 @@
     <string name="accent_single">Một màu</string>
     <string name="accent_gradient">Chuyển sắc</string>
     <string name="accent_mesh">Lưới</string>
+    <string name="accent_custom_code">Mã màu</string>
 </resources>

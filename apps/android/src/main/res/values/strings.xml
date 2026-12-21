@@ -388,7 +388,8 @@
     <string name="liquid_glass_unavailable">Needs Android 12 or later</string>
     <string name="full_screen_cover_art">Edge-to-edge cover</string>
     <string name="accent_style">Accent colour</string>
-    <string name="accent_style_subtitle">The ink blue from the welcome, on buttons, switches and highlights</string>
+    <string name="accent_style_subtitle">Pick a colour and how it fills buttons, switches and highlights</string>
+    <string name="accent_custom_code">Colour code</string>
     <string name="accent_single">Single colour</string>
     <string name="accent_gradient">Gradient</string>
     <string name="accent_mesh">Mesh</string>

@@ -1770,4 +1770,5 @@
     <string name="accent_single">Tek renk</string>
     <string name="accent_gradient">Geçiş</string>
     <string name="accent_mesh">Ağ</string>
+    <string name="accent_custom_code">Renk kodu</string>
 </resources>

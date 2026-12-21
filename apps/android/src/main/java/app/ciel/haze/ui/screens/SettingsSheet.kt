@@ -2,6 +2,9 @@
 
 package app.ciel.haze.ui.screens
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import dev.chrisbanes.haze.hazeSource
@@ -1487,8 +1490,52 @@ fun SettingsScreen(
                     ),
                     selectedIndex = AccentStyle.entries.indexOf(accentStyle),
                     onSelect = { AppSettings.setAccentStyle(AccentStyle.entries[it]) },
-                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 12.dp),
                 )
+                val picked by AppSettings.accentColor.collectAsStateWithLifecycle()
+                app.ciel.haze.ui.theme.AccentChoices.chunked(6).forEach { line ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = ROW_INSET, end = ROW_INSET, bottom = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        line.forEach { choice ->
+                            val on = choice == picked
+                            Box(
+                                Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(choice))
+                                    .then(if (on) Modifier.border(3.dp, MaterialTheme.colorScheme.onBackground, CircleShape) else Modifier)
+                                    .clickable { AppSettings.setAccentColor(choice) }
+                                    .semantics { selected = on },
+                            )
+                        }
+                    }
+                }
+                // Any colour by its code: applied as soon as six hex digits are typed.
+                var hex by remember(picked) { mutableStateOf(String.format("#%06X", picked and 0xFFFFFF)) }
+                Row(
+                    Modifier.fillMaxWidth().padding(start = ROW_INSET, end = ROW_INSET, bottom = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.accent_custom_code),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IosTextField(
+                        value = hex,
+                        onValueChange = { typed ->
+                            hex = typed.take(7)
+                            Regex("#?([0-9A-Fa-f]{6})").matchEntire(hex)?.let {
+                                AppSettings.setAccentColor(0xFF000000.toInt() or it.groupValues[1].toInt(16))
+                            }
+                        },
+                        singleLine = true,
+                        modifier = Modifier.width(110.dp),
+                    )
+                }
             }
             val playerThemeTitle = stringResource(R.string.player_theme)
             row(playerThemeTitle, "background", "player", "mesh", "gradient", "legacy", "simple", "blur") {

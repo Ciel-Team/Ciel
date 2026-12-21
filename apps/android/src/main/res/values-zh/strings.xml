@@ -1787,4 +1787,5 @@
     <string name="accent_single">单色</string>
     <string name="accent_gradient">渐变</string>
     <string name="accent_mesh">网格渐变</string>
+    <string name="accent_custom_code">颜色代码</string>
 </resources>

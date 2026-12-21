@@ -1843,4 +1843,5 @@
     <string name="accent_single">צבע אחד</string>
     <string name="accent_gradient">מעבר צבע</string>
     <string name="accent_mesh">רשת</string>
+    <string name="accent_custom_code">קוד צבע</string>
 </resources>

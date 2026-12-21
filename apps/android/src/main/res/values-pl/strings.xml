@@ -1871,4 +1871,5 @@
     <string name="accent_single">Jeden kolor</string>
     <string name="accent_gradient">Gradient</string>
     <string name="accent_mesh">Siatka</string>
+    <string name="accent_custom_code">Kod koloru</string>
 </resources>

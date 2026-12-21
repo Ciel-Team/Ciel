@@ -1839,4 +1839,5 @@
     <string name="accent_single">Une couleur</string>
     <string name="accent_gradient">Dégradé</string>
     <string name="accent_mesh">Maillage</string>
+    <string name="accent_custom_code">Code couleur</string>
 </resources>
