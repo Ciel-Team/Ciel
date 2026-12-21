@@ -479,15 +479,6 @@ fun SettingsScreen(
                 row(stringResource(R.string.connect_to_pc), "desktop", "connection", "computer", "pc") {
                     ConnectSettingsRow(onClick = onConnect)
                 }
-                val intelligenceTitle = stringResource(R.string.ciel_intelligence)
-                row(intelligenceTitle, "ai", "studio", "playlist", "model") {
-                    SettingsRow(
-                        icon = SfIcons.AutoAwesome,
-                        title = intelligenceTitle,
-                        subtitle = stringResource(R.string.ciel_intelligence_subtitle),
-                        onClick = { onOpenSection(SettingsCategory.INTELLIGENCE) },
-                    )
-                }
                 val listenTogetherTitle = stringResource(R.string.listen_together)
                 row(listenTogetherTitle, "jam", "party", "sync", "friends") {
                     SettingsRow(
@@ -1114,6 +1105,20 @@ fun SettingsScreen(
         }
 
         if (shows(SettingsCategory.CONTENT_PREFERENCES)) SearchableSettingsGroup(search, header = stringResource(R.string.content_preferences)) {
+            val aiStates by app.ciel.haze.ai.AiModels.states.collectAsStateWithLifecycle()
+            val studioTitle = stringResource(R.string.studio_title)
+            row(studioTitle, "ai", "intelligence", "playlist", "generate", "model", "download") {
+                val textModel = app.ciel.haze.ai.AiModels.catalog.first { it.id == app.ciel.haze.ai.AiModels.Id.TEXT_EMBEDDING }
+                val st = aiStates[textModel.id]
+                val action = modelAction(textModel.id, st)
+                SettingsRow(
+                    icon = SfIcons.AutoAwesome,
+                    title = studioTitle,
+                    subtitle = stringResource(R.string.studio_settings_subtitle) + "\n" + modelState(st, textModel.bytes, LocalContext.current),
+                    onClick = onOpenStudio,
+                    trailing = modelButton(st, action),
+                )
+            }
             val countriesTitle = stringResource(R.string.content_countries)
             val countries by app.ciel.haze.data.ContentCountries.selected.collectAsStateWithLifecycle()
             row(countriesTitle, "country", "region", "feed", "location") {
@@ -1255,6 +1260,20 @@ fun SettingsScreen(
         }
 
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
+            val aiStates by app.ciel.haze.ai.AiModels.states.collectAsStateWithLifecycle()
+            app.ciel.haze.ai.AiModels.catalog.filter { it.id != app.ciel.haze.ai.AiModels.Id.TEXT_EMBEDDING }.forEach { model ->
+                row(model.title, "ai", "intelligence", "model", "download") {
+                    val st = aiStates[model.id]
+                    val action = modelAction(model.id, st)
+                    SettingsRow(
+                        icon = SfIcons.AutoAwesome,
+                        title = model.title,
+                        subtitle = modelState(st, model.bytes, LocalContext.current) + "\n" + model.purpose,
+                        onClick = action,
+                        trailing = modelButton(st, action),
+                    )
+                }
+            }
             val themeTitle = stringResource(R.string.theme)
             row(themeTitle, "dark mode", "light mode") {
                 SettingsRow(icon = Glyphs.Brightness4, title = themeTitle)
@@ -1477,10 +1496,15 @@ fun SettingsScreen(
             val liveMotionTitle = stringResource(R.string.live_motion)
             row(liveMotionTitle, "live", "motion", "background", "animation", "onboarding", "replay", "cobalt", "ribbon") {
                 val liveMotion by AppSettings.liveMotion.collectAsStateWithLifecycle()
+                val liveMotionOn by AppSettings.liveMotionOn.collectAsStateWithLifecycle()
                 SettingsRow(
                     icon = SfIcons.Gradient,
                     title = liveMotionTitle,
                     subtitle = stringResource(R.string.live_motion_subtitle),
+                    trailing = {
+                        IosSwitch(checked = liveMotionOn, onCheckedChange = AppSettings::setLiveMotionOn)
+                    },
+                    onClick = { AppSettings.setLiveMotionOn(!liveMotionOn) },
                 )
                 SegmentedControl(
                     options = listOf(
@@ -1996,77 +2020,6 @@ fun SettingsScreen(
             val driveBackupTitle = stringResource(R.string.drive_backup_title)
             row(driveBackupTitle, "backup", "restore", "google", "drive", "cloud") {
                 DriveBackupSettingsRow(title = driveBackupTitle, onClick = onDriveBackup)
-            }
-        }
-
-        if (shows(SettingsCategory.INTELLIGENCE)) SearchableSettingsGroup(
-            search,
-            header = stringResource(R.string.ciel_intelligence),
-            footer = stringResource(R.string.ai_models_footer),
-        ) {
-            val aiStates by app.ciel.haze.ai.AiModels.states.collectAsStateWithLifecycle()
-            fun modelState(st: app.ciel.haze.ai.AiModels.State?, bytes: Long, context: android.content.Context): String = when (st) {
-                is app.ciel.haze.ai.AiModels.State.Downloading -> context.getString(R.string.ai_model_downloading, (st.fraction * 100).toInt())
-                app.ciel.haze.ai.AiModels.State.Ready -> context.getString(R.string.ai_model_ready)
-                is app.ciel.haze.ai.AiModels.State.Failed -> context.getString(R.string.ai_model_failed)
-                app.ciel.haze.ai.AiModels.State.NotInstalled ->
-                    context.getString(R.string.ai_model_not_installed, android.text.format.Formatter.formatShortFileSize(context, bytes))
-                else -> context.getString(R.string.ai_model_unavailable)
-            }
-            fun modelAction(id: app.ciel.haze.ai.AiModels.Id, st: app.ciel.haze.ai.AiModels.State?): (() -> Unit)? = when (st) {
-                app.ciel.haze.ai.AiModels.State.Unavailable, null -> null
-                app.ciel.haze.ai.AiModels.State.Ready -> ({ app.ciel.haze.ai.AiModels.delete(id) })
-                is app.ciel.haze.ai.AiModels.State.Downloading -> ({ app.ciel.haze.ai.AiModels.cancel(id) })
-                else -> ({ app.ciel.haze.ai.AiModels.download(id) })
-            }
-            fun modelButton(st: app.ciel.haze.ai.AiModels.State?, action: (() -> Unit)?): (@Composable () -> Unit)? = action?.let {
-                {
-                    IconButton(onClick = it) {
-                        Icon(
-                            if (st == app.ciel.haze.ai.AiModels.State.Ready) SfIcons.Trash else SfIcons.Download,
-                            contentDescription = stringResource(
-                                if (st == app.ciel.haze.ai.AiModels.State.Ready) R.string.delete else R.string.download,
-                            ),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-            val studioTitle = stringResource(R.string.studio_title)
-            row(studioTitle, "ai", "intelligence", "playlist", "generate", "model", "download") {
-                val textModel = app.ciel.haze.ai.AiModels.catalog.first { it.id == app.ciel.haze.ai.AiModels.Id.TEXT_EMBEDDING }
-                val st = aiStates[textModel.id]
-                val action = modelAction(textModel.id, st)
-                SettingsRow(
-                    icon = SfIcons.AutoAwesome,
-                    title = studioTitle,
-                    subtitle = stringResource(R.string.studio_settings_subtitle) + "\n" + modelState(st, textModel.bytes, LocalContext.current),
-                    onClick = onOpenStudio,
-                    trailing = modelButton(st, action),
-                )
-            }
-            app.ciel.haze.ai.AiModels.catalog.filter { it.id != app.ciel.haze.ai.AiModels.Id.TEXT_EMBEDDING }.forEach { model ->
-                row(model.title, "ai", "intelligence", "model", "download") {
-                    val st = aiStates[model.id]
-                    val action = modelAction(model.id, st)
-                    SettingsRow(
-                        icon = SfIcons.AutoAwesome,
-                        title = model.title,
-                        subtitle = modelState(st, model.bytes, LocalContext.current) + "\n" + model.purpose,
-                        onClick = action,
-                        trailing = modelButton(st, action),
-                    )
-                }
-            }
-            val forgetTitle = stringResource(R.string.ai_forget_taste)
-            row(forgetTitle, "ai", "taste", "feedback", "reset", "privacy") {
-                var cleared by remember { mutableStateOf(false) }
-                SettingsRow(
-                    icon = SfIcons.Trash,
-                    title = forgetTitle,
-                    subtitle = stringResource(if (cleared) R.string.ai_forget_taste_done else R.string.ai_forget_taste_subtitle),
-                    onClick = { app.ciel.haze.ai.TasteFeedback.clear(); cleared = true },
-                )
             }
         }
 
@@ -3464,6 +3417,34 @@ internal fun SegmentedControl(
     PillSegmentedControl(options, selectedIndex, onSelect, modifier, enabled, disabled)
 }
 
+private fun modelState(st: app.ciel.haze.ai.AiModels.State?, bytes: Long, context: android.content.Context): String = when (st) {
+    is app.ciel.haze.ai.AiModels.State.Downloading -> context.getString(R.string.ai_model_downloading, (st.fraction * 100).toInt())
+    app.ciel.haze.ai.AiModels.State.Ready -> context.getString(R.string.ai_model_ready)
+    is app.ciel.haze.ai.AiModels.State.Failed -> context.getString(R.string.ai_model_failed)
+    app.ciel.haze.ai.AiModels.State.NotInstalled ->
+        context.getString(R.string.ai_model_not_installed, android.text.format.Formatter.formatShortFileSize(context, bytes))
+    else -> context.getString(R.string.ai_model_unavailable)
+}
+private fun modelAction(id: app.ciel.haze.ai.AiModels.Id, st: app.ciel.haze.ai.AiModels.State?): (() -> Unit)? = when (st) {
+    app.ciel.haze.ai.AiModels.State.Unavailable, null -> null
+    app.ciel.haze.ai.AiModels.State.Ready -> ({ app.ciel.haze.ai.AiModels.delete(id) })
+    is app.ciel.haze.ai.AiModels.State.Downloading -> ({ app.ciel.haze.ai.AiModels.cancel(id) })
+    else -> ({ app.ciel.haze.ai.AiModels.download(id) })
+}
+private fun modelButton(st: app.ciel.haze.ai.AiModels.State?, action: (() -> Unit)?): (@Composable () -> Unit)? = action?.let {
+    {
+        IconButton(onClick = it) {
+            Icon(
+                if (st == app.ciel.haze.ai.AiModels.State.Ready) SfIcons.Trash else SfIcons.Download,
+                contentDescription = stringResource(
+                    if (st == app.ciel.haze.ai.AiModels.State.Ready) R.string.delete else R.string.download,
+                ),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 enum class SettingsCategory(@param:StringRes val title: Int) {
     DOWNLOADS(R.string.downloads),
     PLAYBACK(R.string.playback),
@@ -3474,7 +3455,6 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
     STORAGE(R.string.storage),
     NETWORK(R.string.network),
     YOUR_DATA(R.string.your_data),
-    INTELLIGENCE(R.string.ciel_intelligence),
     MISCELLANEOUS(R.string.miscellaneous),
     LANGUAGE(R.string.language),
     ;
@@ -3490,7 +3470,6 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
             STORAGE -> SfIcons.Storage
             NETWORK -> SfIcons.Dns
             YOUR_DATA -> SfIcons.YourData
-            INTELLIGENCE -> SfIcons.AutoAwesome
             MISCELLANEOUS -> SfIcons.Miscellaneous
             LANGUAGE -> SfIcons.Language
         }
@@ -3508,7 +3487,7 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
 @Composable
 private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
     SettingsGroup {
-        SettingsCategory.entries.filter { it != SettingsCategory.INTELLIGENCE }.forEachIndexed { index, category ->
+        SettingsCategory.entries.forEachIndexed { index, category ->
             if (index > 0) RowDivider()
             SettingsRow(
                 icon = category.icon,

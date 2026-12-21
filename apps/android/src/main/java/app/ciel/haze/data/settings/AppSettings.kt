@@ -347,6 +347,7 @@ object AppSettings {
     val playerTheme = MutableStateFlow(PlayerTheme.DEFAULT)
     val accentStyle = MutableStateFlow(AccentStyle.GRADIENT)
     val liveMotion = MutableStateFlow(LiveMotion.RIBBON_GLOW)
+    val liveMotionOn = MutableStateFlow(true)
     val accentColor = MutableStateFlow(DEFAULT_ACCENT)
 
     val lastPlayerScreen = MutableStateFlow(LastPlayerScreen.MAIN)
@@ -767,6 +768,7 @@ object AppSettings {
         accentColor.value = prefs.getString(KEY_ACCENT_COLOR, null)?.let { runCatching { android.graphics.Color.parseColor(it) }.getOrNull() } ?: DEFAULT_ACCENT
         accentStyle.value = runCatching { AccentStyle.valueOf(prefs.getString(KEY_ACCENT_STYLE, null).orEmpty()) }
             .getOrDefault(AccentStyle.GRADIENT)
+        liveMotionOn.value = prefs.getBoolean(KEY_LIVE_MOTION_ON, true)
         liveMotion.value = runCatching { LiveMotion.valueOf(prefs.getString(KEY_LIVE_MOTION, null).orEmpty()) }
             .getOrDefault(LiveMotion.RIBBON_GLOW)
         playerTheme.value = runCatching {
@@ -1624,6 +1626,11 @@ object AppSettings {
         prefs.edit().putString(KEY_ACCENT_COLOR, String.format("#%06X", value and 0xFFFFFF)).apply()
     }
 
+    fun setLiveMotionOn(value: Boolean) {
+        liveMotionOn.value = value
+        prefs.edit().putBoolean(KEY_LIVE_MOTION_ON, value).apply()
+    }
+
     fun setLiveMotion(value: LiveMotion) {
         liveMotion.value = value
         prefs.edit().putString(KEY_LIVE_MOTION, value.name).apply()
@@ -2297,6 +2304,7 @@ object AppSettings {
     private const val KEY_PLAYER_THEME = "player_theme"
     private const val KEY_ACCENT_STYLE = "accent_style"
     private const val KEY_LIVE_MOTION = "live_motion"
+    private const val KEY_LIVE_MOTION_ON = "live_motion_on"
     private const val KEY_ACCENT_COLOR = "accent_color"
     private const val DEFAULT_ACCENT = 0xFF2B45D8.toInt()
     private const val KEY_LEGACY_MESH_GRADIENT = "legacy_mesh_gradient"

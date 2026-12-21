@@ -1642,7 +1642,7 @@
     <string name="reset_taste_done">Music taste reset. %1$d YouTube history entries removed.</string>
     <string name="reset_taste_failed">Ciel forgot your taste, but YouTube history couldn\'t be cleared. Check you\'re online and try again.</string>
     <string name="live_motion">Live background</string>
-    <string name="live_motion_subtitle">What moves behind onboarding and the Replay cards</string>
+    <string name="live_motion_subtitle">Moves behind onboarding and the Replay cards. Off holds it still.</string>
     <string name="live_motion_cobalt">Cobalt</string>
     <string name="live_motion_lines">Lines</string>
     <string name="live_motion_ink">Ink</string>
