@@ -1564,4 +1564,5 @@
     <string name="accent_multi_colors">رنگ‌های شما، از چپ به راست. روی یکی ضربه بزنید و رنگش را پایین انتخاب کنید.</string>
     <string name="accent_add_color">افزودن رنگ</string>
     <string name="accent_remove_color">حذف این رنگ</string>
+    <string name="connect_track_not_portable">این آهنگ روی %1$s قابل پخش نیست</string>
 </resources>
