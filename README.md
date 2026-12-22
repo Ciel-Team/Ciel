@@ -16,7 +16,7 @@
 
   <p>
     <a href="https://github.com/diimhaze/Ciel/releases">Releases</a> ·
-    <a href="https://ciel.party">Website</a> ·
+    <a href="https://ciel.party">Website</a>
   </p>
 </div>
 
