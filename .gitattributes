@@ -6,3 +6,6 @@ shared/native/third_party/** linguist-vendored
 *.cpp linguist-detectable=false
 *.h linguist-detectable=false
 CMakeLists.txt linguist-detectable=false
+*.py linguist-detectable=false
+*.sh linguist-detectable=false
+*.ps1 linguist-detectable=false
