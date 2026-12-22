@@ -1621,7 +1621,7 @@
     <string name="haptic_splash">打开时旋转</string>
     <string name="haptic_splash_subtitle">启动标志会在你的手指下旋转</string>
     <string name="haptic_splash_strength">启动震动强度</string>
-    <string name="haptic_splash_strength_subtitle">启动时标志震动的强度。100% 是你的手机能提供的最大强度。</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">启动时标志震动的强度。100% 是你的手机能提供的最大强度。</string>
     <string name="splash_screen">启动动画</string>
     <string name="splash_screen_subtitle">打开 Ciel 时旋转的标志。关闭后直接进入应用。</string>
     <string name="ciel_intelligence_subtitle">歌单工作室和设备端模型</string>

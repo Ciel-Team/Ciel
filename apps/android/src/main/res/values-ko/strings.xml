@@ -1481,7 +1481,7 @@
     <string name="haptic_splash">열 때 회전</string>
     <string name="haptic_splash_subtitle">시작 로고가 손가락 아래에서 회전합니다</string>
     <string name="haptic_splash_strength">시작 진동 세기</string>
-    <string name="haptic_splash_strength_subtitle">앱을 열 때 로고 진동의 세기. 100%는 휴대폰이 낼 수 있는 최대치예요.</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">앱을 열 때 로고 진동의 세기. 100%는 휴대폰이 낼 수 있는 최대치예요.</string>
     <string name="splash_screen">시작 애니메이션</string>
     <string name="splash_screen_subtitle">Ciel을 열 때 회전하는 로고. 끄면 바로 앱이 열려요.</string>
     <string name="ciel_intelligence_subtitle">플레이리스트 스튜디오와 기기 내 모델</string>

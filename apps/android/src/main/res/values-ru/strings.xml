@@ -1686,7 +1686,7 @@
     <string name="haptic_splash">Вращение при открытии</string>
     <string name="haptic_splash_subtitle">Логотип при запуске вращается под пальцем</string>
     <string name="haptic_splash_strength">Сила импульсов при запуске</string>
-    <string name="haptic_splash_strength_subtitle">Насколько сильно вибрирует логотип при запуске. 100% — максимум вашего телефона.</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">Насколько сильно вибрирует логотип при запуске. 100% — максимум вашего телефона.</string>
     <string name="splash_screen">Анимация запуска</string>
     <string name="splash_screen_subtitle">Вращающийся логотип при открытии Ciel. Если выключить, приложение откроется сразу.</string>
     <string name="ciel_intelligence_subtitle">Студия плейлистов и модели на устройстве</string>

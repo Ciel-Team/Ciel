@@ -1647,7 +1647,7 @@
     <string name="haptic_splash">खुलते समय घूमना</string>
     <string name="haptic_splash_subtitle">शुरुआती लोगो आपकी उँगली के नीचे घूमता है</string>
     <string name="haptic_splash_strength">शुरुआती पल्स की ताकत</string>
-    <string name="haptic_splash_strength_subtitle">खुलते समय लोगो की पल्स कितनी ज़ोर से लगें। 100% आपके फ़ोन की अधिकतम ताकत है।</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">खुलते समय लोगो की पल्स कितनी ज़ोर से लगें। 100% आपके फ़ोन की अधिकतम ताकत है।</string>
     <string name="splash_screen">शुरुआती एनिमेशन</string>
     <string name="splash_screen_subtitle">Ciel खोलते समय घूमता लोगो। बंद करने पर ऐप सीधे खुलता है।</string>
     <string name="ciel_intelligence_subtitle">प्लेलिस्ट स्टूडियो और डिवाइस पर चलने वाले मॉडल</string>

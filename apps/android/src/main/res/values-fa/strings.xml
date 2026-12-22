@@ -1450,7 +1450,7 @@
     <string name="haptic_splash">لوگوی چرخان هنگام اجرا</string>
     <string name="haptic_splash_subtitle">لوگوی آغازین زیر انگشت شما می‌چرخد</string>
     <string name="haptic_splash_strength">شدت لرزش‌های شروع</string>
-    <string name="haptic_splash_strength_subtitle">شدت لرزش‌های لوگو هنگام اجرا. ۱۰۰٪ بیشترین مقداری است که گوشی شما می‌دهد.</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">شدت لرزش‌های لوگو هنگام اجرا. ۱۰۰٪ بیشترین مقداری است که گوشی شما می‌دهد.</string>
     <string name="splash_screen">انیمیشن شروع</string>
     <string name="splash_screen_subtitle">لوگوی چرخان هنگام باز کردن Ciel. اگر خاموش باشد مستقیم وارد برنامه می‌شوید.</string>
     <string name="ciel_intelligence">امکانات هوش مصنوعی</string>

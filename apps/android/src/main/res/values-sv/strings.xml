@@ -1490,7 +1490,7 @@
     <string name="haptic_splash">Snurra vid öppning</string>
     <string name="haptic_splash_subtitle">Startlogotypen snurrar under fingret</string>
     <string name="haptic_splash_strength">Styrka på startpulserna</string>
-    <string name="haptic_splash_strength_subtitle">Hur kraftigt logotypens pulser känns vid start. 100 % är det mesta din telefon ger.</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">Hur kraftigt logotypens pulser känns vid start. 100 % är det mesta din telefon ger.</string>
     <string name="splash_screen">Startanimation</string>
     <string name="splash_screen_subtitle">Den snurrande logotypen när du öppnar Ciel. Av går direkt till appen.</string>
     <string name="ciel_intelligence_subtitle">Spellistestudio och modeller på enheten</string>
