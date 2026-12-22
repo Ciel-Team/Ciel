@@ -108,6 +108,19 @@ fun TvListenTogetherScreen() {
                 item { TvListRow(stringResource(R.string.listen_together_host_only),
                     { ListenTogether.setHostOnlyControl(!state.hostOnlyControl) }, value = if (state.hostOnlyControl) "On" else "Off") }
             }
+            if (state.you?.isHost == true) {
+                item {
+                    TvListRow("Decrease party size", {
+                        ListenTogether.setMaxMembers(state.maxMembers - 1)
+                    }, value = state.maxMembers.toString(),
+                        enabled = state.maxMembers > maxOf(2, state.members.size))
+                }
+                item {
+                    TvListRow("Increase party size", {
+                        ListenTogether.setMaxMembers(state.maxMembers + 1)
+                    }, value = state.maxMembers.toString(), enabled = state.maxMembers < 10)
+                }
+            }
             items(state.members, key = { it.memberId }) { member ->
                 TvListRow(member.displayName.ifBlank { "Listener" }, { kick = member },
                     value = if (member.memberId == state.you?.memberId) "You" else if (member.isHost) "Host" else "Listener",
