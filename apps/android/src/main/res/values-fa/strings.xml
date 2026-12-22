@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Ciel</string>
     <string name="playback_channel_name">در حال پخش</string>
     <string name="download_notification_title">در حال ذخیرهٔ آهنگ‌ها</string>
@@ -1277,7 +1277,7 @@
     <string name="replay_year_opener_end">در Ciel</string>
     <string name="replay_year_opener_detail">نگاهی به آنچه پخش کردید.</string>
     <string name="replay_year_minutes_start">امسال گوش دادید به مدت</string>
-    <plurals name="replay_year_minutes_word">
+    <plurals name="replay_year_minutes_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">دقیقه</item>
         <item quantity="other">دقیقه</item>
     </plurals>
@@ -1312,15 +1312,15 @@
     <string name="replay_year_albums">آلبوم‌هایی که نتوانستید کنار بگذارید</string>
     <string name="replay_year_months">ماه به ماه</string>
     <string name="replay_year_discovery_start">امسال پیدا کردید</string>
-    <plurals name="replay_year_songs_word">
+    <plurals name="replay_year_songs_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">آهنگ</item>
         <item quantity="other">آهنگ</item>
     </plurals>
-    <plurals name="replay_year_artists_word">
+    <plurals name="replay_year_artists_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">هنرمند</item>
         <item quantity="other">هنرمند</item>
     </plurals>
-    <plurals name="replay_year_albums_word">
+    <plurals name="replay_year_albums_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">آلبوم</item>
         <item quantity="other">آلبوم</item>
     </plurals>
@@ -1565,4 +1565,32 @@
     <string name="accent_add_color">افزودن رنگ</string>
     <string name="accent_remove_color">حذف این رنگ</string>
     <string name="connect_track_not_portable">این آهنگ روی %1$s قابل پخش نیست</string>
+    <string name="connect_now_playing_here">پخش روی همین دستگاه از %1$s</string>
+    <string name="connect_pair_title">با %1$s جفت شود؟</string>
+    <string name="connect_pair_body">مطمئن شوید %1$s همین کد را نشان می‌دهد. دستگاه‌های جفت‌شده می‌توانند پخش را کنترل کنند و افزونه‌ها را کپی کنند.</string>
+    <string name="connect_pair_accept">تأیید جفت شدن</string>
+    <string name="connect_pair_decline">رد کردن</string>
+    <string name="connect_playing_on">پخش روی %1$s</string>
+    <string name="connect_to_pc">اتصال به رایانه</string>
+    <string name="connect_subtitle">با Wi-Fi، هات‌اسپات یا USB از طریق Ciel برای رایانه پخش کنید.</string>
+    <string name="connect_off">غیرفعال</string>
+    <string name="connect_connected_to">متصل به %1$s</string>
+    <string name="connect_paired_count">دستگاه‌های جفت‌شده: %1$d</string>
+    <string name="connect_visible">پیدا شدن توسط رایانه</string>
+    <string name="connect_visible_subtitle">Ciel در این شبکه بتواند این دستگاه را پیدا کند. فقط رایانه‌های جفت‌شده می‌توانند پخش را کنترل کنند.</string>
+    <string name="connect_this_phone">نام دستگاه</string>
+    <string name="connect_your_pcs">رایانه‌های جفت‌شده</string>
+    <string name="connect_no_pcs">هیچ رایانهٔ جفت‌شده‌ای نیست</string>
+    <string name="connect_how_to_pair">روی رایانه، Ciel ← دستگاه‌ها ← جفت کردن تلفن را باز کنید. سپس کد را اینجا تأیید کنید.</string>
+    <string name="connect_peer_connected">متصل است</string>
+    <string name="connect_peer_playing">در حال پخش %1$s</string>
+    <string name="connect_peer_away">بیرون از این شبکه</string>
+    <string name="connect_forget">لغو جفت شدن</string>
+    <string name="connect_addons_on">افزونه‌های %1$s</string>
+    <string name="connect_addon_add">افزودن افزونه</string>
+    <string name="connect_addon_added_short">افزوده شد</string>
+    <string name="connect_addon_added">%1$s افزوده شد</string>
+    <string name="connect_addon_already">%1$s از قبل اینجاست</string>
+    <string name="connect_addon_failed">افزودن %1$s ممکن نشد</string>
+    <string name="connect_footer">روی همان شبکهٔ Wi-Fi یا اترنت، هات‌اسپات این تلفن و اتصال USB کار می‌کند. رایانهٔ جفت‌شده حتی پس از راه‌اندازی دوباره یا تغییر نشانی IP، خودش دوباره وصل می‌شود.</string>
 </resources>
