@@ -85,7 +85,7 @@ object OfflinePlaylists {
 
     fun create(title: String, songs: List<Song> = emptyList()): OfflinePlaylist {
         val playlist = OfflinePlaylist(
-            id = "p" + System.currentTimeMillis().toString(36),
+            id = "p" + java.util.UUID.randomUUID().toString(),
             title = title.trim(),
             songs = songs.filter { it.offlineKey != null }.distinctBy { it.offlineKey }.map { it.stored() },
         )
