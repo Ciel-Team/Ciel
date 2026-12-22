@@ -1,9 +1,9 @@
 extra["cielVersionCode"] = System.getenv("CIEL_VERSION_CODE")?.toIntOrNull()?.also {
     require(it in 1..2_100_000_000) { "Invalid Android version code" }
-} ?: 7
+} ?: 8
 extra["cielVersionName"] = System.getenv("CIEL_VERSION_NAME")?.takeIf {
     it.matches(Regex("""\d+\.\d+\.\d+(-nightly\.\d+)?"""))
-} ?: "2.1.5"
+} ?: "2.1.6"
 
 extra["cielBetaSuffix"] = ""
 
