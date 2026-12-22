@@ -38,7 +38,7 @@ object SourceFeeds {
     private const val ROW_SIZE = 15
     private const val HOME_ARTISTS = 6
     private const val SEARCH_TIMEOUT_MS = 12_000L
-    private val FALLBACK_ARTISTS = listOf("Top hits", "New music")
+    val FALLBACK_ARTISTS = listOf("Top hits", "New music")
     private val FALLBACK_GENRES = listOf("Pop", "Hip hop", "Rock")
 
     fun sources(): List<MusicSource> = SourceRegistry.active().filter { it.kind != SourceKind.YOUTUBE }
@@ -79,9 +79,10 @@ object SourceFeeds {
         if (ids != builtFor?.first) _feeds.value = Feeds()
         val genres = taste?.genres?.map { it.title }?.filter { it.isNotBlank() }.orEmpty().ifEmpty { FALLBACK_GENRES }.take(3)
         coroutineScope {
-            val home = sources.flatMap { s -> artists.map { a -> async { row("home:${s.configId}:$a", "$a · ${s.displayName}", s, a) } } }
-            val explore = sources.flatMap { s -> genres.map { g -> async { row("explore:${s.configId}:$g", "$g · ${s.displayName}", s, g) } } }
-            val radio = sources.flatMap { s -> artists.take(3).map { a -> async { row("radio:${s.configId}:$a", "$a radio · ${s.displayName}", s, a, shuffle = true) } } }
+            // One row per artist or genre, drawn from every addon together; the title is just the query.
+            val home = artists.map { a -> async { row("home:$a", sources, a) } }
+            val explore = genres.map { g -> async { row("explore:$g", sources, g) } }
+            val radio = artists.take(3).map { a -> async { row("radio:$a", sources, a, shuffle = true) } }
             val result = Feeds(home.awaitAll().filterNotNull(), explore.awaitAll().filterNotNull(), radio.awaitAll().filterNotNull())
             _feeds.value = result
             if (result.home.isNotEmpty() || result.explore.isNotEmpty() || result.radio.isNotEmpty()) builtFor = built
@@ -108,9 +109,18 @@ object SourceFeeds {
             .take(limit)
     }
 
-    private suspend fun row(key: String, title: String, source: MusicSource, query: String, shuffle: Boolean = false): Row? {
-        val songs = search(source, query).let { if (shuffle) it.shuffled() else it }.take(ROW_SIZE)
-        return if (songs.isEmpty()) null else Row(key, title, songs)
+    private suspend fun row(key: String, sources: List<MusicSource>, query: String, shuffle: Boolean = false): Row? {
+        val found = coroutineScope { sources.map { s -> async { search(s, query) } }.awaitAll() }
+        val songs = interleave(found).let { if (shuffle) it.shuffled() else it }.take(ROW_SIZE)
+        return if (songs.isEmpty()) null else Row(key, query, songs)
+    }
+
+    /** Takes one song from each source in turn, in registry order, showing each recording once. */
+    internal fun interleave(perSource: List<List<Song>>): List<Song> {
+        val seen = Recordings.Seen()
+        return (0 until (perSource.maxOfOrNull { it.size } ?: 0))
+            .flatMap { i -> perSource.mapNotNull { it.getOrNull(i) } }
+            .filter { seen.add(Recordings.Ref(it.videoId, it.title, it.artist, TrackMatcher.secondsOf(it.durationText))) }
     }
 
     private suspend fun search(source: MusicSource, query: String): List<Song> =

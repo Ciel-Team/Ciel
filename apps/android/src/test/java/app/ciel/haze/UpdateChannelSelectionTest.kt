@@ -89,4 +89,35 @@ class UpdateChannelSelectionTest {
         val releases = JsonArray(listOf(release("Ciel-v2.0.1-nightly.1.apk", prerelease = true)))
         assertNull(select(releases, true))
     }
+
+    private fun rollbacks(releases: JsonArray, nightly: Boolean = false, code: Int = 7, version: String = "2.1.5") =
+        AppUpdateChecker.findRollbacks(releases, listOf("arm64-v8a"), "Ciel-", nightly, code, version).map { it.version }
+
+    @Test
+    fun rollbackListsOnlyOlderInstallableReleasesNewestFirst() {
+        val releases = JsonArray(
+            listOf(
+                release("Ciel-v2.1.6.apk", code = 8, version = "2.1.6"),
+                release("Ciel-v2.1.5.apk", code = 7, version = "2.1.5"),
+                release("Ciel-v2.1.5-nightly.4.apk", code = 6, channel = "nightly", version = "2.1.5", run = 4),
+                release("Ciel-v2.1.4.apk", code = 6, version = "2.1.4"),
+                release("Ciel-v2.1.3.apk", code = 5, version = "2.1.3", draft = true),
+                release("CielTV-v2.1.2.apk", code = 4, version = "2.1.2"),
+                release("Ciel-v2.1.4.apk", code = 6, version = "2.1.4"),
+                release("Ciel-v1.9.apk"),
+            ),
+        )
+        assertEquals(listOf("2.1.4", "1.9"), rollbacks(releases))
+        assertEquals(listOf("2.1.5-nightly.4", "2.1.4", "1.9"), rollbacks(releases, nightly = true))
+        assertEquals(emptyList<String>(), rollbacks(releases, code = 1, version = "1.0"))
+    }
+
+    @Test
+    fun rollbackSignerCheckFailsClosedOnlyWhenItCanRead() {
+        assertEquals(true, AppUpdateChecker.signersMatch(setOf("old"), setOf("old", "new")))
+        assertEquals(false, AppUpdateChecker.signersMatch(setOf("someone else"), setOf("old", "new")))
+        assertEquals(false, AppUpdateChecker.signersMatch(setOf("old", "someone else"), setOf("old")))
+        assertNull(AppUpdateChecker.signersMatch(emptySet<String>(), setOf("old")))
+        assertNull(AppUpdateChecker.signersMatch(setOf("old"), emptySet()))
+    }
 }

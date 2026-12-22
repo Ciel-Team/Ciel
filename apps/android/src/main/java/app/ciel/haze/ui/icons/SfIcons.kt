@@ -44,6 +44,7 @@ import com.composables.sfsymbols.monochrome.SFTv
 import com.composables.sfsymbols.monochrome.SFApplewatch
 import com.composables.sfsymbols.monochrome.SFArchivebox
 import com.composables.sfsymbols.monochrome.SFArrowDownCircle
+import com.composables.sfsymbols.monochrome.SFArrowCounterclockwise
 import com.composables.sfsymbols.monochrome.SFArrowDownDocument
 import com.composables.sfsymbols.monochrome.SFArrowRightCircle
 import com.composables.sfsymbols.monochrome.SFArrowTrianglehead2Clockwise
@@ -198,6 +199,7 @@ object SfIcons {
     val Login: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArrowRightCircle) }
     val Logout: ImageVector by lazy { bold(SfSymbols.Monochrome.SFRectanglePortraitAndArrowRight) }
     val Miscellaneous: ImageVector by lazy { bold(SfSymbols.Monochrome.SFEllipsisCircle) }
+    val Rollback: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArrowCounterclockwise) }
     val MotionPhotosOff: ImageVector by lazy { bold(SfSymbols.Monochrome.SFLivephotoSlash) }
     val MusicNote: ImageVector by lazy { bold(SfSymbols.Monochrome.SFMusicNote) }
     val MusicMicrophone: ImageVector by lazy { bold(SfSymbols.Monochrome.SFMusicMicrophone) }

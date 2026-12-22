@@ -28,22 +28,14 @@ import app.ciel.haze.playback.rememberMediaController
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ciel.haze.data.sources.SourceFeeds
 import app.ciel.haze.data.sources.SourceRegistry
 
-/** The addon sources' Home rows, one each, for Home to mix in among its own shelves below Top Picks. */
-@Composable
-fun rememberSourceHomeRows(): List<Pair<String, @Composable () -> Unit>> {
-    val rows = rememberSourceFeed { it.home }
-    return remember(rows) { rows.map { row -> row.key to @Composable { SourceRow(row) } } }
-}
-
 val SourceExploreRows: @Composable () -> Unit = { SourceFeedRows { it.explore } }
 
-val SourceRadioRows: @Composable () -> Unit = { SourceFeedRows { it.radio } }
+val SourceRadioRows: @Composable () -> Unit = { SourceFeedRows(app.ciel.haze.R.string.home_artist_radio) { it.radio } }
 
 /** Keeps the addon feeds built for your sources and your taste: the artists you picked, play and are recommended. */
 @Composable
@@ -57,19 +49,19 @@ private fun rememberSourceFeed(pick: (SourceFeeds.Feeds) -> List<SourceFeeds.Row
 }
 
 @Composable
-private fun SourceFeedRows(pick: (SourceFeeds.Feeds) -> List<SourceFeeds.Row>) {
+private fun SourceFeedRows(titleRes: Int? = null, pick: (SourceFeeds.Feeds) -> List<SourceFeeds.Row>) {
     val rows = rememberSourceFeed(pick)
     if (rows.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-        rows.forEach { SourceRow(it) }
+        rows.forEach { SourceRow(it, titleRes?.let { res -> androidx.compose.ui.res.stringResource(res, it.title) } ?: it.title) }
     }
 }
 
 @Composable
-private fun SourceRow(row: SourceFeeds.Row) {
+private fun SourceRow(row: SourceFeeds.Row, title: String) {
     val controller = rememberMediaController()
     val scope = rememberCoroutineScope()
-    Row(row.title, Modifier.padding(vertical = 8.dp)) {
+    Row(title, Modifier.padding(vertical = 8.dp)) {
         itemsIndexed(row.songs, key = { _, song -> row.key + song.videoId }) { i, song ->
             Card(song.thumbnailUrl, song.title, song.artist) { scope.launch { controller?.playSongs(row.songs, i) } }
         }

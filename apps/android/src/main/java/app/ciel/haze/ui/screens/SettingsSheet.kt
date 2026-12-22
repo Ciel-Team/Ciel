@@ -2105,6 +2105,25 @@ fun SettingsScreen(
                     onClick = { AppUpdateChecker.setNightly(context, !followNightly) },
                 )
             }
+            val rollbackTitle = stringResource(R.string.rollback_title)
+            row(rollbackTitle, "downgrade", "older", "previous", "version", "release", "revert") {
+                var open by remember { mutableStateOf(false) }
+                SettingsRow(
+                    icon = SfIcons.Rollback,
+                    title = rollbackTitle,
+                    subtitle = stringResource(R.string.rollback_subtitle),
+                    onClick = { open = true },
+                )
+                if (open) {
+                    app.ciel.haze.ui.components.VersionRollbackSheet(
+                        onDismiss = { open = false },
+                        onBackUp = {
+                            open = false
+                            onOpenSection(SettingsCategory.YOUR_DATA)
+                        },
+                    )
+                }
+            }
             val playNextOnSwipeTitle = stringResource(R.string.play_next_on_swipe)
             row(playNextOnSwipeTitle, "swipe", "queue") {
                 SettingsRow(

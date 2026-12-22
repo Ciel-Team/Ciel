@@ -119,6 +119,7 @@ import kotlinx.coroutines.sync.withPermit
 import app.ciel.haze.data.sources.SourceKind
 import app.ciel.haze.data.sources.SourceRegistry
 import app.ciel.haze.data.sources.SourceFeeds
+import app.ciel.haze.data.sources.UnifiedFeed
 import app.ciel.haze.data.sources.addon.AddonAuth
 import app.ciel.haze.data.sources.SourceResolver
 import app.ciel.haze.data.sources.TrackMatcher
@@ -147,7 +148,31 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val signedIn: StateFlow<Boolean> = _signedIn.asStateFlow()
 
     private val _home = MutableStateFlow<UiState<List<HomeShelf>>>(UiState.Loading)
-    val home: StateFlow<UiState<List<HomeShelf>>> = _home.withoutAi { it.mapData(AiMusic::visibleShelves) }
+    // _home stays YouTube-only (Top Picks and paging read it); what Home shows also mixes in the addons' rows.
+    val home: StateFlow<UiState<List<HomeShelf>>> =
+        combine(_home, SourceFeeds.feeds, SourceRegistry.configs) { youtube, feeds, configs -> withAddonShelves(youtube, feeds.home, configs) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, _home.value)
+            .withoutAi { it.mapData(AiMusic::visibleShelves) }
+
+    private fun withAddonShelves(
+        youtube: UiState<List<HomeShelf>>,
+        rows: List<SourceFeeds.Row>,
+        configs: List<app.ciel.haze.data.sources.SourceConfig>,
+    ): UiState<List<HomeShelf>> {
+        val enabled = configs.filter { it.enabled }.mapTo(HashSet()) { it.id }
+        val res = getApplication<Application>().resources
+        val extras = rows.mapNotNull { row ->
+            row.songs.filter { SourceRegistry.parseTrackKey(it.videoId)?.first in enabled }
+                .map { ShelfItem(it.title, it.artist, it.thumbnailUrl, it.videoId, null) }
+                .takeIf { it.isNotEmpty() }
+                ?.let { HomeShelf(if (row.title in SourceFeeds.FALLBACK_ARTISTS) row.title else res.getString(R.string.home_more_from, row.title), it) }
+        }
+        return when (youtube) {
+            is UiState.Success -> UiState.Success(UnifiedFeed.merge(youtube.data, extras))
+            is UiState.Error -> if (extras.isEmpty()) youtube else UiState.Success(UnifiedFeed.merge(emptyList(), extras))
+            UiState.Loading -> youtube
+        }
+    }
 
     private var homeContinuation: String? = null
 
@@ -1281,6 +1306,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             // Home loads behind onboarding; the artists picked there seed the personal shelves.
             TasteProfile.seedArtists.drop(1).collect { loadHome() }
+        }
+        viewModelScope.launch {
+            // Rebuild the addon rows when the sources or the taste behind them change.
+            combine(
+                SourceRegistry.configs.map { configs -> configs.filter { it.enabled }.map { it.id } }.distinctUntilChanged(),
+                TasteProfile.seedArtists,
+                SourceFeeds.recommended,
+            ) { ids, picked, recommended -> Triple(ids, picked, recommended) }
+                .collectLatest { SourceFeeds.refresh() }
         }
         viewModelScope.launch {
             // Top Picks' artists steer the addon rows too.

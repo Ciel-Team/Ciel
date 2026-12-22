@@ -3118,7 +3118,6 @@ private fun CielApp(
                             )
                         } else when ((destination as? AppDestination.Tab)?.index ?: selectedTab) {
                             TAB_HOME -> HomeScreen(
-                                sourceRows = app.ciel.haze.ui.components.rememberSourceHomeRows(),
                                 state = if (selectedHomeChip != null) visibleHomeChipFeed else visibleHomeState,
                                 listState = homeListState,
                                 currentSong = player.song,

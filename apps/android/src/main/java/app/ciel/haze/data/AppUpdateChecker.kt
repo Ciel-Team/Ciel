@@ -2,6 +2,7 @@ package app.ciel.haze.data
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -40,7 +41,7 @@ object AppUpdateChecker {
         val notes: String?,
     )
 
-    internal data class UpdateAsset(
+    data class UpdateAsset(
         val name: String,
         val url: String,
         val sha256: String?,
@@ -61,10 +62,10 @@ object AppUpdateChecker {
     private val LATEST_RELEASE_URL = BuildConfig.CIEL_RELEASE_API_URL.trim().ifBlank {
         "https://api.github.com/repos/diimhaze/Ciel/releases/latest"
     }
-    private val RECENT_RELEASES_URL = LATEST_RELEASE_URL.removeSuffix("/").removeSuffix("/latest") + "?per_page=100"
-    private const val TV_APK_PREFIX = "CielTV-"
+    internal val RECENT_RELEASES_URL = LATEST_RELEASE_URL.removeSuffix("/").removeSuffix("/latest") + "?per_page=100"
+    internal const val TV_APK_PREFIX = "CielTV-"
 
-    private val json = Json { ignoreUnknownKeys = true }
+    internal val json = Json { ignoreUnknownKeys = true }
 
     private val _available = MutableStateFlow<UpdateInfo?>(null)
     val available = _available.asStateFlow()
@@ -183,30 +184,9 @@ object AppUpdateChecker {
     ): Candidate? {
         var best: Candidate? = null
         for (release in releases.filterIsInstance<JsonObject>()) {
-            if (release["draft"]?.jsonPrimitive?.contentOrNull == "true") continue
-            val prerelease = release["prerelease"]?.jsonPrimitive?.contentOrNull == "true"
-            val body = release["body"]?.jsonPrimitive?.contentOrNull.orEmpty()
-            val meta = metadata(body)
-            if (meta == null && (prerelease || body.contains("ciel-release"))) continue
-            if (meta?.channel == "nightly" && !includeNightly) continue
-            if (meta?.channel == "stable" && prerelease) continue
-            val asset = selectUpdateApk(release, supportedAbis, prefix) ?: continue
-            val fileVersion = asset.name.substring(prefix.length).dropLast(".apk".length)
-                .substringBefore('_').removePrefix("v")
-            val version = if (meta != null) {
-                val expected = if (meta.channel == "nightly") "${meta.version}-nightly.${meta.run}" else meta.version
-                if (fileVersion != expected) continue
-                expected
-            } else {
-                if (!versionPattern.matches(fileVersion)) continue
-                fileVersion
-            }
-            if (currentCode != null && meta != null && meta.code <= currentCode) continue
-            if (meta == null && currentVersion != null) {
-                val legacyCurrent = if (currentVersion.contains("-nightly.", true)) currentVersion.substringBefore('-') else currentVersion
-                if (!isNewer(version, legacyCurrent)) continue
-            }
-            val candidate = Candidate(release, version, asset, meta?.code)
+            val candidate = candidate(release, supportedAbis, prefix, includeNightly) ?: continue
+            if (currentCode != null && candidate.code != null && candidate.code <= currentCode) continue
+            if (candidate.code == null && currentVersion != null && !isNewer(candidate.version, legacyVersion(currentVersion))) continue
             val previous = best
             if (previous == null || when {
                     candidate.code != null && previous.code != null -> candidate.code > previous.code
@@ -220,6 +200,46 @@ object AppUpdateChecker {
         }
         return best
     }
+
+    /** A release Ciel can install on this device, whether newer or older than what's installed. */
+    private fun candidate(release: JsonObject, supportedAbis: List<String>, prefix: String, includeNightly: Boolean): Candidate? {
+        if (release["draft"]?.jsonPrimitive?.contentOrNull == "true") return null
+        val prerelease = release["prerelease"]?.jsonPrimitive?.contentOrNull == "true"
+        val body = release["body"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val meta = metadata(body)
+        if (meta == null && (prerelease || body.contains("ciel-release"))) return null
+        if (meta?.channel == "nightly" && !includeNightly) return null
+        if (meta?.channel == "stable" && prerelease) return null
+        val asset = selectUpdateApk(release, supportedAbis, prefix) ?: return null
+        val fileVersion = asset.name.substring(prefix.length).dropLast(".apk".length)
+            .substringBefore('_').removePrefix("v")
+        val version = if (meta != null) {
+            val expected = if (meta.channel == "nightly") "${meta.version}-nightly.${meta.run}" else meta.version
+            if (fileVersion != expected) return null
+            expected
+        } else {
+            if (!versionPattern.matches(fileVersion)) return null
+            fileVersion
+        }
+        return Candidate(release, version, asset, meta?.code)
+    }
+
+    private fun legacyVersion(current: String) =
+        if (current.contains("-nightly.", true)) current.substringBefore('-') else current
+
+    /** Releases older than the installed build, in the order GitHub lists them (newest first), each version once. */
+    internal fun findRollbacks(
+        releases: JsonArray,
+        supportedAbis: List<String>,
+        prefix: String,
+        includeNightly: Boolean,
+        currentCode: Int,
+        currentVersion: String,
+    ): List<Candidate> =
+        releases.filterIsInstance<JsonObject>()
+            .mapNotNull { candidate(it, supportedAbis, prefix, includeNightly) }
+            .filter { if (it.code != null) it.code < currentCode else isNewer(legacyVersion(currentVersion), it.version) }
+            .distinctBy { it.version }
 
     suspend fun clearCache(context: Context) = withContext(Dispatchers.IO) {
         if (downloadJob?.isActive == true || _download.value is DownloadState.Ready) return@withContext
@@ -323,16 +343,22 @@ object AppUpdateChecker {
     private fun isTransient(code: Int) =
         code == 408 || code == 425 || code == 429 || code >= 500
 
-    internal fun transfer(url: String, partial: File): Boolean {
+    internal fun transfer(
+        url: String,
+        partial: File,
+        isCancelled: () -> Boolean = { downloadCancelled },
+        onCall: (Call?) -> Unit = { activeCall = it },
+        onProgress: (Float) -> Unit = { _download.value = DownloadState.Downloading(it) },
+    ): Boolean {
         val have = partial.length()
         val request = Request.Builder().url(url)
             .header("Accept-Encoding", "identity")
             .apply { if (have > 0) header("Range", "bytes=$have-") }
             .build()
         val call = Http.client.newCall(request)
-        activeCall = call
+        onCall(call)
         try {
-            if (downloadCancelled) return false
+            if (isCancelled()) return false
             call.execute().use { response ->
                 if (response.code == 416) {
                     val size = response.header("Content-Range")?.substringAfter("/")?.toLongOrNull()
@@ -362,22 +388,19 @@ object AppUpdateChecker {
                     java.io.FileOutputStream(partial, resumed).use { output ->
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
-                            if (downloadCancelled) return false
+                            if (isCancelled()) return false
                             val read = input.read(buffer)
                             if (read == -1) break
                             output.write(buffer, 0, read)
                             written += read
-                            total?.let {
-                                _download.value =
-                                    DownloadState.Downloading((written.toFloat() / it).coerceIn(0f, 1f))
-                            }
+                            total?.let { onProgress((written.toFloat() / it).coerceIn(0f, 1f)) }
                         }
                     }
                 }
                 if (total != null && written != total) throw IOException("Connection closed early")
             }
         } finally {
-            activeCall = null
+            onCall(null)
         }
         return true
     }
@@ -431,6 +454,12 @@ object AppUpdateChecker {
             _download.value = DownloadState.Failed("Downloaded APK is not ${context.packageName}")
             return
         }
+        // Unreadable signers are left to Android, which refuses a mismatched update itself.
+        if (signedLikeInstalled(context, file) == false) {
+            file.delete()
+            _download.value = DownloadState.Failed("Downloaded APK isn't signed like the installed app")
+            return
+        }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         context.startActivity(
             Intent(Intent.ACTION_INSTALL_PACKAGE)
@@ -444,6 +473,29 @@ object AppUpdateChecker {
         )
     }
 
+    /** Whether [file] is signed by a key the installed app has used, or null when either can't be read. */
+    internal fun signedLikeInstalled(context: Context, file: File): Boolean? = runCatching {
+        val pm = context.packageManager
+        val (archive, installed) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val flag = PackageManager.GET_SIGNING_CERTIFICATES
+            val apk = pm.getPackageArchiveInfo(file.absolutePath, flag)?.signingInfo ?: return@runCatching null
+            val own = pm.getPackageInfo(context.packageName, flag).signingInfo ?: return@runCatching null
+            apk.apkContentsSigners.toSet() to (own.signingCertificateHistory ?: own.apkContentsSigners).toSet()
+        } else {
+            @Suppress("DEPRECATION")
+            val flag = PackageManager.GET_SIGNATURES
+            @Suppress("DEPRECATION")
+            val apk = pm.getPackageArchiveInfo(file.absolutePath, flag)?.signatures ?: return@runCatching null
+            @Suppress("DEPRECATION")
+            val own = pm.getPackageInfo(context.packageName, flag).signatures ?: return@runCatching null
+            apk.toSet() to own.toSet()
+        }
+        signersMatch(archive, installed)
+    }.getOrNull()
+
+    internal fun <T> signersMatch(archive: Set<T>, installed: Set<T>): Boolean? =
+        if (archive.isEmpty() || installed.isEmpty()) null else installed.containsAll(archive)
+
     internal fun isExpectedPackage(archivePackage: String?, ownPackage: String): Boolean =
         archivePackage != null && archivePackage == ownPackage
 
@@ -455,7 +507,7 @@ object AppUpdateChecker {
         return ParsedVersion(base.split(".").map { it.toIntOrNull() ?: 0 }, dash >= 0)
     }
 
-    private fun isNewer(latest: String, current: String): Boolean {
+    internal fun isNewer(latest: String, current: String): Boolean {
         val l = parseVersion(latest)
         val c = parseVersion(current)
         for (i in 0 until maxOf(l.parts.size, c.parts.size)) {
