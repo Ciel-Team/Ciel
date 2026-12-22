@@ -1673,7 +1673,7 @@
     <string name="haptic_splash">Rotation à l’ouverture</string>
     <string name="haptic_splash_subtitle">Le logo d’ouverture tourne sous ton doigt</string>
     <string name="haptic_splash_strength">Force des pulsations au lancement</string>
-    <string name="haptic_splash_strength_subtitle">L’intensité des pulsations du logo au lancement. 100 % est le maximum de ton téléphone.</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">L’intensité des pulsations du logo au lancement. 100 % est le maximum de ton téléphone.</string>
     <string name="splash_screen">Animation d’ouverture</string>
     <string name="splash_screen_subtitle">Le logo qui tourne à l’ouverture de Ciel. Désactivée, l’app s’ouvre directement.</string>
     <string name="ciel_intelligence_subtitle">Studio de playlists et modèles sur l’appareil</string>

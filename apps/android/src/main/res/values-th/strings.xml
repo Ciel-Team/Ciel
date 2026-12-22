@@ -1627,7 +1627,7 @@
     <string name="haptic_splash">หมุนตอนเปิด</string>
     <string name="haptic_splash_subtitle">โลโก้ตอนเปิดจะหมุนใต้นิ้วของคุณ</string>
     <string name="haptic_splash_strength">ความแรงของการสั่นตอนเปิด</string>
-    <string name="haptic_splash_strength_subtitle">ความแรงของการสั่นของโลโก้ตอนเปิดแอป 100% คือแรงสุดที่โทรศัพท์ของคุณทำได้</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">ความแรงของการสั่นของโลโก้ตอนเปิดแอป 100% คือแรงสุดที่โทรศัพท์ของคุณทำได้</string>
     <string name="splash_screen">แอนิเมชันตอนเปิด</string>
     <string name="splash_screen_subtitle">โลโก้ที่หมุนตอนเปิด Ciel ถ้าปิดไว้จะเข้าแอปทันที</string>
     <string name="ciel_intelligence_subtitle">สตูดิโอเพลย์ลิสต์และโมเดลในเครื่อง</string>

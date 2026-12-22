@@ -1677,7 +1677,7 @@
     <string name="haptic_splash">סיבוב בפתיחה</string>
     <string name="haptic_splash_subtitle">הלוגו בפתיחה מסתובב מתחת לאצבע שלך</string>
     <string name="haptic_splash_strength">עוצמת הפעימות בפתיחה</string>
-    <string name="haptic_splash_strength_subtitle">כמה חזק פועמות הרטטות של הלוגו בפתיחה. 100% הוא המקסימום שהטלפון שלך נותן.</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">כמה חזק פועמות הרטטות של הלוגו בפתיחה. 100% הוא המקסימום שהטלפון שלך נותן.</string>
     <string name="splash_screen">אנימציית פתיחה</string>
     <string name="splash_screen_subtitle">הלוגו המסתובב כשפותחים את Ciel. כשהיא כבויה, האפליקציה נפתחת ישר.</string>
     <string name="ciel_intelligence_subtitle">סטודיו פלייליסטים ומודלים במכשיר</string>

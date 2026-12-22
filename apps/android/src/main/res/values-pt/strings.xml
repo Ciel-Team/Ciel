@@ -1677,7 +1677,7 @@
     <string name="haptic_splash">Girar ao abrir</string>
     <string name="haptic_splash_subtitle">O logo de abertura gira sob o seu dedo</string>
     <string name="haptic_splash_strength">Força dos pulsos de abertura</string>
-    <string name="haptic_splash_strength_subtitle">A força dos pulsos do logo ao abrir. 100% é o máximo que o seu telefone dá.</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">A força dos pulsos do logo ao abrir. 100% é o máximo que o seu telefone dá.</string>
     <string name="splash_screen">Animação de abertura</string>
     <string name="splash_screen_subtitle">O logo que gira ao abrir o Ciel. Desligada, vai direto para o app.</string>
     <string name="ciel_intelligence_subtitle">Estúdio de playlists e modelos no dispositivo</string>

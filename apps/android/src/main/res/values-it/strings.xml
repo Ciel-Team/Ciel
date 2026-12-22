@@ -1611,7 +1611,7 @@
     <string name="haptic_splash">Rotazione all’apertura</string>
     <string name="haptic_splash_subtitle">Il logo iniziale ruota sotto il tuo dito</string>
     <string name="haptic_splash_strength">Intensità degli impulsi all’avvio</string>
-    <string name="haptic_splash_strength_subtitle">Quanto sono forti gli impulsi del logo all’avvio. 100% è il massimo del tuo telefono.</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">Quanto sono forti gli impulsi del logo all’avvio. 100% è il massimo del tuo telefono.</string>
     <string name="splash_screen">Animazione di apertura</string>
     <string name="splash_screen_subtitle">Il logo che gira quando apri Ciel. Se è disattivata, vai dritto all’app.</string>
     <string name="ciel_intelligence_subtitle">Studio playlist e modelli sul dispositivo</string>

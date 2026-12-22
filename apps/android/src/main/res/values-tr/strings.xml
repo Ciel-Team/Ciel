@@ -1604,7 +1604,7 @@
     <string name="haptic_splash">Açılışta dönme</string>
     <string name="haptic_splash_subtitle">Açılış logosu parmağının altında döner</string>
     <string name="haptic_splash_strength">Açılış titreşimi gücü</string>
-    <string name="haptic_splash_strength_subtitle">Açılışta logonun titreşimlerinin gücü. %100 telefonunun verebildiği en yüksek değer.</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">Açılışta logonun titreşimlerinin gücü. %100 telefonunun verebildiği en yüksek değer.</string>
     <string name="splash_screen">Açılış animasyonu</string>
     <string name="splash_screen_subtitle">Ciel açılırken dönen logo. Kapalıyken doğrudan uygulamaya geçer.</string>
     <string name="ciel_intelligence_subtitle">Çalma Listesi Stüdyosu ve cihazdaki modeller</string>

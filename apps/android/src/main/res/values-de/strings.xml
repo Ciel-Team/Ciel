@@ -1647,7 +1647,7 @@
     <string name="haptic_splash">Drehen beim Öffnen</string>
     <string name="haptic_splash_subtitle">Das Logo beim Start dreht sich unter deinem Finger</string>
     <string name="haptic_splash_strength">Stärke der Startimpulse</string>
-    <string name="haptic_splash_strength_subtitle">Wie kräftig die Impulse des Logos beim Start sind. 100 % ist das Maximum deines Telefons.</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">Wie kräftig die Impulse des Logos beim Start sind. 100 % ist das Maximum deines Telefons.</string>
     <string name="splash_screen">Startanimation</string>
     <string name="splash_screen_subtitle">Das drehende Logo beim Öffnen von Ciel. Aus öffnet direkt die App.</string>
     <string name="ciel_intelligence_subtitle">Playlist-Studio und Modelle auf dem Gerät</string>

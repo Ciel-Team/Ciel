@@ -1622,7 +1622,7 @@
     <string name="haptic_splash">起動時に回転</string>
     <string name="haptic_splash_subtitle">起動時のロゴが指の下で回転します</string>
     <string name="haptic_splash_strength">起動時の振動の強さ</string>
-    <string name="haptic_splash_strength_subtitle">起動時のロゴの振動の強さ。100%はスマホが出せる最大です。</string>
+    <string name="haptic_splash_strength_subtitle" formatted="false">起動時のロゴの振動の強さ。100%はスマホが出せる最大です。</string>
     <string name="splash_screen">起動アニメーション</string>
     <string name="splash_screen_subtitle">Cielを開くときに回るロゴ。オフにするとすぐアプリが開きます。</string>
     <string name="ciel_intelligence_subtitle">プレイリストスタジオとデバイス上のモデル</string>
