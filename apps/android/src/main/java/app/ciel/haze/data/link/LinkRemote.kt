@@ -25,13 +25,22 @@ object LinkRemote {
 
     @Volatile var controller: MediaController? = null
 
-    /** Called on the main thread by the connected devices screen. */
+    /** Called on the main thread. */
     fun currentPlayback(): JSONObject? {
         val player = controller ?: return null
         val item = player.currentMediaItem ?: return null
         val seconds = if (player.duration > 0) player.duration / 1000 else -1
         return JSONObject().put("handoff", true).put("position", player.currentPosition)
             .put("songs", JSONArray().put(wireSong(item, seconds)))
+    }
+
+    /** Carries the song playing here on over there and stops it here. Call on the main thread; returns what to say. */
+    suspend fun handOff(device: LinkDevice): String {
+        val payload = currentPlayback() ?: return "Nothing is playing on this device."
+        return call(device, "POST", "/play", payload).fold({
+            if (currentPlayback()?.optJSONArray("songs")?.toString() == payload.optJSONArray("songs")?.toString()) controller?.pause()
+            "Playing on ${device.name}."
+        }, { if (it is java.io.IOException) "Couldn't reach ${device.name}." else it.message ?: "Could not play on ${device.name}." })
     }
 
     @Synchronized

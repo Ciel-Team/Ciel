@@ -155,17 +155,19 @@ internal fun MusicVideoSurface(
     onRenderedChanged: (Boolean) -> Unit = {},
 ) = PlayerPlatform.host.MusicVideo(videoId, fit, onRenderedChanged, modifier)
 
-/** A PC running Ciel, as the output drawer draws it. */
+/** Another device running Ciel, as the output drawer draws it. */
 data class ConnectOutputUi(
     val id: String,
     /** What the PC calls itself: "ALEX-LAPTOP". */
     val name: String,
-    /** laptop or desktop, for the icon. */
+    /** laptop, desktop, tv or phone, for the icon. */
     val form: String,
     /** The music is on it now. */
     val active: Boolean,
     /** What it is playing by itself, when it is: shown under its name. */
     val playing: String? = null,
+    /** A tap carries the song on over there, rather than making it this phone's speaker. */
+    val handOff: Boolean = false,
 )
 
 data class CastUi(

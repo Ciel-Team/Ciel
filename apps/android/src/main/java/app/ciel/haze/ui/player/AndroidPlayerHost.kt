@@ -1,6 +1,11 @@
 package app.ciel.haze.ui.player
 
 import app.ciel.haze.connect.LanConnect
+import app.ciel.haze.connect.PairedDevice
+import app.ciel.haze.data.link.LinkDevice
+import app.ciel.haze.data.link.LinkHub
+import app.ciel.haze.data.link.LinkRemote
+import kotlinx.coroutines.launch
 import android.content.Context
 import android.database.ContentObserver
 import android.media.AudioManager
@@ -188,7 +193,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
     }
 
     override val connectOutputs: StateFlow<List<ConnectOutputUi>> by lazy {
-        combine(LanConnect.peers, LanConnect.speakerPeer) { peers, speaker ->
+        combine(LanConnect.peers, LanConnect.speakerPeer, LanConnect.paired, LinkHub.devices) { peers, speaker, paired, devices ->
             peers.map { peer ->
                 ConnectOutputUi(
                     id = peer.id,
@@ -197,11 +202,14 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
                     active = peer.id == speaker,
                     playing = peer.state?.takeIf { it.active && it.playing && peer.id != speaker }?.track?.title,
                 )
-            }
+            } + handOffOutputs(devices, paired, peers.map { it.id }.toSet())
         }.stateIn(scope, SharingStarted.Eagerly, emptyList())
     }
 
-    override fun selectConnectOutput(id: String) = LanConnect.selectPeer(id)
+    override fun selectConnectOutput(id: String) {
+        val device = LinkHub.devices.value.firstOrNull { "link:${it.id}" == id } ?: return LanConnect.selectPeer(id)
+        scope.launch(Dispatchers.Main) { LanConnect.toast(LinkRemote.handOff(device)) }
+    }
 
     override val outputFormat: StateFlow<OutputFormatUi> by lazy {
         combine(AudioOutputStatus.current, BitPerfectOutput.status) { status, bitPerfect ->
@@ -375,4 +383,11 @@ private class BackdropPlayerFrost(private val backdrop: SnapshotBackdrop) : Play
     override fun release() = backdrop.release()
 
     override fun Modifier.frostPanel(shape: Shape, fill: Color): Modifier = menuBackdropFrost(backdrop, shape, fill)
+}
+
+/** Paired devices to hand the song to, leaving out computers already listed as a speaker on this network. */
+internal fun handOffOutputs(devices: List<LinkDevice>, paired: List<PairedDevice>, nearby: Set<String>): List<ConnectOutputUi> {
+    val listed = paired.filter { it.id in nearby }.mapNotNull { it.link }.toSet()
+    return devices.filterNot { it.id in listed }
+        .map { ConnectOutputUi(id = "link:${it.id}", name = it.name, form = it.kind, active = false, handOff = true) }
 }

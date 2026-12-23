@@ -336,5 +336,6 @@
     <string name="radio_station_for">%1$s radio</string>
     <string name="library_recently_added">Added lately</string>
     <string name="connect_output_subtitle">Ciel for desktop · Same network</string>
+    <string name="connect_output_hand_off">Continue this song there</string>
     <string name="connect_output_playing_there">Playing %1$s there</string>
 </resources>
