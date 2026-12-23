@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,6 +39,7 @@ import app.ciel.haze.ui.tv.components.TvDialogButton
 import app.ciel.haze.ui.tv.components.TvListRow
 import app.ciel.haze.ui.tv.components.TvSongRow
 import app.ciel.haze.ui.tv.components.TvChromePinned
+import app.ciel.haze.ui.tv.theme.TvDimensions
 import app.ciel.haze.ui.tv.theme.TvGlass
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -51,7 +53,9 @@ fun TvStudioScreen(studio: StudioViewModel, viewModel: MainViewModel, controller
     var editing by remember { mutableStateOf<String?>(null) }
     var selected by remember { mutableStateOf<String?>(null) }
     val brief = state.brief
-    LazyColumn(contentPadding = PaddingValues(horizontal = 38.dp, vertical = 24.dp),
+    // The tab bar stays pinned over this screen, so the list itself has to start below it.
+    LazyColumn(modifier = Modifier.fillMaxSize().padding(top = TvDimensions.ContentTop),
+        contentPadding = PaddingValues(horizontal = 38.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(stringResource(R.string.studio_title), color = TvGlass.TextPrimary, fontSize = 24.sp) }
         item { Text(stringResource(R.string.studio_intro), color = TvGlass.TextSecondary) }

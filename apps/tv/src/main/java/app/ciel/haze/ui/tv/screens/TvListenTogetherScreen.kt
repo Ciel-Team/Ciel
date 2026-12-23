@@ -2,6 +2,8 @@ package app.ciel.haze.ui.tv.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -14,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.ciel.haze.R
@@ -28,6 +31,7 @@ import app.ciel.haze.ui.tv.components.TvChromePinned
 import app.ciel.haze.ui.tv.components.TvDialog
 import app.ciel.haze.ui.tv.components.TvDialogButton
 import app.ciel.haze.ui.tv.components.TvListRow
+import app.ciel.haze.ui.tv.theme.TvDimensions
 import app.ciel.haze.ui.tv.theme.TvGlass
 import kotlinx.coroutines.launch
 
@@ -73,7 +77,9 @@ fun TvListenTogetherScreen() {
         }
     }
 
-    LazyColumn(contentPadding = PaddingValues(horizontal = 38.dp, vertical = 24.dp),
+    // The tab bar stays pinned over this screen, so the list itself has to start below it.
+    LazyColumn(modifier = Modifier.fillMaxSize().padding(top = TvDimensions.ContentTop),
+        contentPadding = PaddingValues(horizontal = 38.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(stringResource(R.string.listen_together), color = TvGlass.TextPrimary) }
         if (!canJoin) item { Text("Sign in to YouTube Music in Settings to listen together.", color = TvGlass.TextSecondary) }
