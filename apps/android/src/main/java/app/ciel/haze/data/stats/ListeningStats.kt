@@ -737,22 +737,7 @@ data class TrackEntry(
         }
     }
 
-    fun weekRange(range: Pair<LocalDate, LocalDate>): Pair<Long, Int> {
-        var totalMs = 0L
-        var totalPlays = 0
-        if (days.isNotEmpty()) {
-            for ((dateStr, stats) in days) {
-                val date = runCatching { LocalDate.parse(dateStr) }.getOrNull() ?: continue
-                if (date >= range.first && date <= range.second) {
-                    totalMs += stats.ms
-                    totalPlays += stats.plays
-                }
-            }
-        } else {
-            return ms to plays
-        }
-        return totalMs to totalPlays
-    }
+    fun weekRange(range: Pair<LocalDate, LocalDate>): Pair<Long, Int> = days.within(range) ?: (ms to plays)
 }
 
 @Serializable
@@ -781,22 +766,7 @@ data class NameEntry(
         }
     }
 
-    fun weekRange(range: Pair<LocalDate, LocalDate>): Pair<Long, Int> {
-        var totalMs = 0L
-        var totalPlays = 0
-        if (days.isNotEmpty()) {
-            for ((dateStr, stats) in days) {
-                val date = runCatching { LocalDate.parse(dateStr) }.getOrNull() ?: continue
-                if (date >= range.first && date <= range.second) {
-                    totalMs += stats.ms
-                    totalPlays += stats.plays
-                }
-            }
-        } else {
-            return ms to plays
-        }
-        return totalMs to totalPlays
-    }
+    fun weekRange(range: Pair<LocalDate, LocalDate>): Pair<Long, Int> = days.within(range) ?: (ms to plays)
 }
 
 @Serializable
@@ -933,4 +903,19 @@ data class ReplaySummary(
         .filter { it.value > 0 }
         .maxByOrNull { it.value }
         ?.index
+}
+
+/** The time and plays that fall inside [range]; null for an entry kept without days. */
+private fun Map<String, DayStats>.within(range: Pair<LocalDate, LocalDate>): Pair<Long, Int>? {
+    if (isEmpty()) return null
+    var totalMs = 0L
+    var totalPlays = 0
+    for ((dateStr, stats) in this) {
+        val date = runCatching { LocalDate.parse(dateStr) }.getOrNull() ?: continue
+        if (date >= range.first && date <= range.second) {
+            totalMs += stats.ms
+            totalPlays += stats.plays
+        }
+    }
+    return totalMs to totalPlays
 }

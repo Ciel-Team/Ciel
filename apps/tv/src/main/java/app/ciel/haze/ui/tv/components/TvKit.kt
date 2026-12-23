@@ -187,26 +187,28 @@ val LocalTvChrome = staticCompositionLocalOf { TvChrome() }
 
 @Composable
 fun TvChromeScrollEffect(state: LazyListState) {
-    val chrome = LocalTvChrome.current
     val scrolled by remember(state) {
         derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 32 }
     }
-    LaunchedEffect(scrolled, chrome.epoch) { chrome.contentScrolled = scrolled }
-    val seen = remember { chrome.scrollToTopRequests }
-    val requests = chrome.scrollToTopRequests
-    LaunchedEffect(requests) { if (requests != seen) state.animateScrollToItem(0) }
+    TvChromeScroll(scrolled) { state.animateScrollToItem(0) }
 }
 
 @Composable
 fun TvChromeScrollEffect(state: LazyGridState) {
-    val chrome = LocalTvChrome.current
     val scrolled by remember(state) {
         derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 32 }
     }
+    TvChromeScroll(scrolled) { state.animateScrollToItem(0) }
+}
+
+/** Tells the top bar whether the page is scrolled, and scrolls back up when asked. */
+@Composable
+private fun TvChromeScroll(scrolled: Boolean, toTop: suspend () -> Unit) {
+    val chrome = LocalTvChrome.current
     LaunchedEffect(scrolled, chrome.epoch) { chrome.contentScrolled = scrolled }
     val seen = remember { chrome.scrollToTopRequests }
     val requests = chrome.scrollToTopRequests
-    LaunchedEffect(requests) { if (requests != seen) state.animateScrollToItem(0) }
+    LaunchedEffect(requests) { if (requests != seen) toTop() }
 }
 
 @Composable
@@ -615,7 +617,7 @@ fun TvListRow(
                 text = title,
                 style = TvType.Body,
                 color = titleColor,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (!subtitle.isNullOrBlank()) {

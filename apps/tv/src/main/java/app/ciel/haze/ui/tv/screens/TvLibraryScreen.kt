@@ -294,7 +294,8 @@ private fun TvLibraryBanner(message: String, onRetry: () -> Unit) {
                 text = message,
                 style = app.ciel.haze.ui.tv.theme.TvType.Caption,
                 color = TvGlass.TextSecondary,
-                maxLines = 1,
+                // Wraps, leaving the button its room.
+                modifier = Modifier.weight(1f, fill = false),
             )
             TvButton(text = "Refresh library", onClick = onRetry)
         }

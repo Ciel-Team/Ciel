@@ -4,6 +4,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Laptop
+import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.Tv
 
 import app.ciel.haze.ui.icons.Glyphs
 import androidx.compose.foundation.background
@@ -222,12 +224,18 @@ private fun CastRow(cast: CastUi, onClick: () -> Unit) {
     }
 }
 
-/** A PC running Ciel, by its own name, with what it is playing by itself when it is. */
+/** Another device running Ciel, by its own name, with what it is playing by itself when it is. */
 @Composable
 private fun ConnectRow(pc: ConnectOutputUi, onClick: () -> Unit) = RemoteRow(
-    icon = if (pc.form == "desktop") Icons.Rounded.Computer else Icons.Rounded.Laptop,
+    icon = when (pc.form) {
+        "desktop" -> Icons.Rounded.Computer
+        "tv" -> Icons.Rounded.Tv
+        "phone" -> Icons.Rounded.Smartphone
+        else -> Icons.Rounded.Laptop
+    },
     title = pc.name,
     subtitle = when {
+        pc.handOff -> stringResource(Res.string.connect_output_hand_off)
         pc.active -> stringResource(Res.string.audio_output_playing)
         pc.playing != null -> stringResource(Res.string.connect_output_playing_there, pc.playing)
         else -> stringResource(Res.string.connect_output_subtitle)

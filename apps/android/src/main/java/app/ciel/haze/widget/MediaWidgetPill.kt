@@ -180,21 +180,6 @@ class MediaWidgetPill : AppWidgetProvider() {
             return views
         }
 
-        private fun RemoteViews.setImageAlpha(viewId: Int, alpha: Int) =
-            setInt(viewId, "setImageAlpha", alpha)
-
-        private fun openPlayer(context: Context): PendingIntent {
-            val intent = Intent(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(PlayerDeepLink.EXTRA_OPEN_PLAYER, true)
-            return PendingIntent.getActivity(
-                context,
-                REQUEST_OPEN_PLAYER,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-        }
-
         private fun AppWidgetManager.push(id: Int, views: RemoteViews) {
             runCatching { updateAppWidget(id, views) }
         }
@@ -223,6 +208,5 @@ class MediaWidgetPill : AppWidgetProvider() {
         private const val ALPHA_ENABLED = 255
         private const val ALPHA_DISABLED = 90
 
-        private const val REQUEST_OPEN_PLAYER = 0
     }
 }

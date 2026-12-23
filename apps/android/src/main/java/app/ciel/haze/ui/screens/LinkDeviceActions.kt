@@ -128,15 +128,9 @@ internal fun LinkDeviceActions(device: LinkDevice, sendFiles: Boolean, relay: Bo
             }
             if (reachable && device.kind == "desktop") {
                 ActionPill(Icons.Rounded.Computer, R.string.link_play_on_desktop, !busy) {
-                    val payload = LinkRemote.currentPlayback()
-                    if (payload == null) LanConnect.toast("Nothing is playing on this device.")
-                    else scope.launch {
+                    scope.launch {
                         busy = true
-                        LinkRemote.call(device, "POST", "/play", payload).fold({
-                            if (LinkRemote.currentPlayback()?.optJSONArray("songs")?.toString() ==
-                                payload.optJSONArray("songs")?.toString()) LinkRemote.controller?.pause()
-                            LanConnect.toast("Playing on the desktop.")
-                        }, { LanConnect.toast(it.message ?: "Could not play on the desktop.") })
+                        LanConnect.toast(LinkRemote.handOff(device))
                         busy = false
                     }
                 }

@@ -10,14 +10,17 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
+import app.ciel.haze.MainActivity
 import app.ciel.haze.playback.ACTION_TOGGLE_FAVORITE
 import app.ciel.haze.playback.ACTION_TOGGLE_SHUFFLE
 import app.ciel.haze.playback.PlaybackService
+import app.ciel.haze.playback.PlayerDeepLink
 import java.util.concurrent.atomic.AtomicBoolean
 
 class MediaWidgetActions : BroadcastReceiver() {
@@ -108,4 +111,15 @@ class MediaWidgetActions : BroadcastReceiver() {
 
         private const val GIVE_UP_MS = 7_000L
     }
+}
+
+internal fun RemoteViews.setImageAlpha(viewId: Int, alpha: Int) =
+    setInt(viewId, "setImageAlpha", alpha)
+
+/** A tap on a widget opens the player. */
+internal fun openPlayer(context: Context): PendingIntent {
+    val intent = Intent(context, MainActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        .putExtra(PlayerDeepLink.EXTRA_OPEN_PLAYER, true)
+    return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 }
