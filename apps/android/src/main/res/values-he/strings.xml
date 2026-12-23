@@ -327,6 +327,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">נתונים סלולריים</string>
     <string name="couldnt_load_tracks">לא ניתן היה לטעון רצועות אלו</string>
+    <string name="skipped_unplayable">לא ניתן היה לנגן את %1$s, מדלגים עליו</string>
+    <string name="still_loading">%1$s עדיין נטען. הקישו על \"הבא\" כדי לדלג.</string>
     <string name="wifi_only_download_refusal">הורדות מוגבלות ל-Wi-Fi. כבה זאת בהגדרות כדי להשתמש בנתונים סלולריים.</string>
     <string name="pinned_playlist_limit">ניתן לנעוץ רק %1$d רשימות השמעה</string>
     <string name="downloaded_playlist">רשימת השמעה שהורדה</string>

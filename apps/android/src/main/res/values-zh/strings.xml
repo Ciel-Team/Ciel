@@ -321,6 +321,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">移动数据</string>
     <string name="couldnt_load_tracks">无法加载这些曲目</string>
+    <string name="skipped_unplayable">无法播放 %1$s，已跳过</string>
+    <string name="still_loading">%1$s 仍在加载。点按“下一首”即可跳过。</string>
     <string name="wifi_only_download_refusal">下载已限制为仅使用 Wi-Fi。请在设置中关闭此项以使用移动数据。</string>
     <string name="pinned_playlist_limit">最多只能固定 %1$d 个播放列表</string>
     <string name="downloaded_playlist">已下载的播放列表</string>

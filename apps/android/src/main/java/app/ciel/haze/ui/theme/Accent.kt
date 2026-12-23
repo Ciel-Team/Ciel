@@ -49,13 +49,14 @@ fun Modifier.accent(on: Boolean = true): Modifier {
     val multi = remember(multiColors) { multiColors.map(::Color) }
     val reduced by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val strength by animateFloatAsState(if (on) 1f else 0f, tween(220), label = "accentStrength")
-    val motion = rememberInfiniteTransition(label = "accent")
-    val drift by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "accentDrift")
-    val glow by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(3400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "accentGlow")
-    val t = if (reduced) 0.125f else drift
-    val g = if (reduced) 0.5f else glow
+    // Animated values are read only while drawing: a read during composition recomposed every user each frame.
+    val motion = if (reduced || style == AccentStyle.SINGLE || !app.ciel.haze.ui.screens.LocalArtworkMotion.current) null else rememberInfiniteTransition(label = "accent")
+    val drift = motion?.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "accentDrift")
+    val glow = motion?.animateFloat(0f, 1f, infiniteRepeatable(tween(3400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "accentGlow")
     return drawBehind {
         if (strength == 0f || size.minDimension <= 0f) return@drawBehind
+        val t = drift?.value ?: 0.125f
+        val g = glow?.value ?: 0.5f
         val angle = t * 2f * PI.toFloat()
         when (style) {
             AccentStyle.SINGLE -> drawRect(base, alpha = strength)

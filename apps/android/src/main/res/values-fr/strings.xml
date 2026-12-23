@@ -327,6 +327,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Données mobiles</string>
     <string name="couldnt_load_tracks">Impossible de charger ces titres</string>
+    <string name="skipped_unplayable">Impossible de lire %1$s, titre ignoré</string>
+    <string name="still_loading">%1$s est toujours en cours de chargement. Appuyez sur Suivant pour le passer.</string>
     <string name="wifi_only_download_refusal">Les téléchargements sont limités au Wi-Fi. Désactivez cette option dans les paramètres pour utiliser les données mobiles.</string>
     <string name="pinned_playlist_limit">Seulement %1$d playlists peuvent être épinglées</string>
     <string name="downloaded_playlist">Playlist téléchargée</string>

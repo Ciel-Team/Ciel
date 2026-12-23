@@ -330,6 +330,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Мобильные данные</string>
     <string name="couldnt_load_tracks">Не удалось загрузить эти треки</string>
+    <string name="skipped_unplayable">Не удалось воспроизвести %1$s, пропускаем</string>
+    <string name="still_loading">%1$s всё ещё загружается. Нажмите «Далее», чтобы пропустить.</string>
     <string name="wifi_only_download_refusal">Загрузки ограничены сетью Wi-Fi. Отключите это в настройках, чтобы использовать мобильные данные.</string>
     <string name="pinned_playlist_limit">Можно закрепить не более %1$d плейлистов</string>
     <string name="downloaded_playlist">Загруженный плейлист</string>

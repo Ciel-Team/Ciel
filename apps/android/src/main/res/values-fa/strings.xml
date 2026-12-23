@@ -577,6 +577,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">دادهٔ همراه</string>
     <string name="couldnt_load_tracks">این آهنگ‌ها بارگذاری نشدند</string>
+    <string name="skipped_unplayable">پخش %1$s ممکن نشد؛ رد شد</string>
+    <string name="still_loading">%1$s هنوز در حال بارگیری است. برای رد کردن، «بعدی» را بزنید.</string>
     <string name="wifi_only_download_refusal">ذخیرهٔ آهنگ فقط با Wi-Fi تنظیم شده. برای استفاده از دادهٔ همراه آن را در تنظیمات تغییر دهید.</string>
     <string name="pinned_playlist_limit">حداکثر %1$d پلی‌لیست را می‌توانید سنجاق کنید</string>
     <string name="downloaded_playlist">پلی‌لیست ذخیره‌شده</string>

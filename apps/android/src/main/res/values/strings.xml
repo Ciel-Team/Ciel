@@ -588,6 +588,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Mobile data</string>
     <string name="couldnt_load_tracks">These songs didn\'t load</string>
+    <string name="skipped_unplayable">Couldn\'t play %1$s, skipping it</string>
+    <string name="still_loading">%1$s is still loading. Tap Next to skip it.</string>
     <string name="wifi_only_download_refusal">Saving songs is set to Wi-Fi only. Change that in Settings to use mobile data.</string>
     <string name="pinned_playlist_limit">You can pin up to %1$d playlists</string>
     <string name="downloaded_playlist">Saved playlist</string>

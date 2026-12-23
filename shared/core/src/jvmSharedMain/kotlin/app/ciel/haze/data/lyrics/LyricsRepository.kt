@@ -132,7 +132,7 @@ object LyricsRepository {
             LyricsSource.MEGALOBIZ -> Megalobiz.lyrics(title, artist)
             LyricsSource.GENIUS -> Genius.lyrics(title, artist)
         }
-        return found?.takeUnless(KuGou::isInstrumentalNotice)
+        return found?.takeUnless { KuGou.isInstrumentalNotice(it) || KuGou.isCreditsOnly(it) }
     }
 
     private fun result(source: LyricsSource, lines: List<LyricLine>) =

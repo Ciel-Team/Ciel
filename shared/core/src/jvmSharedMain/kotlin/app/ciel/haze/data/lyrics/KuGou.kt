@@ -119,6 +119,13 @@ object KuGou {
         return sung.isNotEmpty() && sung.all { INSTRUMENTAL.containsMatchIn(it) }
     }
 
+    // A short result whose every line is "role: name" is a credits block for some recording, not lyrics.
+    fun isCreditsOnly(lines: List<LyricLine>): Boolean {
+        val sung = lines.map { it.text.trim() }.filter { it.isNotEmpty() }
+        return sung.isNotEmpty() && sung.size <= 12 && sung.all { CREDIT_LINE.matches(it) }
+    }
+
+    private val CREDIT_LINE = Regex("""[^:：]{1,20}[:：]\s*\S.*""")
     private val STAMP = Regex("""\[\d{2}:\d{2}\.\d{2,3}]""")
     private val INSTRUMENTAL = Regex("""纯音乐.*欣赏""")
     private val STAMPED = Regex("""\[\d{2}:\d{2}\.\d{2,3}].*""")

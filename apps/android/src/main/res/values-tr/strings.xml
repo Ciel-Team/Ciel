@@ -344,6 +344,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Mobil veri</string>
     <string name="couldnt_load_tracks">Bu parçalar yüklenemedi</string>
+    <string name="skipped_unplayable">%1$s çalınamadı, atlanıyor</string>
+    <string name="still_loading">%1$s hâlâ yükleniyor. Atlamak için Sonraki\'ye dokunun.</string>
     <string name="wifi_only_download_refusal">İndirmeler yalnızca Wi-Fi ile sınırlıdır. Mobil veri kullanmak için Ayarlar\'dan bunu kapatın.</string>
     <string name="pinned_playlist_limit">Yalnızca %1$d çalma listesi sabitlenebilir</string>
     <string name="downloaded_playlist">İndirilen çalma listesi</string>

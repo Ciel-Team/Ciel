@@ -14,6 +14,9 @@ class DynamicLruCacheEvictor(
     private val headBudgetBytes: Long = DEFAULT_HEAD_BUDGET_BYTES,
 ) : CacheEvictor {
 
+    /** Free space on the cache's disk; the cache gives way before the phone runs out. */
+    @Volatile var freeBytes: () -> Long = { Long.MAX_VALUE }
+
     private val leastRecentlyUsed = TreeSet<CacheSpan>(::compare)
 
     private val protectedHeads = TreeSet<CacheSpan>(::compare)
@@ -60,7 +63,8 @@ class DynamicLruCacheEvictor(
     fun applyNow(cache: Cache) = evictCache(cache, 0)
 
     private fun evictCache(cache: Cache, requiredSpace: Long) {
-        while (currentSize + requiredSpace > maxBytes) {
+        val limit = limitFor(maxBytes, currentSize, freeBytes())
+        while (currentSize + requiredSpace > limit) {
             if (leastRecentlyUsed.isNotEmpty()) {
                 cache.removeSpan(leastRecentlyUsed.first())
                 continue
@@ -71,7 +75,13 @@ class DynamicLruCacheEvictor(
         }
     }
 
-    private companion object {
+    internal companion object {
+        const val MIN_FREE_BYTES = 200L * 1024 * 1024
+
+        /** The cache may hold [maxBytes], but never so much that the disk keeps less than [MIN_FREE_BYTES]. */
+        fun limitFor(maxBytes: Long, currentSize: Long, freeBytes: Long): Long =
+            minOf(maxBytes, currentSize + (freeBytes - MIN_FREE_BYTES).coerceAtMost(maxBytes))
+
         const val DEFAULT_HEAD_BYTES = 4L * 1024 * 1024
 
         const val DEFAULT_HEAD_BUDGET_BYTES = 96L * 1024 * 1024

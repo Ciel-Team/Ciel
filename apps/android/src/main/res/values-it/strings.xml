@@ -361,6 +361,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Dati mobili</string>
     <string name="couldnt_load_tracks">Impossibile caricare questi brani</string>
+    <string name="skipped_unplayable">Impossibile riprodurre %1$s, brano saltato</string>
+    <string name="still_loading">%1$s è ancora in caricamento. Tocca Avanti per saltarlo.</string>
     <string name="wifi_only_download_refusal">I download sono limitati al Wi-Fi. Disattivalo nelle Impostazioni per usare i dati mobili.</string>
     <string name="pinned_playlist_limit">È possibile fissare solo %1$d playlist</string>
     <string name="downloaded_playlist">Playlist scaricata</string>
