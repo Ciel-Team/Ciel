@@ -1585,8 +1585,10 @@
     <string name="nightly_updates">Nightly updates</string>
     <string name="nightly_updates_subtitle">Include nightly builds when checking for updates. Stable releases remain available.</string>
     <string name="ciel_account_use_youtube_photo">Use YouTube photo</string>
-    <string name="reset_settings">Reset settings</string>
-    <string name="reset_settings_confirmation">Reset settings and music taste and start over? If signed in, your YouTube Music watch history is deleted. Accounts, library and downloads stay.</string>
+    <string name="reset_settings">Reset Ciel</string>
+    <string name="reset_settings_confirmation">Erases everything Ciel keeps on this phone, sign-ins included, and starts over like a new install. Songs you saved stay in your Music folder. If signed in, your YouTube Music watch history is deleted.</string>
+    <string name="reset_settings_subtitle">Start over like a new install</string>
+    <string name="reset_ciel_running">Resetting Ciel…</string>
     <string name="artist_catalog_loading">Loading catalog…</string>
     <string name="artist_catalog_progress">Downloading %1$d/%2$d</string>
     <string name="artist_catalog_downloaded">Downloaded</string>

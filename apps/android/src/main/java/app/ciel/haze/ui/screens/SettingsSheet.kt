@@ -329,13 +329,16 @@ fun SettingsScreen(
     var confirmClearSongCache by remember { mutableStateOf(false) }
     var confirmResetSettings by remember { mutableStateOf(false) }
     val resetLockPrompt = stringResource(R.string.app_lock_prompt)
-    fun resetSettings() {
+    fun resetCiel() {
         val activity = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }
             .filterIsInstance<app.ciel.haze.MainActivity>().firstOrNull() ?: return
         val reset = {
-            AppSettings.resetSettings()
-            app.ciel.haze.AppIcon.apply(context, app.ciel.haze.AppIcon.Christmas)
-            activity.recreate()
+            Toast.makeText(context, R.string.reset_ciel_running, Toast.LENGTH_LONG).show()
+            // The YouTube history goes first: it needs the sign-in that the wipe removes.
+            app.ciel.haze.data.stats.TasteReset.start {
+                app.ciel.haze.AppIcon.apply(activity, app.ciel.haze.AppIcon.Christmas)
+                app.ciel.haze.data.freshStart(activity)
+            }
         }
         if (AppSettings.appLock.value || app.ciel.haze.auth.CielAccounts.session.value?.user?.appLockEnabled == true) {
             activity.unlock(resetLockPrompt) { if (it) reset() }
@@ -2446,7 +2449,7 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = SfIcons.Settings,
                     title = resetTitle,
-                    subtitle = stringResource(R.string.reset_settings_confirmation),
+                    subtitle = stringResource(R.string.reset_settings_subtitle),
                     onClick = { confirmResetSettings = true },
                 )
             }
@@ -2490,8 +2493,7 @@ fun SettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     confirmResetSettings = false
-                    app.ciel.haze.data.stats.TasteReset.start { }
-                    resetSettings()
+                    resetCiel()
                 }) { Text(stringResource(R.string.reset_settings)) }
             },
             dismissButton = {
