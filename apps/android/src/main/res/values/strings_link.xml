@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <string name="link_share_files">Share audio files</string>
     <string name="link_share_files_hint">Sent directly, never online. For Bluetooth, pair them in its settings too.</string>
     <string name="link_send_bluetooth">Send by Bluetooth</string>
     <string name="link_send_lan">Send audio file</string>
     <string name="link_play_on_desktop">Play current song on desktop</string>
-    <string name="link_devices_title">Ciel Connect</string>
+    <string name="link_devices_title" translatable="false">Ciel Connect</string>
     <string name="link_devices_subtitle">Pair with a QR code or a number, then control your other devices</string>
     <string name="link_scan_hint">Point another device\'s camera at this, or type the code there.</string>
     <string name="link_no_network">Pairing couldn\'t start on this network.</string>
@@ -44,4 +44,7 @@
     <string name="link_share_library_hint">Paired devices can copy your liked songs, saved items and followed artists.</string>
     <string name="link_sync">Sync libraries</string>
     <string name="link_synced">Added · Songs: %1$d · Albums or artists: %2$d · Saving: %3$d</string>
+    <string name="link_file_sent">Audio file sent.</string>
+    <string name="link_file_failed">Transfer failed.</string>
+    <string name="link_unreachable">Could not reach it.</string>
 </resources>

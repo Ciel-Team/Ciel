@@ -4,7 +4,6 @@
  */
 package app.ciel.haze.ui.utils
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.OverscrollEffect
@@ -38,8 +37,11 @@ private const val rubberBandConstant = 0.55f
 private const val fallbackContainerPx = 2_000f
 private const val maxBounceVelocity = 10_000f
 private const val highVelocityThreshold = 5_000f
-private const val normalBounceStiffness = 247f
-private const val fastBounceStiffness = 130f
+private const val normalBounceStiffness = 180f
+private const val fastBounceStiffness = 110f
+
+/** Under 1, so a fling that hits the edge springs back off it instead of easing to a stop. */
+private const val bounceDampingRatio = 0.7f
 
 private fun rubberBand(rawDistance: Float, containerPx: Float): Float {
     val dimension = containerPx.takeIf { it > 0f } ?: fallbackContainerPx
@@ -132,7 +134,7 @@ private class IosOverscrollEffect : OverscrollEffect {
             targetValue = 0f,
             initialVelocity = velocity,
             animationSpec = spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
+                dampingRatio = bounceDampingRatio,
                 stiffness = if (abs(velocity) > highVelocityThreshold) {
                     fastBounceStiffness
                 } else {
