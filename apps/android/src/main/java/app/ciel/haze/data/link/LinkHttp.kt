@@ -2,6 +2,8 @@
 // Ported from cielsource (app.daze.night.data.link), by haze.
 package app.ciel.haze.data.link
 
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.Socket
 
 internal class LinkRequest(val method: String, val target: String, val headers: Map<String, String>, val body: ByteArray) {
@@ -9,8 +11,11 @@ internal class LinkRequest(val method: String, val target: String, val headers: 
     val query get() = target.substringAfter('?', "").ifEmpty { null }
 }
 
-internal fun readLinkRequest(client: Socket, maxBody: Int): LinkRequest? {
-    val input = client.getInputStream().buffered()
+internal fun readLinkRequest(client: Socket, maxBody: Int): LinkRequest? = readLinkRequest(client.getInputStream(), maxBody)
+
+/** Over any line. Pass a buffered one when more than one message will be read from it. */
+internal fun readLinkRequest(source: InputStream, maxBody: Int): LinkRequest? {
+    val input = source.buffered()
     fun line(): String? {
         val sb = StringBuilder()
         while (true) {
@@ -37,9 +42,12 @@ internal fun readLinkRequest(client: Socket, maxBody: Int): LinkRequest? {
     return LinkRequest(first[0], first[1], headers, body)
 }
 
-internal fun writeLinkResponse(client: Socket, status: Int, payload: String) {
+internal fun writeLinkResponse(client: Socket, status: Int, payload: String) =
+    writeLinkResponse(client.getOutputStream(), status, payload)
+
+internal fun writeLinkResponse(line: OutputStream, status: Int, payload: String) {
     val bytes = payload.toByteArray()
-    client.getOutputStream().apply {
+    line.apply {
         write("HTTP/1.1 $status ${if (status == 200) "OK" else "Error"}\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray())
         write(bytes)
         flush()

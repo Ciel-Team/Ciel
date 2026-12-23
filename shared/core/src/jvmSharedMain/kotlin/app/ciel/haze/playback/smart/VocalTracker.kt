@@ -64,18 +64,12 @@ object VocalSpectrogram {
 }
 
 /**
- * Vocal-presence tracking with open-unmix's "vocals" target (Stöter & Liutkus, Inria/SigSep).
+ * Detects singing with open-unmix's "vocals" model (Stöter & Liutkus, Inria/SigSep), so a mix does
+ * not play two vocals over each other, which always sounds wrong.
  *
- * The transition policy uses this to avoid mixing two vocals over each other: a blend where both
- * tracks are singing is the one case that reliably sounds wrong however well the beats line up.
- *
- * Chosen because its **weights** are MIT, confirmed on the Zenodo deposit rather than inferred from
- * the code repository. Meta's htdemucs separates better but releases its pretrained weights under
- * CC-BY-NC-4.0, which a distributed application cannot ship, and its ONNX export additionally has
- * unresolved blockers around complex-valued STFT ops.
- *
- * Only the vocals target is used. open-unmix trains four independent checkpoints; Ciel needs to
- * know how much vocal content is present at an instant, not to reconstruct four stems.
+ * Chosen because its weights are MIT (checked on the Zenodo deposit). htdemucs separates better,
+ * but its weights are CC-BY-NC-4.0, which cannot be shipped, and its ONNX export has open problems.
+ * Only the vocals model is used, since Ciel only needs to know how much singing there is.
  */
 class VocalTracker(
     private val modelPath: () -> String,

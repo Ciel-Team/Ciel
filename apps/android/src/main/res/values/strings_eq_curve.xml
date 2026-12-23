@@ -1,5 +1,5 @@
 <resources>
-    <string name="equalizer_curve_description">Tone curve. Drag the left or right end to adjust warmth or brightness. Drag the middle to adjust midrange.</string>
+    <string name="equalizer_curve_description">Drag the ends for warmth or brightness, the middle for mids.</string>
     <string name="equalizer_curve_brighter">Increase brightness</string>
     <string name="equalizer_curve_warmer">Increase warmth</string>
     <string name="equalizer_curve_higher">Raise midrange</string>

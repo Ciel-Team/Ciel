@@ -2735,10 +2735,13 @@ fun NowPlayingScreen(
                                     val scrolling = scrolls()
                                     val artistColor = chromeWhite(0.55f)
                                     Column {
+                                        // A third line has to fit the same height, so all three shrink.
+                                        val (name, ending) = shortName(song.title)
                                         MarqueeText(
-                                            text = song.title,
+                                            text = name,
                                             style = MaterialTheme.typography.titleLarge.copy(
-                                                fontSize = 20.sp,
+                                                fontSize = if (ending == null) 20.sp else 18.sp,
+                                                lineHeight = if (ending == null) MaterialTheme.typography.titleLarge.lineHeight else 22.sp,
                                             ),
                                             color = Color.White,
                                             enabled = scrolling,
@@ -2750,6 +2753,14 @@ fun NowPlayingScreen(
                                             onOverflowChange = { titleOverflowing = it },
                                             modifier = Modifier.opensPage(song.albumId, onOpenAlbum),
                                         )
+                                        if (ending != null) {
+                                            MarqueeText(
+                                                text = ending,
+                                                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, lineHeight = 15.sp),
+                                                color = artistColor,
+                                                enabled = scrolling,
+                                            )
+                                        }
                                         ArtistCreditsMarquee(
                                             text = song.artist,
                                             credits = remember(song.artist, song.artists, song.artistId) {
@@ -2757,7 +2768,8 @@ fun NowPlayingScreen(
                                             },
                                             style = MaterialTheme.typography.titleLarge.copy(
                                                 fontWeight = FontWeight.W500,
-                                                fontSize = 20.sp,
+                                                fontSize = if (ending == null) 20.sp else 16.sp,
+                                                lineHeight = if (ending == null) MaterialTheme.typography.titleLarge.lineHeight else 20.sp,
                                             ),
                                             color = artistColor,
                                             enabled = scrolling,

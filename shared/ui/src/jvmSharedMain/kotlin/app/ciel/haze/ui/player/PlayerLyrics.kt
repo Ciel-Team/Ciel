@@ -2279,7 +2279,7 @@ internal fun rememberLyricsTranslation(
         }
     }
     val translationLanguageName = remember(configuredLocale, translationLanguage) {
-        translationLanguageName(translationLanguage, Locale.forLanguageTag(configuredLocale))
+        translationLanguageName(translationLanguage, Locale.ENGLISH)
     }
     val alreadyInLanguageMessage = stringResource(Res.string.lyrics_already_in_language, translationLanguageName)
     val translationUnavailableMessage = stringResource(Res.string.lyrics_translation_unavailable)

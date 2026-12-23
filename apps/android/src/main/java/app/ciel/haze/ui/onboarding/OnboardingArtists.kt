@@ -146,8 +146,8 @@ internal fun ColumnScope.ArtistsPage(onBack: () -> Unit, onNext: () -> Unit, las
             .take(MAX_RESULTS)
         searching = false
     }
-    // Saved picks keep no picture: take it from the charts or a search once they come in, else look the artist up.
-    // Keyed on the grid being ready, not on each artist streaming in, so the lookups aren't restarted before they finish.
+    // Saved picks have no picture: get it from the charts or a search, else look the artist up.
+    // Keyed on the grid being ready, so lookups are not restarted before they finish.
     LaunchedEffect(picked.any { it.photo == null }, loadingTop, results) {
         val known = (top + results).associate { it.artist.browseId to it.photo }
         var filled = picked.map { if (it.photo == null) it.copy(photo = known[it.artist.browseId]) else it }

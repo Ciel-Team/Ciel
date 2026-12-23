@@ -149,7 +149,7 @@ internal fun playbackOriginText(song: Song, playedBy: String?): String =
         stringResource(Res.string.playing_radio, it)
     } ?: stringResource(
         Res.string.playing_from,
-        song.playbackSource ?: song.albumName ?: stringResource(Res.string.queue),
+        shortName(song.playbackSource ?: song.albumName ?: stringResource(Res.string.queue)).first,
     )
 
 @Composable

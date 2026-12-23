@@ -6,11 +6,10 @@ import app.ciel.haze.data.model.ShelfItem
 import kotlin.math.abs
 
 /**
- * Tells when two providers list the same recording, so a feed shows it once.
- *
- * Conservative: the same id is always the same recording; otherwise the title must reduce to the same words, the
- * same version markers (live, remix, acoustic, a remaster…) and the same extra words, the artists must overlap, and
- * known lengths must agree. Anything less certain stays separate, so covers and other versions are never merged.
+ * Decides when two providers list the same recording, so a feed shows it once. It is careful: the
+ * same id is always the same recording; otherwise the title words, version marks (live, remix,
+ * acoustic, remaster) and extra words must match, artists must overlap and known lengths must
+ * agree. When unsure they stay separate, so covers and other versions are never merged.
  */
 object Recordings {
     data class Ref(val id: String?, val title: String, val artist: String, val durationSec: Int? = null)

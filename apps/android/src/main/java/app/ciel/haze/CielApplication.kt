@@ -19,7 +19,6 @@ import app.ciel.haze.data.DebugLog
 import app.ciel.haze.data.Http
 import app.ciel.haze.data.YouTubeThumbnailFallback
 import app.ciel.haze.data.lyrics.LyricsTranslation
-import androidx.appcompat.app.AppCompatDelegate
 import app.ciel.haze.ui.player.AndroidPlayerHost
 import app.ciel.haze.ui.player.PlayerPlatform
 import app.ciel.haze.data.canvas.CanvasCache
@@ -94,8 +93,6 @@ class CielApplication : Application(), SingletonImageLoader.Factory, Configurati
         SpotifyLibrary.auth = SpotifyLibrary.Auth {
             SpotifyToken.accessToken()?.let { SpotifyLibrary.Tokens(it, SpotifyToken.clientToken()) }
         }
-        Innertube.appLanguage = { AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag() }
-        migrateScriptOnlyAppLocale()
         LyricsTranslation.cacheDir = cacheDir
         authStore = AuthStore(this)
         val backgroundInit = thread(name = "startup-init") {
@@ -126,7 +123,12 @@ class CielApplication : Application(), SingletonImageLoader.Factory, Configurati
         app.ciel.haze.playback.smart.AutomixModels.install(this)
         app.ciel.haze.data.sources.addon.AddonAuth.init(this)
         app.ciel.haze.playback.audio.LosslessOutput.init(this)
-        if (!BuildConfig.APPLICATION_ID.endsWith(".tv")) app.ciel.haze.connect.LanConnect.init(this)
+        if (!BuildConfig.APPLICATION_ID.endsWith(".tv")) {
+            app.ciel.haze.connect.LanConnect.init(this)
+            // The TV starts Link from its own activity, as its own kind of device.
+            app.ciel.haze.data.link.LinkHub.init(this, "phone")
+            app.ciel.haze.data.link.LinkRelay.connect()
+        }
         ListenTogether.init(this)
         SearchHistory.init(this)
         LastPlayed.init(this)
@@ -229,17 +231,5 @@ class CielApplication : Application(), SingletonImageLoader.Factory, Configurati
 
         private const val GUEST_PREFS = "innertube_guest"
         private const val KEY_GUEST_VISITOR = "visitor_data"
-
-        private fun migrateScriptOnlyAppLocale() {
-            val current = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
-            val replacement = when (current) {
-                "zh-Hant" -> "zh-TW"
-                "zh-Hans" -> "zh-CN"
-                else -> return
-            }
-            AppCompatDelegate.setApplicationLocales(
-                androidx.core.os.LocaleListCompat.forLanguageTags(replacement),
-            )
-        }
     }
 }

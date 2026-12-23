@@ -14,7 +14,7 @@ enum class CanvasProvider(val label: String) {
 
         fun parse(stored: String?): List<CanvasProvider> {
             val saved = stored.orEmpty().split(",").mapNotNull { n -> entries.firstOrNull { it.name == n } }.distinct()
-            // The old default, saved untouched, moves to the new one.
+            // If the saved value is still the old default, use the new one.
             if (saved == OLD_DEFAULT) return DEFAULT
             return saved + DEFAULT.filter { it !in saved }
         }

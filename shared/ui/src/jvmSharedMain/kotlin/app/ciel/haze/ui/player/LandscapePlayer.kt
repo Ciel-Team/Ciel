@@ -358,8 +358,9 @@ internal fun LandscapeCredits(
             Column {
                 var titleOverflowing by remember { mutableStateOf(false) }
                 val artistColor = chromeWhite(0.55f)
+                val (name, ending) = shortName(song.title)
                 MarqueeText(
-                    text = song.title,
+                    text = name,
                     style = MaterialTheme.typography.titleLarge,
                     color = Color.White,
                     onOverflowChange = { titleOverflowing = it },
@@ -370,6 +371,9 @@ internal fun LandscapeCredits(
                     },
                     modifier = Modifier.opensPage(song.albumId, onOpenAlbum),
                 )
+                if (ending != null) {
+                    MarqueeText(text = ending, style = MaterialTheme.typography.labelMedium, color = artistColor)
+                }
                 Spacer(Modifier.height(2.dp))
                 ArtistCreditsMarquee(
                     text = song.artist,

@@ -1,8 +1,6 @@
 package app.ciel.haze.ui.components
 
 import app.ciel.haze.ui.icons.Glyphs
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -61,7 +59,7 @@ fun TranslationLanguageDialog(
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val selected by AppSettings.translationLanguage.collectAsStateWithLifecycle()
     val shape = RoundedCornerShape(ALERT_CORNER)
-    val appLocale = AppCompatDelegate.getApplicationLocales().get(0) ?: LocalLocale.current.platformLocale
+    val appLocale = java.util.Locale.ENGLISH
     var query by remember { mutableStateOf("") }
 
     val named = remember(appLocale) {

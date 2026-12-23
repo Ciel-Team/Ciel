@@ -685,11 +685,13 @@ class PlaybackService : MediaLibraryService() {
         val spare = if (active === karaokeA) karaokeB else karaokeA
         spare.enabled = false
         spare.setSources(null, null)
-        active.enabled = on
-        if (!on) {
+        // While a desktop plays, it does the separating; the switch here stays as it is.
+        val here = on && !speakers.active
+        active.enabled = here
+        if (!here) {
             active.setSources(null, null)
             karaokeTrack = null
-            karaokeSongId = null
+            karaokeSongId = if (on) karaokeSongId ?: exoPlayer.currentMediaItem?.mediaId else null
             karaokeMasks.stop()
             return
         }
@@ -719,6 +721,14 @@ class PlaybackService : MediaLibraryService() {
 
     private fun publishKaraoke() {
         val exoPlayer = player ?: return
+        // The desktop does the separating while it plays.
+        if (speakers.active) {
+            AppSettings.karaokeStatus.value =
+                if (AppSettings.karaokeEnabled.value) KaraokeStatus.Singing else KaraokeStatus.Off
+            return
+        }
+        // Back from the desktop with Karaoke still on: separate here again.
+        if (!activeKaraoke().enabled) syncKaraoke()
         val track = karaokeTrack
         track?.playheadAt(exoPlayer.currentPosition / 1000.0)
         karaokeSilentTicks = if (exoPlayer.isPlaying && !activeKaraoke().running) karaokeSilentTicks + 1 else 0
@@ -2086,9 +2096,10 @@ class PlaybackService : MediaLibraryService() {
     private var versionSwapGeneration = 0
 
     /**
-     * Fades the current track into [targetMediaItem] on the spare player. Returns false when it declines
-     * (party, remote speaker, Automix mid-transition), so a caller that must swap can do it another way.
-     * [align] measures the offset between two YouTube versions; a same-song source upgrade has none to measure.
+     * Fades the current track into [targetMediaItem] on the spare player. Returns false when it
+     * declines (party, remote speaker, mid-AutoMix), so the caller can switch another way. [align]
+     * measures the offset between two YouTube versions; a quality upgrade of the same song has
+     * none.
      */
     private fun smoothSwapCurrentTrackVersion(
         targetMediaItem: MediaItem,

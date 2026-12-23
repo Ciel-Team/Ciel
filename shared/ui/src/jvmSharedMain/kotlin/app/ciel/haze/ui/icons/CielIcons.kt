@@ -159,16 +159,10 @@ object CielIcons {
     }
 
     /**
-     * The phone tab bar's Explore, Library and Search glyphs: solid-weight
-     * iOS shapes rather than this file's stroked family, taken from the
-     * outlines of Flutter's cupertino_icons font (MIT) — square_grid_2x2
-     * with its four counters dropped so the squares fill solid,
-     * square_stack_fill and search.
-     *
-     * Each is the glyph laid out the way the font sets it: the 512-unit em
-     * box is the viewport, the baseline sits at the font's ascent share of
-     * it, and the advance is centred. So they keep the font's own optical
-     * size and weight against one another at any icon size.
+     * The phone tab bar's Explore, Library and Search icons: solid iOS shapes from Flutter's
+     * cupertino_icons font (MIT), namely square_grid_2x2 (with its counters filled),
+     * square_stack_fill and search. They are laid out as in the font (512-unit em box, baseline at
+     * the ascent, centred), so they keep their relative size and weight.
      */
     val TabExplore: ImageVector by lazy {
         fontGlyph(

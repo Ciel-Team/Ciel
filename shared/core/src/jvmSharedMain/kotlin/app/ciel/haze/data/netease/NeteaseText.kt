@@ -2,8 +2,7 @@ package app.ciel.haze.data.netease
 
 object NeteaseText {
 
-    fun localize(chart: NeteaseChart, chineseUi: Boolean): NeteaseChart? {
-        if (chineseUi) return chart
+    fun localize(chart: NeteaseChart): NeteaseChart? {
         val name = chartName(chart.name) ?: return null
         return chart.copy(name = name, coverUrl = null, updateFrequency = chart.updateFrequency?.let(::frequency))
     }

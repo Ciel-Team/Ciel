@@ -11,10 +11,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The phone's half of Ciel Connect's crypto against the vector the
- * desktop's crypto.ts produces (desktop/src/connect/crypto.test.ts in the desktop application holds
- * the same numbers). A difference here is a phone and a PC that can never
- * pair, so both tests change together or not at all.
+ * Checks the phone's half of Ciel Connect's crypto against the same test vector the desktop app
+ * uses. If they differ, the two can never pair, so change both tests together.
  */
 class ConnectCryptoTest {
 

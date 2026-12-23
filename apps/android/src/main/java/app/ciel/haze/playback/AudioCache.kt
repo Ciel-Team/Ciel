@@ -1118,12 +1118,8 @@ object AudioCache {
     }
 
     /**
-     * Adapts a Media3 [DataSource] (reading only from [cache]) to the
-     * [MediaDataSource] interface [android.media.MediaExtractor] wants.
-     *
-     * Keeps the underlying source open across consecutive sequential reads —
-     * the pattern MediaExtractor actually uses — and only reopens at a new
-     * position when the read pattern jumps, e.g. a seek.
+     * Lets [android.media.MediaExtractor] read a Media3 [DataSource], from [cache] only. It stays
+     * open across sequential reads and reopens only on a seek.
      */
     private class CacheMediaDataSource(
         private val dataSource: DataSource,

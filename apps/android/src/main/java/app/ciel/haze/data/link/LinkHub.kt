@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import app.ciel.haze.connect.LanConnect
 import java.net.Inet4Address
 import java.net.HttpURLConnection
 import java.net.NetworkInterface
@@ -66,6 +67,7 @@ object LinkHub {
         me = prefs.getString("me", null) ?: UUID.randomUUID().toString().also { prefs.edit().putString("me", it).apply() }
         _devices.value = runCatching { parseDevices(prefs.getString("devices", "[]")!!) }.getOrDefault(emptyList())
         if (_devices.value.isNotEmpty()) LinkRemote.start()
+        LinkBluetooth.sync()
     }
 
 @Synchronized
@@ -75,6 +77,7 @@ object LinkHub {
         server = socket
         val info = LinkPairing(newCode(), localAddress(), socket.localPort, me, name)
         _pairing.value = info
+        LinkBluetooth.sync()
         var wrong = 0
         Thread({
             while (!socket.isClosed) {
@@ -94,6 +97,7 @@ object LinkHub {
         runCatching { server?.close() }
         server = null
         _pairing.value = null
+        LinkBluetooth.sync()
     }
 
     private fun serve(client: Socket, wrongSoFar: Int): Int {
@@ -124,7 +128,7 @@ object LinkHub {
         if (_devices.value.size >= MAX_DEVICES && _devices.value.none { it.id == id }) return 409 to "full"
         val (pair, public) = LinkCrypto.newKeyPair()
         val key = LinkCrypto.sharedKey(pair, other, current.code, listOf(id, me)) ?: return 400 to ""
-        save(LinkDevice(
+        val device = LinkDevice(
             id = id,
             name = json.optString("phoneName").ifEmpty { "Device" },
             key = key,
@@ -132,50 +136,95 @@ object LinkHub {
             host = address?.takeIf { it.isSiteLocalAddress || it.isLinkLocalAddress || it.isLoopbackAddress }?.hostAddress,
             port = json.optInt("port", LINK_PORT).takeIf { it in 1..65535 } ?: LINK_PORT,
             pairedAt = System.currentTimeMillis(),
-        ))
+        )
+        save(device)
+        joinConnect(json, device)
         _pairing.value = current.copy(code = newCode())
-        return 200 to JSONObject().put("tvId", me).put("tvName", name).put("kind", kind).put("port", LinkRemote.start() ?: LINK_PORT).put("pub", public).toString()
+        return 200 to JSONObject().put("tvId", me).put("tvName", name).put("kind", kind).put("port", LinkRemote.start() ?: LINK_PORT)
+            .put("pub", public).put("connect", connectIdentity()).toString()
     }
 
-suspend fun pairWith(host: String, port: Int, code: String): Result<LinkDevice> = withContext(Dispatchers.IO) {
+/** Over the network at [host] if it answers there, else to a Bluetooth-paired device showing the code. */
+    suspend fun pairWith(host: String?, port: Int, code: String, name: String = ""): Result<LinkDevice> = withContext(Dispatchers.IO) {
         runCatching {
             if (_devices.value.size >= MAX_DEVICES) error("This device already has $MAX_DEVICES connected devices.")
             val (pair, public) = LinkCrypto.newKeyPair()
             val payload = JSONObject()
-                .put("code", code.trim()).put("phoneId", me).put("phoneName", name).put("kind", kind)
-                .put("port", LinkRemote.start() ?: LINK_PORT).put("pub", public).put("protocol", PROTOCOL).toString()
-            val connection = (URL("http://$host:$port/pair").openConnection() as HttpURLConnection).apply {
-                connectTimeout = 5000; readTimeout = 8000; requestMethod = "POST"; doOutput = true
-                setRequestProperty("Content-Type", "application/json")
+                .put("code", code.trim()).put("phoneId", me).put("phoneName", this@LinkHub.name).put("kind", kind)
+                .put("port", LinkRemote.start() ?: LINK_PORT).put("pub", public).put("protocol", PROTOCOL)
+                .put("connect", connectIdentity()).toString().toByteArray()
+            val (status, text) = host?.let { overNetwork(it, port, payload) }
+                ?: LinkBluetooth.pair(appContext, name, payload)
+                ?: error("Couldn't reach the other device. Join the same network, or pair the two in Bluetooth settings.")
+            when (status) {
+                200 -> Unit
+                403 -> error("That code didn't match. Check the other screen and try again.")
+                426 -> error("The other device runs an older Ciel. Update it, then try again.")
+                409 -> error("The other device isn't pairing, or has all the devices it takes.")
+                else -> error("Couldn't pair (error $status).")
             }
-            try {
-                connection.outputStream.use { it.write(payload.toByteArray()) }
-                when (val status = connection.responseCode) {
-                    200 -> Unit
-                    403 -> error("That code didn't match. Check the other screen and try again.")
-                    426 -> error("The other device runs an older Ciel. Update it, then try again.")
-                    409 -> error("The other device isn't pairing, or has all the devices it takes.")
-                    else -> error("Couldn't pair (error $status).")
-                }
-                val reply = JSONObject(connection.inputStream.bufferedReader().readText())
-                val peerId = reply.optString("tvId").ifEmpty { error("Couldn't pair with that device.") }
-                val peerPublic = reply.optString("pub").ifEmpty { error("The other device runs an older Ciel. Update it, then try again.") }
-                val key = LinkCrypto.sharedKey(pair, peerPublic, code, listOf(me, peerId)) ?: error("Couldn't pair with that device.")
-                LinkDevice(peerId, reply.optString("tvName").ifEmpty { "Device" }, key, reply.optString("kind").ifEmpty { "desktop" },
-                    host, reply.optInt("port", LINK_PORT), System.currentTimeMillis()).also(::save)
-            } finally {
-                connection.disconnect()
-            }
+            val reply = JSONObject(text)
+            val peerId = reply.optString("tvId").ifEmpty { error("Couldn't pair with that device.") }
+            val peerPublic = reply.optString("pub").ifEmpty { error("The other device runs an older Ciel. Update it, then try again.") }
+            val key = LinkCrypto.sharedKey(pair, peerPublic, code, listOf(me, peerId)) ?: error("Couldn't pair with that device.")
+            LinkDevice(peerId, reply.optString("tvName").ifEmpty { "Device" }, key, reply.optString("kind").ifEmpty { "desktop" },
+                host, reply.optInt("port", LINK_PORT), System.currentTimeMillis()).also { save(it); joinConnect(reply, it) }
         }
     }
 
+    /** The status and reply, or null when nothing answers at that address. */
+    private fun overNetwork(host: String, port: Int, payload: ByteArray): Pair<Int, String>? = runCatching {
+        val connection = (URL("http://$host:$port/pair").openConnection() as HttpURLConnection).apply {
+            connectTimeout = 5000; readTimeout = 8000; requestMethod = "POST"; doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+        }
+        try {
+            connection.outputStream.use { it.write(payload) }
+            val status = connection.responseCode
+            status to if (status == 200) connection.inputStream.bufferedReader().readText() else ""
+        } finally {
+            connection.disconnect()
+        }
+    }.getOrNull()
+
+    private var wrongOverBluetooth = 0
+
+    /** A pairing request that came over Bluetooth while a code is showing. */
+    @Synchronized
+    fun pairOverBluetooth(body: String): Pair<Int, String> {
+        val answer = onPair(body, null)
+        if (answer.first == 403 && ++wrongOverBluetooth >= MAX_WRONG) {
+            _pairing.value = _pairing.value?.copy(code = newCode())
+            wrongOverBluetooth = 0
+        }
+        return answer
+    }
+
+    /** A paired computer just reached us from [host]. */
+    fun seenAt(id: String, host: String) {
+        val device = _devices.value.firstOrNull { it.id == id } ?: return
+        if (device.host != host) save(device.copy(host = host))
+    }
+
     fun unpair(id: String) {
+        if (_devices.value.none { it.id == id }) return
         _devices.value = _devices.value.filterNot { it.id == id }
         persist()
         if (_devices.value.isEmpty()) LinkSocket.stop()
+        LanConnect.forgetLinked(id)
     }
 
-    private fun save(device: LinkDevice) {
+    /** Who this device is to a computer's Ciel Connect, told while pairing. */
+    private fun connectIdentity(): JSONObject? = if (kind == "phone") LanConnect.identity() else null
+
+    /** A computer that paired with a code is paired with Connect by the same code. */
+    private fun joinConnect(body: JSONObject, device: LinkDevice) {
+        if (kind == "phone" && device.kind == "desktop") {
+            body.optJSONObject("connect")?.let { LanConnect.rememberLinked(it, device.id, device.key) }
+        }
+    }
+
+    internal fun save(device: LinkDevice) {
         _devices.value = _devices.value.filterNot { it.id == device.id } + device
         persist()
         LinkRemote.start()

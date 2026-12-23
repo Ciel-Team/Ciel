@@ -63,6 +63,8 @@ object LinkSocket {
                             val s = sessions[conn] ?: error("No hello")
                             require(s.channel == null && LinkChannel.validProof(msg.optString("proof"), LinkChannel.proof(s.key, "client", s.script)))
                             s.channel = LinkChannel(s.key, s.script, false)
+                            // Paired over Bluetooth, the computer had no address yet.
+                            conn.remoteSocketAddress?.address?.hostAddress?.let { LinkHub.seenAt(s.peer, it) }
                         }
                         else -> error("Invalid handshake")
                     }

@@ -14,7 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
-/** Marks a NetEase chart shown as a category tile; the rest is the chart's playlist id. */
+/** Prefix for a NetEase chart shown as a category tile; the chart's playlist id follows. */
 const val NETEASE_CHART_PREFIX = "netease:chart:"
 
 /** Your NetEase daily picks, opened like a chart. */
@@ -50,7 +50,7 @@ fun rememberNeteaseHome(): NeteaseHomeState {
         try {
             val client = NeteaseAccount.client()
             val charts = withContext(Dispatchers.IO) { runCatching { client.toplists()
-                .mapNotNull { app.ciel.haze.data.netease.NeteaseText.localize(it, java.util.Locale.getDefault().language == "zh") }
+                .mapNotNull { app.ciel.haze.data.netease.NeteaseText.localize(it) }
                 .take(12) }.getOrDefault(emptyList()) }
             val daily = if (!session.signedIn) emptyList() else withContext(Dispatchers.IO) {
                 runCatching { client.dailySongs().map { NeteaseSource.song(configId, it) } }.getOrDefault(emptyList())

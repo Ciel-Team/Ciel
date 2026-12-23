@@ -151,7 +151,7 @@ fun ReplayPeriod.localizedTab(context: Context): String = when (this) {
 
 fun ReplaySummary.localizedLabel(context: Context): String = when (period) {
     ReplayPeriod.THIS_WEEK -> "This week"
-    ReplayPeriod.THIS_MONTH -> DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())
+    ReplayPeriod.THIS_MONTH -> DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)
         .format(LocalDate.now())
         .replaceFirstChar { it.titlecase(Locale.getDefault()) }
     ReplayPeriod.THIS_YEAR -> LocalDate.now().year.toString()
@@ -216,7 +216,7 @@ fun formatHour(context: Context, hour: Int): String = when (hour) {
 
 fun formatDay(context: Context, iso: String): String = runCatching {
     LocalDate.parse(iso).format(
-        DateTimeFormatter.ofPattern("d MMMM", context.resources.configuration.locales[0]),
+        DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH),
     )
 }.getOrDefault(iso)
 

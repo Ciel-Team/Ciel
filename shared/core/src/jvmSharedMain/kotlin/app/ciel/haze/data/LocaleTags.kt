@@ -8,7 +8,7 @@ object LocaleTags {
     const val ZH_TW_WIRE = "zh-TW"
     const val ZH_CN_WIRE = "zh-CN"
 
-    fun normalizeAppTag(raw: String?): String {
+    private fun normalizeAppTag(raw: String?): String {
         val tag = raw?.trim()?.replace('_', '-')?.takeIf { it.isNotBlank() } ?: return "en"
         val lower = tag.lowercase(Locale.ROOT)
         if (lower.startsWith("zh")) {
@@ -24,40 +24,6 @@ object LocaleTags {
             "in" -> "id"
             "ji" -> "yi"
             else -> base.ifBlank { "en" }
-        }
-    }
-
-    fun ytHl(appTag: String): String {
-        val norm = normalizeAppTag(appTag)
-        return when (norm) {
-            ZH_HANT -> ZH_TW_WIRE
-            ZH_HANS -> ZH_CN_WIRE
-            else -> norm.substringBefore('-')
-        }
-    }
-
-    fun ytGl(appTag: String): String {
-        return when (normalizeAppTag(appTag)) {
-            ZH_HANT -> "TW"
-            ZH_HANS -> "SG"
-            else -> "US"
-        }
-    }
-
-    fun ytSearchGl(appTag: String): String? = when (normalizeAppTag(appTag)) {
-        ZH_HANT, ZH_HANS -> ytGl(appTag)
-        else -> null
-    }
-
-    fun acceptLanguage(appTag: String): String {
-        return when (normalizeAppTag(appTag)) {
-            ZH_HANT -> "zh-TW,zh-Hant;q=0.9,zh;q=0.8,en-US;q=0.7,en;q=0.6"
-            ZH_HANS -> "zh-CN,zh-Hans;q=0.9,zh;q=0.8,en-US;q=0.7,en;q=0.6"
-            "en" -> "en-US,en;q=0.9"
-            else -> {
-                val base = normalizeAppTag(appTag).substringBefore('-')
-                "$base,en-US;q=0.8,en;q=0.7"
-            }
         }
     }
 

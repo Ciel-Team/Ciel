@@ -46,9 +46,9 @@ object Lexicon {
     fun energyOf(mood: String): Float? = MOODS[mood.lowercase()]
 
     /**
-     * Energy for a whole prompt, not an average of its words: what you are doing or feeling ("riding", "relaxing")
-     * sets it, and when and where ("night", "rain") only nudges it, so "night bike riding" stays lively and
-     * "late-night relaxing" stays calm. Phrases like "night drive" are matched whole and keep their own value.
+     * Energy comes from what you are doing or feeling ("riding", "relaxing"); when and where
+     * ("night", "rain") only nudge it. So "night bike riding" stays lively and "late-night
+     * relaxing" stays calm. Phrases like "night drive" have their own value.
      */
     fun energyOf(words: List<String>): Float? {
         val (scene, drivers) = words.filter { energyOf(it) != null }.partition { it.lowercase() in SETTINGS }

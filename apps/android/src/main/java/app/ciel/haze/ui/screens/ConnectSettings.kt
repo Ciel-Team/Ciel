@@ -1,5 +1,7 @@
 package app.ciel.haze.ui.screens
 
+import app.ciel.haze.ui.components.AppleButton
+import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,9 +11,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Laptop
+import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,39 +29,47 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ciel.haze.R
 import app.ciel.haze.connect.LanConnect
 import app.ciel.haze.connect.PairedDevice
+import app.ciel.haze.data.link.LibrarySync
+import app.ciel.haze.data.link.LinkBluetooth
+import app.ciel.haze.data.link.LinkFiles
+import app.ciel.haze.data.link.LinkHub
+import app.ciel.haze.data.link.LinkRelay
+import app.ciel.haze.data.link.rememberBluetoothAsk
 import app.ciel.haze.ui.components.IosSwitch
 import app.ciel.haze.ui.components.PillTextField
 import app.ciel.haze.ui.icons.SfIcons
 
 /**
- * Settings' way in to Ciel Connect: the PCs this
- * phone plays with, and how many of them are here right now.
+ * Settings' one way in to other devices: the computers and TVs this phone is paired
+ * with, and how many are here right now.
  */
 @Composable
 internal fun ConnectSettingsRow(onClick: () -> Unit) {
     val enabled by LanConnect.enabled.collectAsStateWithLifecycle()
     val peers by LanConnect.peers.collectAsStateWithLifecycle()
     val paired by LanConnect.paired.collectAsStateWithLifecycle()
+    val linked by LinkHub.devices.collectAsState()
+    val count = paired.size + linked.count { device -> paired.none { it.link == device.id } }
     SettingsRow(
         icon = SfIcons.Link,
-        title = stringResource(R.string.connect_to_pc),
+        title = stringResource(R.string.devices_title),
         subtitle = when {
-            !enabled -> stringResource(R.string.connect_off)
             peers.isNotEmpty() -> stringResource(R.string.connect_connected_to, peers.joinToString { it.name })
-            paired.isNotEmpty() -> stringResource(R.string.connect_paired_count, paired.size)
-            else -> stringResource(R.string.connect_subtitle)
+            count > 0 -> stringResource(R.string.connect_paired_count, count)
+            !enabled -> stringResource(R.string.connect_off)
+            else -> stringResource(R.string.devices_subtitle)
         },
         onClick = onClick,
     )
 }
 
 /**
- * Settings → Connect to PC: whether the Ciel desktop app on this network
- * can find this phone, what it calls the phone, and the PCs paired with it.
+ * Settings → Connected devices: the one place to pair with a computer or TV, and what
+ * can be done with each.
  *
- * Pairing starts on the PC (Devices → Pair a phone): the phone is the one that
- * listens, so it is the PC that knows where to knock. The code it shows comes
- * up here as an alert, from anywhere in the app.
+ * A computer is paired once, for playback and add-ons (Ciel Connect) and for files and
+ * libraries (Ciel Link) together: by pointing the camera at its code, or by pressing
+ * Pair there and accepting the code that comes up here.
  */
 @Composable
 fun ConnectScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) {
@@ -69,6 +82,11 @@ fun ConnectScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) 
     @Suppress("UNUSED_VARIABLE")
     val sources by app.ciel.haze.data.sources.SourceRegistry.configs.collectAsStateWithLifecycle()
     var editingName by remember { mutableStateOf<String?>(null) }
+    val linked by LinkHub.devices.collectAsState()
+    val others = linked.filter { device -> paired.none { it.link == device.id } }
+    var adding by remember { mutableStateOf(false) }
+    var relay by remember { mutableStateOf(LinkRelay.enabled) }
+    var sendFiles by remember { mutableStateOf(LinkFiles.enabled) }
 
     Column(
         modifier = modifier
@@ -76,7 +94,7 @@ fun ConnectScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) 
             .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {
-        SettingsPageTitle(stringResource(R.string.connect_to_pc))
+        SettingsPageTitle(stringResource(R.string.devices_title))
 
         SettingsGroup {
             SettingsRow(
@@ -102,24 +120,25 @@ fun ConnectScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) 
                         onValueChange = { editingName = it.take(60) },
                         placeholder = stringResource(R.string.connect_this_phone),
                     )
-                    TextButton(onClick = {
+                    AppleButton(stringResource(R.string.save), onClick = {
                         LanConnect.rename(editing.takeIf { it.isNotBlank() })
                         editingName = null
-                    }) { Text(stringResource(R.string.save)) }
+                    })
                 }
             }
         }
 
-        SettingsGroup(header = stringResource(R.string.connect_your_pcs)) {
-            if (paired.isEmpty()) {
+        SettingsGroup(header = stringResource(R.string.devices_yours)) {
+            if (paired.isEmpty() && others.isEmpty()) {
                 SettingsRow(
                     icon = Icons.Rounded.Computer,
-                    title = stringResource(R.string.connect_no_pcs),
-                    subtitle = stringResource(R.string.connect_how_to_pair),
+                    title = stringResource(R.string.devices_none),
+                    subtitle = stringResource(R.string.devices_how_to_pair),
                 )
-            } else {
-                paired.forEachIndexed { index, device ->
-                    if (index > 0) RowDivider()
+                RowDivider()
+            }
+            paired.forEach { device ->
+                key(device.id) {
                     val peer = peers.firstOrNull { it.id == device.id }
                     PairedRow(
                         device = device,
@@ -132,9 +151,42 @@ fun ConnectScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) 
                             else -> stringResource(R.string.connect_peer_away)
                         },
                     )
+                    linked.firstOrNull { it.id == device.link }?.let { LinkDeviceActions(it, sendFiles, relay) }
+                    RowDivider()
                 }
             }
+            others.forEach { device ->
+                key(device.id) {
+                    SettingsRow(
+                        icon = when (device.kind) {
+                            "tv" -> Icons.Rounded.Tv
+                            "desktop" -> Icons.Rounded.Computer
+                            else -> SfIcons.Phone
+                        },
+                        title = device.name,
+                        subtitle = device.kind.replaceFirstChar { it.uppercase() },
+                        trailing = {
+                            AppleButton(stringResource(R.string.remove), { LinkHub.unpair(device.id) }, prominent = false, destructive = true)
+                        },
+                    )
+                    LinkDeviceActions(device, sendFiles, relay)
+                    RowDivider()
+                }
+            }
+            SettingsRow(
+                icon = SfIcons.Link,
+                title = stringResource(R.string.devices_add),
+                subtitle = stringResource(R.string.devices_add_subtitle),
+                onClick = { adding = true },
+            )
         }
+
+        SharingSettings(
+            relay = relay,
+            onRelay = { relay = it; LinkRelay.enabled = it },
+            sendFiles = sendFiles,
+            onSendFiles = { sendFiles = it; LinkFiles.enabled = it },
+        )
 
         Text(
             text = stringResource(R.string.connect_footer),
@@ -142,6 +194,53 @@ fun ConnectScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
         )
+    }
+    if (adding) ConnectedDevicesDialog(onDismiss = { adding = false })
+}
+
+/** What this device shares with the others: the relay, the library and audio files. */
+@Composable
+private fun SharingSettings(relay: Boolean, onRelay: (Boolean) -> Unit, sendFiles: Boolean, onSendFiles: (Boolean) -> Unit) {
+    var sharing by remember { mutableStateOf(LibrarySync.sharing) }
+    val context = LocalContext.current
+    val askForBluetooth = rememberBluetoothAsk(LinkBluetooth::sync)
+    // Android's own Bluetooth sending, to a device that doesn't run Ciel.
+    val sendOverBluetooth = rememberAudioPicker { uri ->
+        val intent = Intent(Intent.ACTION_SEND).setType(context.contentResolver.getType(uri) ?: "audio/*")
+            .putExtra(Intent.EXTRA_STREAM, uri).setPackage("com.android.bluetooth")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        runCatching { context.startActivity(intent) }.onFailure { LanConnect.toast("Bluetooth file sharing is unavailable.") }
+    }
+
+    SettingsGroup(header = stringResource(R.string.devices_sharing)) {
+        SettingsRow(
+            icon = SfIcons.Wifi,
+            title = stringResource(R.string.link_relay),
+            trailing = { IosSwitch(checked = relay, onCheckedChange = onRelay) },
+        )
+        RowDivider()
+        SettingsRow(
+            icon = SfIcons.Link,
+            title = stringResource(R.string.link_share_library),
+            trailing = { IosSwitch(checked = sharing, onCheckedChange = { sharing = it; LibrarySync.sharing = it }) },
+        )
+        RowDivider()
+        SettingsRow(
+            icon = SfIcons.Link,
+            title = stringResource(R.string.link_share_files),
+            subtitle = stringResource(R.string.link_share_files_hint),
+            trailing = {
+                IosSwitch(checked = sendFiles, onCheckedChange = { onSendFiles(it); if (it) askForBluetooth() })
+            },
+        )
+        if (sendFiles) {
+            RowDivider()
+            SettingsRow(
+                icon = SfIcons.Link,
+                title = stringResource(R.string.link_send_bluetooth),
+                onClick = sendOverBluetooth,
+            )
+        }
     }
 }
 
@@ -153,9 +252,7 @@ private fun PairedRow(device: PairedDevice, addons: List<app.ciel.haze.connect.C
         title = device.name,
         subtitle = subtitle,
         trailing = {
-            TextButton(onClick = { LanConnect.forget(device.id) }) {
-                Text(stringResource(R.string.connect_forget))
-            }
+            AppleButton(stringResource(R.string.connect_forget), { LanConnect.forget(device.id) }, prominent = false, destructive = true)
         },
     )
     // The PC's addons, to add here: the same URLs work on both, and each
@@ -187,9 +284,7 @@ private fun PairedRow(device: PairedDevice, addons: List<app.ciel.haze.connect.C
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
                     )
                 } else {
-                    TextButton(onClick = { LanConnect.installAddon(addon) }) {
-                        Text(stringResource(R.string.connect_addon_add))
-                    }
+                    AppleButton(stringResource(R.string.connect_addon_add), { LanConnect.installAddon(addon) }, prominent = false)
                 }
             }
         }

@@ -400,7 +400,7 @@ private fun YearGrid(year: ReplayYear, busiest: String, accent: Color, reveal: L
         runCatching { LocalDate.parse(busiest) }.getOrNull()?.let { it.monthValue - 1 to it.dayOfMonth - 1 }
     }
     val monthLabels = remember {
-        java.time.Month.entries.map { it.getDisplayName(DateTextStyle.NARROW, java.util.Locale.getDefault()) }
+        java.time.Month.entries.map { it.getDisplayName(DateTextStyle.NARROW, java.util.Locale.ENGLISH) }
     }
     Row(modifier) {
         Column(Modifier.padding(end = 6.dp), verticalArrangement = Arrangement.SpaceEvenly) {
@@ -795,7 +795,7 @@ private fun ColumnScope.Months(year: ReplayYear, accent: Color) {
                         .graphicsLayer { rotationZ = if (index % 2 == 0) -2f else 2f },
                 ) {
                     Text(
-                        top.month.month.getDisplayName(DateTextStyle.SHORT, LocalLocale.current.platformLocale).uppercase(),
+                        top.month.month.getDisplayName(DateTextStyle.SHORT, java.util.Locale.ENGLISH).uppercase(),
                         style = huge(28.sp).copy(letterSpacing = 0.sp),
                         color = accent,
                     )

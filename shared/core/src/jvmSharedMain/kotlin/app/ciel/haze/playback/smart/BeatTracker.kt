@@ -35,16 +35,12 @@ import kotlin.math.roundToInt
 /**
  * Beat and downbeat tracking with the Beat This! model (CPJKU, ISMIR 2024).
  *
- * Why a model at all: tempo and *meter* are different problems. Autocorrelation reads tempo well,
- * but nothing in an autocorrelation says which of four beats is beat one, and a mix that enters on
- * beat three sounds wrong even when every beat lines up.
+ * Tempo can be measured without a model, but which beat is beat one cannot, and a mix that enters
+ * on beat three sounds wrong. Beat This! is used because its code and weights are both MIT; most
+ * others are CC BY-NC-SA.
  *
- * Beat This! is the one that can be shipped: both its code and its trained weights are MIT. Most
- * published MIR weights, Essentia's included, are CC BY-NC-SA.
- *
- * Everything here is optional. A missing model, an unreadable graph, a rate mismatch, too few
- * peaks, all resolve to null, and the caller keeps whatever it had. A missing beat tracker
- * degrades transitions; a throwing one would break playback.
+ * It is optional: a missing model or any failure returns null, so mixes get worse but playback
+ * never breaks.
  */
 class BeatTracker(
     private val modelPath: () -> String,
