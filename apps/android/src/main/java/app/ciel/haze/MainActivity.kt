@@ -10,6 +10,9 @@ import app.ciel.haze.ui.components.SheetBackdropHost
 import app.ciel.haze.ui.components.sheetGlass
 import app.ciel.haze.ui.components.GlassSheetContent
 import app.ciel.haze.ui.components.GlassAlertDialog
+import app.ciel.haze.data.link.LinkInvite
+import app.ciel.haze.data.link.LinkRemote
+import app.ciel.haze.ui.screens.LinkInvitePrompt
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -329,7 +332,6 @@ import app.ciel.haze.ui.components.TopBarDownloadButton
 import app.ciel.haze.ui.components.optimizedHazeEffect
 import app.ciel.haze.ui.components.topBarContentPadding
 import app.ciel.haze.ui.components.topBarHeight
-import app.ciel.haze.ui.components.AppLanguageDialog
 import app.ciel.haze.ui.components.TranslationLanguageDialog
 import app.ciel.haze.ui.components.HomeLayoutDialog
 import app.ciel.haze.ui.components.LyricsSourcesDialog
@@ -491,6 +493,7 @@ class MainActivity : AppCompatActivity() {
         consumeAccountCallback(intent)
         AppIcon.ensureOne(applicationContext)
         MusicLink.consume(intent)
+        LinkInvite.consume(intent)
         val playIntro = savedInstanceState == null && intent?.hasCategory(Intent.CATEGORY_LAUNCHER) == true &&
             AppSettings.splashScreen.value
         followReduceMotion()
@@ -597,6 +600,7 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         PlayerDeepLink.consume(intent)
         JamInviteLink.consume(intent)
+        LinkInvite.consume(intent)
         consumeAccountCallback(intent)
         MusicLink.consume(intent)
     }
@@ -682,7 +686,6 @@ private fun CielApp(
     var librarySortMenuOpen by remember { mutableStateOf(false) }
     var showLyricsSources by remember { mutableStateOf(false) }
     var showHomeLayoutEditor by remember { mutableStateOf(false) }
-    var showAppLanguage by remember { mutableStateOf(false) }
     var showTranslationLanguage by remember { mutableStateOf(false) }
     var showAccountSelector by remember { mutableStateOf(false) }
     var showListenBrainzLogin by remember { mutableStateOf(false) }
@@ -1023,10 +1026,15 @@ private fun CielApp(
             dismissButton = { TextButton(onClick = app.ciel.haze.connect.LanConnect::declinePairing) { Text(stringResource(R.string.connect_pair_decline)) } },
         )
     }
+    LinkInvitePrompt(ready = splashDone)
     val queueUndo by QueueScreenUndo.notice.collectAsStateWithLifecycle()
     DisposableEffect(controller) {
         MusicVideoEngine.attach(controller)
         onDispose { MusicVideoEngine.attach(null) }
+    }
+    DisposableEffect(controller) {
+        LinkRemote.controller = controller
+        onDispose { if (LinkRemote.controller === controller) LinkRemote.controller = null }
     }
     val awaitingPartyStart by ListenTogether.awaitingStart.collectAsStateWithLifecycle()
     val playPauseBusy = player.isLoading || awaitingPartyStart
@@ -2692,7 +2700,6 @@ private fun CielApp(
             onSources = { push(AppRoute.Sources) },
             onListenTogether = { push(AppRoute.ListenTogether) },
             onSpotifyCanvasAuth = { showSpotifyCanvasAuth = true },
-            onAppLanguage = { showAppLanguage = true },
             onEditSignatureApi = { editingSignatureApi = true },
             onEditProxy = { showProxyEditor = true },
             onConfirmBitPerfect = { confirmBitPerfect = it },
@@ -3706,7 +3713,7 @@ private fun CielApp(
                 )
 
                 val swipeDownHidesPlayer by AppSettings.swipeDownHidesPlayer.collectAsStateWithLifecycle()
-                // Stopping and clearing the queue is what takes the mini player away.
+                // Stopping and clearing the queue hides the mini player.
                 val hidePlayerOnSwipe: (() -> Unit)? = if (swipeDownHidesPlayer && !controlsLocked) {
                     { controller?.stop(); controller?.clearMediaItems() }
                 } else null
@@ -5127,13 +5134,6 @@ private fun CielApp(
             )
         }
 
-        if (showAppLanguage) {
-            BackHandler { showAppLanguage = false }
-            AppLanguageDialog(
-                hazeState = hazeState,
-                onDismiss = { showAppLanguage = false },
-            )
-        }
 
         if (showTranslationLanguage) {
             BackHandler { showTranslationLanguage = false }

@@ -58,7 +58,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ScrollState
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatDelegate
 import app.ciel.haze.data.lyrics.translationLanguageName
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -129,7 +128,6 @@ import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import app.ciel.haze.ui.components.PillSegmentedControl
 import app.ciel.haze.ui.components.isGlassSupported
-import app.ciel.haze.ui.components.languageDisplayNameRes
 import app.ciel.haze.ui.components.MessageState
 import app.ciel.haze.ui.components.SearchField
 import app.ciel.haze.ui.components.thumbnailBorder
@@ -182,7 +180,6 @@ fun SettingsScreen(
     onSources: () -> Unit,
     onListenTogether: () -> Unit,
     onSpotifyCanvasAuth: () -> Unit,
-    onAppLanguage: () -> Unit,
     onEditSignatureApi: () -> Unit,
     onEditProxy: () -> Unit = {},
     onConfirmBitPerfect: (BitPerfectMode) -> Unit,
@@ -338,10 +335,7 @@ fun SettingsScreen(
         val reset = {
             AppSettings.resetSettings()
             app.ciel.haze.AppIcon.apply(context, app.ciel.haze.AppIcon.Christmas)
-            val locales = androidx.core.os.LocaleListCompat.getEmptyLocaleList()
-            val changedLanguage = !AppCompatDelegate.getApplicationLocales().isEmpty
-            if (changedLanguage) AppCompatDelegate.setApplicationLocales(locales)
-            else activity.recreate()
+            activity.recreate()
         }
         if (AppSettings.appLock.value || app.ciel.haze.auth.CielAccounts.session.value?.user?.appLockEnabled == true) {
             activity.unlock(resetLockPrompt) { if (it) reset() }
@@ -478,7 +472,7 @@ fun SettingsScreen(
                         onClick = onAccountScrobbling,
                     )
                 }
-                row(stringResource(R.string.connect_to_pc), "desktop", "connection", "computer", "pc") {
+                row(stringResource(R.string.devices_title), "desktop", "connection", "computer", "pc", "tv", "bluetooth", "files", "send") {
                     ConnectSettingsRow(onClick = onConnect)
                 }
                 val listenTogetherTitle = stringResource(R.string.listen_together)
@@ -1817,7 +1811,7 @@ fun SettingsScreen(
                         } else {
                             translationLanguageName(
                                 translationLanguage,
-                                AppCompatDelegate.getApplicationLocales().get(0) ?: LocalLocale.current.platformLocale,
+                                java.util.Locale.ENGLISH,
                             )
                         },
                         trailing = { Chevron() },
@@ -2445,19 +2439,6 @@ fun SettingsScreen(
             }
         }
 
-        if (shows(SettingsCategory.LANGUAGE)) SearchableSettingsGroup(search, header = stringResource(R.string.language)) {
-            val appLanguageTitle = stringResource(R.string.app_language)
-            row(appLanguageTitle, "locale", "translate") {
-                val selectedLanguage = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
-                    ?: LocalLocale.current.platformLocale.toLanguageTag()
-                SettingsRow(
-                    icon = SfIcons.Language,
-                    title = appLanguageTitle,
-                    subtitle = stringResource(languageDisplayNameRes(selectedLanguage)),
-                    onClick = onAppLanguage,
-                )
-            }
-        }
 
         if (shows(SettingsCategory.MISCELLANEOUS)) SearchableSettingsGroup(search) {
             val resetTitle = stringResource(R.string.reset_settings)
@@ -3507,7 +3488,6 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
     NETWORK(R.string.network),
     YOUR_DATA(R.string.your_data),
     MISCELLANEOUS(R.string.miscellaneous),
-    LANGUAGE(R.string.language),
     ;
 
     val icon: ImageVector
@@ -3522,7 +3502,6 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
             NETWORK -> SfIcons.Dns
             YOUR_DATA -> SfIcons.YourData
             MISCELLANEOUS -> SfIcons.Miscellaneous
-            LANGUAGE -> SfIcons.Language
         }
 }
 

@@ -14,10 +14,9 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
 /**
- * Every Compose animation reads its speed from the [MotionDurationScale] in its coroutine
- * context. Giving the window's recomposer one that drops to zero under Reduce motion stills
- * the whole app at once (icons, presses, crossfades, sheets), as Android's own
- * "Remove animations" does, instead of each component checking the setting.
+ * Compose animations take their speed from [MotionDurationScale]. Setting it to zero under Reduce
+ * motion stops every animation at once, like Android's "Remove animations", without each component
+ * checking.
  */
 private class AppMotionScale(private val system: Float) : MotionDurationScale {
     override val scaleFactor: Float get() = if (AppSettings.reduceAnimation.value) 0f else system

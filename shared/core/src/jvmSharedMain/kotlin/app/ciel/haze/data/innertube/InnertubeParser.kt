@@ -240,9 +240,9 @@ object InnertubeParser {
     }
 
     /**
-     * What signed-out Home is padded with: song lists played with "Play all" ("Song mixes", "Trending songs for you")
-     * and editorial playlist rows with no "More" ("Cosy season", "Old School Romance"). Both are the same regional
-     * picks for everyone; Ciel's Quick picks and history shelves take their place.
+     * YouTube's filler on signed-out Home: "Play all" song lists and editorial playlist rows
+     * without "More". Everyone gets the same ones, so Ciel's Quick picks and history shelves
+     * replace them.
      */
     private fun JsonObject.isGuestFiller(): Boolean {
         val more = o("header").o("musicCarouselShelfBasicHeaderRenderer").o("moreContentButton").o("buttonRenderer")

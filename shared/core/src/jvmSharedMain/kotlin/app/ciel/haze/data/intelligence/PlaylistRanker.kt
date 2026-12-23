@@ -115,8 +115,9 @@ object PlaylistRanker {
     }
 
     /**
-     * "Kylie Minogue - Can't Get You Out of My Head" posted by a channel that isn't Kylie Minogue: a fan upload
-     * that credits likes and history to the uploader. It is ranked down, not removed, so it can still fill gaps.
+     * "Kylie Minogue - Can't Get You Out of My Head" posted by another channel is a fan upload,
+     * which would credit likes and history to the uploader. It is ranked lower, not removed, so it
+     * can still fill gaps.
      */
     internal fun isReupload(song: Song): Boolean {
         val named = UPLOAD_TITLE.find(song.title)?.groupValues?.get(1) ?: return false

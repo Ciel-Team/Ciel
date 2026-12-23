@@ -47,18 +47,8 @@ import java.util.Base64
 import java.util.Locale
 
 object Innertube {
-    @Volatile
-    var appLanguage: () -> String? = { null }
-
-    val currentLocaleTag: String
-        get() {
-            val raw = appLanguage()?.ifEmpty { null }
-                ?: Locale.getDefault().toLanguageTag().ifEmpty { "en" }
-            return app.ciel.haze.data.LocaleTags.normalizeAppTag(raw)
-        }
-
-    val currentLanguage: String
-        get() = app.ciel.haze.data.LocaleTags.ytHl(currentLocaleTag)
+    // Ciel is English only, so YouTube is asked for English too.
+    const val currentLanguage = "en"
 
     val currentRegion: String
         get() = app.ciel.haze.data.ContentCountries.primary
@@ -66,8 +56,7 @@ object Innertube {
     private val searchRegion: String?
         get() = currentRegion
 
-    private val acceptLanguageHeader: String
-        get() = app.ciel.haze.data.LocaleTags.acceptLanguage(currentLocaleTag)
+    private const val acceptLanguageHeader = "en-US,en;q=0.9"
 
     private const val MUSIC_BASE = "https://music.youtube.com/youtubei/v1"
     private const val MUSIC_ORIGIN = "https://music.youtube.com"

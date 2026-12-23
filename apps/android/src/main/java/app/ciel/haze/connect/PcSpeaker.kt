@@ -5,22 +5,22 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import app.ciel.haze.data.settings.AppSettings
 import app.ciel.haze.playback.QueueShuffle
 import app.ciel.haze.playback.cast.CastSink
 import app.ciel.haze.playback.cast.RemoteSpeaker
 import app.ciel.haze.playback.toMediaItem
 import app.ciel.haze.playback.toSong
+import app.ciel.haze.ui.player.KaraokeStem
+import kotlin.math.abs
 
 /**
- * The desktop app plays the phone queue and owns the playback clock. * It plays on by itself when this phone sleeps, leaves the network or is
- * switched off — Spotify's behaviour, and the one a listener at a desk
- * expects. When it moves to a track this phone's queue doesn't have (its own
- * AutoPlay, or someone picking a song at the desk), the phone's queue is
- * rebuilt from the desktop's so the notification still tells the truth.
+ * The desktop app plays the phone's queue and keeps the position. It keeps playing if the phone
+ * sleeps, leaves the network or turns off. When it moves to a track the phone's queue does not
+ * have, the queue is rebuilt from the desktop's so the notification stays right.
  *
- * Only YouTube tracks travel: a local file or an addon-only track is not
- * something the desktop can open, so those are left out of the queue sent,
- * and refused with a message when it's the one playing. Main thread.
+ * Only YouTube tracks are sent, since the desktop cannot open local files or add-on-only tracks. A
+ * message is shown if one of those is playing. Main thread.
  */
 internal class PcSpeaker(
     private val localPlayer: () -> ExoPlayer?,
@@ -50,6 +50,7 @@ internal class PcSpeaker(
     /** What the desktop was last told the queue is, the playing track's place marked. */
     private var sentIds: List<String> = emptyList()
     private var localRepeatAt = 0L
+    private var localKaraokeAt = 0L
     private var shuffleMismatchSince = 0L
     private var peerQueue: Queue? = null
 
@@ -92,16 +93,18 @@ internal class PcSpeaker(
         active = true
         val wasPlaying = player.playWhenReady && player.playbackState != Player.STATE_ENDED
         val position = player.currentPosition.coerceAtLeast(0L)
-        // Quiet first, then idle: a paused player keeps buffering whatever it
-        // is moved to, and every move the desktop makes moves it.
+        // Mute, then stop: a paused player keeps loading every track the desktop moves it to.
         player.pause()
         player.stop()
         load(player, position, play = wasPlaying)
+        if (AppSettings.karaokeEnabled.value) sendKaraoke()
         sink?.onRemoteRouteChanged()
         changed()
     }
 
-    /** Hands the music back to the phone at the desktop's place; [resumeHere] plays on here. */
+    /**
+     * Moves playback back to the phone at the desktop's position; [resumeHere] keeps it playing.
+     */
     fun stop(resumeHere: Boolean) {
         if (!active) return
         val peer = peerId
@@ -129,8 +132,8 @@ internal class PcSpeaker(
     /** The desktop left the network: the music stays where it is, and this phone stops being its remote. */
     fun onPeerGone() {
         if (!active) return
-        // It is not told (it can't be), and the phone does not start playing:
-        // the desktop may well still be playing, out of reach.
+        // It is not told (it cannot be), and the phone does not start playing: the desktop may
+        // still be playing, just out of reach.
         peerId = null
         stop(resumeHere = false)
     }
@@ -189,9 +192,10 @@ internal class PcSpeaker(
             player.seekToNextMediaItem()
             return
         }
-        val window = sentWindow()
-        val at = window.indexOf(item.mediaId)
-        if (at >= 0 && !loading) {
+        val at = sentWindow().indexOf(item.mediaId)
+        // A new list is sent whole. Only a move inside the list the desktop has is a jump.
+        val newList = reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
+        if (at >= 0 && !loading && !newList) {
             requestedPositionMs = 0L
             requestedAt = SystemClock.elapsedRealtime()
             control(Control("jump", id = item.mediaId, index = at))
@@ -219,6 +223,27 @@ internal class PcSpeaker(
         control(Control("repeat", repeat = Repeat.fromPlayer(repeatMode)))
     }
 
+    /** Karaoke was switched or its vocals moved here: the desktop follows. */
+    fun onLocalKaraoke() {
+        val s = status ?: return
+        if (!active) return
+        // What was just taken from the desktop is not sent back to it.
+        val same = s.karaoke == AppSettings.karaokeEnabled.value &&
+            abs((s.karaokeLevel ?: 0f) - AppSettings.karaokeMix.value.vocals) < 0.01f
+        if (!same) sendKaraoke()
+    }
+
+    private fun sendKaraoke() {
+        localKaraokeAt = SystemClock.elapsedRealtime()
+        control(
+            Control(
+                "karaoke",
+                karaoke = AppSettings.karaokeEnabled.value,
+                karaokeLevel = AppSettings.karaokeMix.value.vocals,
+            ),
+        )
+    }
+
     override fun onLocalStartedPlaying(player: Player) {
         if (!active) return
         player.pause()
@@ -237,28 +262,23 @@ internal class PcSpeaker(
         if (loading && id != null && id == sentWindow().getOrNull(sentIndex())) loading = false
         if (!loading) wantsPlay = state.playing
         if (!state.active && !loading) {
-            // The desktop stopped being the speaker by itself (its listener
-            // took over there, or sent the music elsewhere).
+            // Someone took over on the desktop, or moved the music elsewhere.
             wantsPlay = false
         }
         val player = localPlayer()
-        // Repeat set at the desk shows here too. Not for a moment after it was
-        // changed here: a report already on its way would still carry the old
-        // mode and switch it straight back.
+        // A repeat change on the desktop shows here, except just after changing it here, or a
+        // report already on its way would switch it back.
         //
-        // Shuffle is never taken from a report. The phone keeps the queue's
-        // own order, which is what turning shuffle off goes back to, so the
-        // desk sends Shuffle here as a Control and the phone's new order
-        // follows as its Queue; a stale flag taken from a report would leave
-        // the queue shuffled with the button off, and the next tap would
-        // shuffle again instead of restoring.
+        // Shuffle is never taken from reports. The phone keeps the original order for turning
+        // shuffle off, so the desktop sends Shuffle as a Control and the phone's new order follows
+        // as a Queue. A stale flag would leave the queue shuffled with the button off.
         val settled = SystemClock.elapsedRealtime() - localRepeatAt > SETTINGS_GRACE_MS
         if (!loading && player != null && settled) {
             val repeat = Repeat.toPlayer(state.repeat)
             if (player.repeatMode != repeat) player.repeatMode = repeat
         }
-        // The desk's button follows the phone's flag; only once they have
-        // disagreed for a while, since a toggle in flight disagrees briefly.
+        // Correct the desktop's button only after a lasting difference; a change in progress
+        // differs briefly.
         val now = SystemClock.elapsedRealtime()
         if (!loading && state.shuffle != QueueShuffle.enabled.value) {
             if (shuffleMismatchSince == 0L) {
@@ -269,6 +289,16 @@ internal class PcSpeaker(
             }
         } else {
             shuffleMismatchSince = 0L
+        }
+        // Karaoke switched on the desktop shows here, where this phone has Karaoke at all.
+        val karaoke = state.karaoke
+        if (karaoke != null && AppSettings.karaokeFeature.value && now - localKaraokeAt > SETTINGS_GRACE_MS) {
+            AppSettings.karaokeEnabled.value = karaoke
+            state.karaokeLevel?.let {
+                if (abs(it - AppSettings.karaokeMix.value.vocals) >= 0.01f) {
+                    AppSettings.setKaraokeLevel(KaraokeStem.Vocals, it)
+                }
+            }
         }
         if (player != null && id != null && !loading && player.currentMediaItem?.mediaId != id) {
             val index = indexOf(player, id)
@@ -284,13 +314,10 @@ internal class PcSpeaker(
         peerQueue = queue
         val player = localPlayer() ?: return
         if (loading || queue.tracks.getOrNull(queue.index) == null) return
-        // The speaker's queue is the one playing: a shuffle or an edit made at
-        // the desk shows in the phone's queue too. What the phone sent last
-        // and got back unchanged is left alone, so the two never ping-pong.
-        // Compared from the playing track on: the desk's history is its own
-        // (what it played before this phone handed over), and the phone's
-        // queue items carry the order turning shuffle off goes back to, so
-        // they are only replaced when the desk really changed what's next.
+        // The playing device's queue wins: a shuffle or edit made on the desktop appears on the
+        // phone. What the phone sent and got back unchanged is ignored, so the two do not bounce.
+        // Only tracks from the playing one onward are compared, since the histories differ and the
+        // phone's items keep the order from before shuffle.
         val current = player.currentMediaItemIndex
         if (current < 0 || player.getMediaItemAt(current).mediaId != queue.tracks[queue.index].id) return
         val theirs = queue.tracks.drop(queue.index + 1).map { it.id }
@@ -302,7 +329,9 @@ internal class PcSpeaker(
         adoptPeerUpcoming(player, current, queue)
     }
 
-    /** An edit made at the desk: its upcoming tracks become the phone's, the playing one and history kept. */
+    /**
+     * A desktop edit: its upcoming tracks replace the phone's; the playing track and history stay.
+     */
     private fun adoptPeerUpcoming(player: ExoPlayer, current: Int, queue: Queue) {
         val items = queue.tracks.drop(queue.index + 1).map { it.toSong().toMediaItem() }
         player.replaceMediaItems(current + 1, player.mediaItemCount, items)
@@ -317,7 +346,7 @@ internal class PcSpeaker(
         }
     }
 
-    /** The desktop is somewhere the phone's queue never went: take its queue as the phone's. */
+    /** The desktop is on a track the phone does not have: take its queue. */
     private fun adoptPeerQueue(player: ExoPlayer) {
         val queue = peerQueue ?: return
         if (queue.tracks.isEmpty()) return
@@ -356,6 +385,10 @@ internal class PcSpeaker(
         val player = localPlayer() ?: return
         val (tracks, index) = window(player)
         if (index < 0) return
+        // Another song at the front is a switch, which onLocalTransition sends. The desktop
+        // ignores a queue for it, and noting it here would make the switch look like a jump.
+        val theirs = if (loading) sentWindow().getOrNull(sentIndex()) else status?.track?.id
+        if (tracks[index].id != theirs) return
         val ids = tracks.map { it.id } + "@$index"
         if (ids == sentIds) return
         sentIds = ids
@@ -401,7 +434,7 @@ internal class PcSpeaker(
     private companion object {
         const val SEEK_GRACE_MS = 1_500L
 
-        /** How long a repeat change made here outranks the desk's reports. */
+        /** How long a repeat change made here wins over the desktop's reports. */
         const val SETTINGS_GRACE_MS = 3_000L
     }
 }

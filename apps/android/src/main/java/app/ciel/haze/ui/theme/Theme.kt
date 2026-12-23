@@ -25,10 +25,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -166,9 +163,6 @@ fun CielTheme(
                 LocalRippleConfiguration provides null,
                 app.ciel.haze.ui.components.LocalAccentFill provides { Modifier.accent() },
                 app.ciel.haze.ui.components.LocalAccentColor provides accentColor(),
-                // Persian keeps the left-to-right layout; each line of Persian text still reads right to left.
-                LocalLayoutDirection provides
-                    if (LocalConfiguration.current.locales[0].language == "fa") LayoutDirection.Ltr else LocalLayoutDirection.current,
                 content = content,
             )
         },

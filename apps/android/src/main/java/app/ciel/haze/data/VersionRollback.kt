@@ -28,9 +28,10 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Installs an older Ciel. Android refuses to install an older copy of an app over a newer one, so Ciel
- * downloads and checks the release, saves it to Downloads, and leaves the uninstall and install to the person.
- * Kept apart from [AppUpdateChecker]'s own download so the update prompt never shows a rollback's progress.
+ * Installs an older Ciel. Android refuses to install an older app over a newer one, so Ciel
+ * downloads and checks the release, saves it to Downloads, and leaves the uninstall and install to
+ * the user. Kept separate from [AppUpdateChecker] so the update prompt never shows a rollback's
+ * progress.
  */
 object VersionRollback {
     data class Release(val version: String, val pageUrl: String, val asset: AppUpdateChecker.UpdateAsset)

@@ -136,8 +136,9 @@ internal fun Modifier.sheetGlass(shape: Shape): Modifier {
     return clip(shape).background(glassPopupColor(), shape).border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
 }
 
-// Material's ModalBottomSheet draws its modifier before sliding the sheet into place, so glass passed as its
-// modifier stays at the top of the screen and clips everything below. Use dragHandle = null and wrap the content in this.
+// Material's ModalBottomSheet applies its modifier before sliding into place, so glass passed as
+// the modifier stays at the top and clips everything below. Set dragHandle = null and wrap the
+// content in this instead.
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun GlassSheetContent(shape: Shape = ModalSheetTopShape, content: @Composable ColumnScope.() -> Unit) {

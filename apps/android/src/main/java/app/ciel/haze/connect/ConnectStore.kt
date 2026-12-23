@@ -19,14 +19,14 @@ data class PairedDevice(
     /** Base64 of [ConnectCrypto.pairingKey]. */
     val key: String,
     val pairedAt: Long,
+    /** Its id in Ciel Link, once the two halves are joined. */
+    val link: String? = null,
 )
 
 /**
- * Who this phone is to the desktop app, and whom it trusts.
- *
- * The keys live in the encrypted store and nowhere else: a pairing key lets
- * whoever holds it drive the player and read the addons' URLs, so a Keystore
- * that can't be used turns Connect off rather than keep them in the clear.
+ * This phone's identity and trusted computers. Keys are kept only in the encrypted store, since
+ * they allow controlling the player and reading add-on addresses. If the Keystore cannot be used,
+ * Connect turns off rather than store them unencrypted.
  */
 internal class ConnectStore private constructor(
     private val plain: SharedPreferences,

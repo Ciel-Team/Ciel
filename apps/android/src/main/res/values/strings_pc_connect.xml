@@ -2,7 +2,7 @@
     <string name="connect_track_not_portable">This track cannot play on %1$s</string>
     <string name="connect_now_playing_here">Playing locally from %1$s</string>
     <string name="connect_pair_title">Pair with %1$s?</string>
-    <string name="connect_pair_body">Confirm that %1$s displays the same code. Paired devices can control playback and copy add-ons.</string>
+    <string name="connect_pair_body">Check %1$s shows the same code. It can control playback and copy add-ons.</string>
     <string name="connect_pair_accept">Confirm pairing</string>
     <string name="connect_pair_decline">Decline</string>
     <string name="connect_playing_on">Playback on %1$s</string>
@@ -27,5 +27,5 @@
     <string name="connect_addon_added">Added %1$s</string>
     <string name="connect_addon_already">%1$s is already here</string>
     <string name="connect_addon_failed">Couldn\'t add %1$s</string>
-    <string name="connect_footer">Works on the same Wi-Fi or Ethernet network, on this phone\'s hotspot, and over USB tethering. A paired PC reconnects by itself, even after a restart or an IP address change.</string>
+    <string name="connect_footer">Works over Wi-Fi, Ethernet, hotspot or USB, and reconnects by itself.</string>
 </resources>

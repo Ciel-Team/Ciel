@@ -54,19 +54,7 @@ private val SPEED_DIAL_TILE_SHAPE = RoundedCornerShape(10.dp)
 
 private val SPEED_DIAL_TILE_MAX = 132.dp
 
-private val SPEED_DIAL_SOURCE_TITLES = listOf(
-    "Speed dial",
-    "Panggilan cepat",
-    "Quay số nhanh",
-    "スピードダイヤル",
-    "스피드 다이얼",
-    "Listen again",
-    "Nghe lại",
-    "もう一度聴く",
-    "Dengarkan lagi",
-    "Putar ulang",
-    "다시 듣기",
-)
+private val SPEED_DIAL_SOURCE_TITLES = listOf("Speed dial", "Listen again")
 
 fun isSpeedDialSource(title: String): Boolean {
     val trimmed = title.trim()

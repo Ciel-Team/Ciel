@@ -4,30 +4,27 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * Ciel Connect: the phone and the desktop app on the same network, one
- * playing and the other its remote. The TypeScript half is
- * `shared/src/connect/protocol.ts` in the desktop application; the two are kept field for field.
+ * Ciel Connect: the phone and the desktop app on the same network, one playing and the other its
+ * remote. The desktop's messages must match these field for field.
  *
- * The phone listens (a WebSocket at [PATH] on [DEFAULT_PORT], or the port it
- * advertises as [SERVICE_TYPE]) and the desktop dials, because the phone has
- * no inbound firewall and a PC on a hotspot or USB tether usually has.
+ * The phone listens (a WebSocket at [PATH] on [DEFAULT_PORT], or the port advertised as
+ * [SERVICE_TYPE]) and the desktop connects, because a PC often has a firewall and the phone does
+ * not.
  *
- * ## Handshake (text frames, in the clear)
- * 1. dialler → [Hello]; listener → [Hello] with [Hello.known].
- * 2. Both hold a key for the other: each sends [Ready], sealed (below).
- * 3. Otherwise the dialler sends [PairOffer] with its public key, the listener
- *    answers [PairOffer] with its own, and both show [ConnectCrypto.pairingCode].
- *    The listener's user accepts, and the listener's sealed [Ready] is what
- *    tells the dialler to keep the key. Declining is an [ConnectError] then a close.
+ * Handshake, in plain text frames:
+ * 1. The desktop sends [Hello]; the phone answers [Hello] with [Hello.known].
+ * 2. If both already have a key, each sends an encrypted [Ready].
+ * 3. Otherwise they swap [PairOffer]s and show [ConnectCrypto.pairingCode]. When the user accepts,
+ * the phone's encrypted [Ready] tells the desktop to keep the key. Declining sends [ConnectError]
+ * and closes.
  *
- * ## Session (binary frames, sealed by [ConnectCrypto.Channel])
- * Whichever device is *playing* publishes [State] and [Queue] as they change.
- * The other mirrors them and sends [Control]s. [Load] hands playback over:
- * the receiver plays the queue it is given and becomes the one publishing.
+ * After that, frames are encrypted (see [ConnectCrypto.Channel]). The playing device sends [State]
+ * and [Queue]; the other shows them and sends [Control]s. [Load] moves playback: the receiver plays
+ * the queue it is given and becomes the sender.
  */
 object ConnectProtocol {
     const val VERSION = 1
-    // Match the Ciel Desktop mDNS service identifier.
+    // The same mDNS service name as the desktop app.
     const val SERVICE_TYPE = "_ciel._tcp"
     const val DEFAULT_PORT = 47231
     const val PATH = "/connect"
@@ -131,6 +128,9 @@ data class State(
      * rate between frames, so its bar keeps step through a mix.
      */
     val rate: Float = 1f,
+    /** Karaoke on or off, and how loud its vocals are (0..1). */
+    val karaoke: Boolean? = null,
+    val karaokeLevel: Float? = null,
 ) : ConnectMessage
 
 @Serializable
@@ -156,7 +156,7 @@ data class Load(
 @Serializable
 @kotlinx.serialization.SerialName("control")
 data class Control(
-    /** play, pause, seek, next, previous, jump, volume, repeat, shuffle, stop. */
+    /** play, pause, seek, next, previous, jump, volume, repeat, shuffle, karaoke, stop. */
     val action: String,
     val positionMs: Long? = null,
     /** jump: the track to move to, by id, as the last [Queue] listed it. */
@@ -171,6 +171,9 @@ data class Control(
     val shuffle: Boolean? = null,
     /** autoplay: AutoPlay on or off; a setting both devices share, sent whenever either changes it. */
     val autoplay: Boolean? = null,
+    /** karaoke: on or off, and the vocals' level. */
+    val karaoke: Boolean? = null,
+    val karaokeLevel: Float? = null,
 ) : ConnectMessage
 
 /** The sender has taken the music back; the receiver stops being the speaker. */
@@ -181,6 +184,11 @@ data class Release(val stop: Boolean = true) : ConnectMessage
 @Serializable
 @kotlinx.serialization.SerialName("device")
 data class DeviceInfo(val name: String) : ConnectMessage
+
+/** Who each side is to Ciel Link, so that pairing once serves both. */
+@Serializable
+@kotlinx.serialization.SerialName("link")
+data class LinkIdentity(val id: String, val name: String, val port: Int) : ConnectMessage
 
 /** Ask for the other side's addons; answered with [Addons]. */
 @Serializable
@@ -215,8 +223,8 @@ data class AddonRelayResponse(val id: String, val status: Int, val body: String,
 data class Favorite(val id: String, val liked: Boolean) : ConnectMessage
 
 /**
- * The computer asking for a track's lyrics, so it needn't look them up as
- * well: the phone answers from its own lookup, finished or in flight.
+ * The computer asking for a track's lyrics. The phone answers from its own search, so only one
+ * device searches.
  */
 @Serializable
 @kotlinx.serialization.SerialName("lyricsRequest")

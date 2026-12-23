@@ -24,9 +24,9 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Home chart shelves from Apple Music's public most-played charts, each entry found on YT Music so it opens and plays
- * like anything else. They replace YouTube's new-releases and trending shelves, which in some regions are mostly
- * low-effort distributor uploads or one region's mass-market videos.
+ * Home chart shelves from Apple Music's most-played charts, each found on YT Music so it plays like
+ * anything else. They replace YouTube's new-releases and trending shelves, which in some regions
+ * are mostly low-effort uploads.
  */
 object AppleCharts {
 
@@ -107,8 +107,8 @@ object AppleCharts {
     }
 
     /**
-     * Artists ranked across the same countries' song charts: an artist scores more the higher and the more often their
-     * songs chart. Keyed by the lead artist so features don't count twice.
+     * Artists ranked across the same countries' charts: more songs, ranked higher, score more.
+     * Keyed by lead artist so features do not count twice.
      */
     fun rankArtists(charts: List<List<Entry>>): List<String> {
         val score = LinkedHashMap<String, Int>()

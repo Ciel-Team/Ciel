@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 
 enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val previewRes: Int? = null) {
-    // The same five as Ciel-PC, in its order. LauncherDefault is the one enabled on install,
-    // so new and existing installs get Christmas with no duplicate icon.
+    // The same five icons as the desktop app, in its order. LauncherDefault is enabled on install,
+    // so everyone gets Christmas without a duplicate icon.
     Christmas("LauncherDefault", R.mipmap.ic_christmas, R.string.app_icon_christmas),
     Ciel("LauncherCiel", R.mipmap.ic_ciel, R.string.app_icon_ciel),
     ChristmasIce("LauncherClassic", R.mipmap.ic_christmas_light, R.string.app_icon_christmas_ice),

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="link_share_files">Share audio files</string>
-    <string name="link_share_files_hint">Send a selected audio file to a paired desktop over LAN, or use Bluetooth. LAN transfers never use the internet relay.</string>
+    <string name="link_share_files">Send and receive audio files</string>
+    <string name="link_share_files_hint">Sent directly, never online. For Bluetooth, pair them in its settings too.</string>
     <string name="link_send_bluetooth">Send by Bluetooth</string>
-    <string name="link_send_lan">Send audio over LAN</string>
+    <string name="link_send_lan">Send audio file</string>
     <string name="link_play_on_desktop">Play current song on desktop</string>
     <string name="link_devices_title">Ciel Connect</string>
     <string name="link_devices_subtitle">Pair with a QR code or a number, then control your other devices</string>
@@ -19,9 +19,22 @@
     <string name="link_address_label">Address, such as 192.168.1.5</string>
     <string name="link_code_label">Code</string>
     <string name="link_pair">Pair</string>
+    <string name="link_invite_title">Link to %1$s?</string>
+    <string name="link_invite_body">They can control each other, share music and copy add-ons. Only link your own.</string>
     <string name="link_pairing">Pairing up…</string>
     <string name="link_previous">Previous</string>
     <string name="link_play_pause">Play/Pause</string>
+    <string name="devices_title">Connected devices</string>
+    <string name="devices_subtitle">Pair a computer or TV to play, control and send music</string>
+    <string name="devices_yours">Your devices</string>
+    <string name="devices_none">No devices paired yet</string>
+    <string name="devices_how_to_pair">On your computer: Settings › Connect to Phone. Scan its code, or press Pair.</string>
+    <string name="devices_add">Add a computer or TV</string>
+    <string name="devices_add_subtitle">Show a code for it, or type the one it shows</string>
+    <string name="devices_sharing">Sharing</string>
+    <string name="link_send_playing">Send the playing song to %1$s</string>
+    <string name="link_only_saved">Only a song saved on this device can be sent.</string>
+    <string name="link_sent">Sent.</string>
     <string name="link_next">Next</string>
     <string name="link_connected_to">Linked with %1$s.</string>
     <string name="link_pair_failed">Pairing didn\'t work.</string>

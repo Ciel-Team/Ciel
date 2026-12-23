@@ -1,8 +1,0 @@
-<resources>
-    <string name="equalizer_curve_description">منحنی صدا. برای تنظیم گرمی یا شفافیت صدا، انتهای چپ یا راست را بکشید. برای تنظیم فرکانس‌های میانی، بخش میانی را بکشید.</string>
-    <string name="equalizer_curve_brighter">افزایش شفافیت صدا</string>
-    <string name="equalizer_curve_warmer">افزایش گرمی صدا</string>
-    <string name="equalizer_curve_higher">افزایش فرکانس‌های میانی</string>
-    <string name="equalizer_curve_lower">کاهش فرکانس‌های میانی</string>
-    <string name="equalizer_curve_reset">بازنشانی صدا</string>
-</resources>

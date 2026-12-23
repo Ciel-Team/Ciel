@@ -62,10 +62,11 @@ object LinkRemote {
         val caller = LinkAuth.verify(method, path, target.substringAfter('?', "").ifEmpty { null }, auth, body) { id ->
             devices.firstOrNull { it.id == id }?.key
         }
-        return if (caller == null) 401 to "unknown" else route(path, body)
+        return devices.firstOrNull { it.id == caller }?.let { route(path, body, it) } ?: (401 to "unknown")
     }
 
-    private fun route(path: String, body: ByteArray): Pair<Int, String> = when (path) {
+    private fun route(path: String, body: ByteArray, from: LinkDevice): Pair<Int, String> = when (path) {
+        "/files/start", "/files/chunk", "/files/finish" -> LinkInbox.handle(path, String(body), from)
         "/hello" -> 200 to JSONObject().put("id", LinkHub.me).put("name", LinkHub.name).put("kind", LinkHub.kind).put("protocol", 2).toString()
         "/now", "/control", "/play", "/queue", "/next" -> {
             val player = controller

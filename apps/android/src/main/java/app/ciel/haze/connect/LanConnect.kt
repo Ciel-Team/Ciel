@@ -27,6 +27,8 @@ import app.ciel.haze.data.lyrics.LyricLine
 import app.ciel.haze.data.lyrics.LyricsRepository
 import app.ciel.haze.data.lyrics.LyricsSource
 import app.ciel.haze.data.settings.AppSettings
+import app.ciel.haze.playback.karaoke.KaraokeDevice
+import app.ciel.haze.ui.player.KaraokeStem
 import app.ciel.haze.data.model.LikeStatus
 import app.ciel.haze.data.model.Song
 import app.ciel.haze.playback.PlaybackService
@@ -55,6 +57,9 @@ import io.ktor.websocket.readText
 import java.security.interfaces.ECPublicKey
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,19 +77,22 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import app.ciel.haze.data.link.LinkBond
+import app.ciel.haze.data.link.LinkDevice
+import app.ciel.haze.data.link.LinkFiles
+import app.ciel.haze.data.link.LinkHub
+import app.ciel.haze.data.link.LinkRemote
+import org.json.JSONObject
 
 /**
- * Ciel Connect on the phone: the desktop app on the same network, as a
- * speaker this phone can send its music to and as a remote that can send its
- * own here. See [ConnectProtocol] for the wire, [PcSpeaker] for the phone
- * driving the desktop.
+ * Ciel Connect on the phone: send music to the desktop app on the same network, or let it control
+ * this phone. See [ConnectProtocol] for the messages and [PcSpeaker] for controlling the desktop.
  *
- * The phone is the side that listens. A WebSocket server runs while the app's
- * process does, advertised over mDNS as [ConnectProtocol.SERVICE_TYPE]; the
- * desktop finds it there, or on its default gateway when this phone *is* the
- * gateway (a hotspot, USB tethering), and dials in.
+ * The phone listens: a WebSocket server runs while the app does, advertised over mDNS as
+ * [ConnectProtocol.SERVICE_TYPE]. The desktop finds it that way, or at its default gateway when the
+ * phone is the gateway (hotspot or USB tethering).
  *
- * Main thread for everything a listener can see; the sockets run on IO.
+ * Everything visible runs on the main thread; sockets run on IO.
  */
 object LanConnect {
     private const val TAG = "CielConnect"
@@ -108,7 +116,7 @@ object LanConnect {
         val queue: Queue? = null,
         val addons: List<ConnectAddon>? = null,
     ) {
-        /** Its playhead now, run on from the last report. */
+        /** Its current position, estimated from the last report. */
         fun positionNow(): Long {
             val s = state ?: return 0L
             if (!s.playing || s.buffering) return s.positionMs
@@ -199,9 +207,57 @@ object LanConnect {
 
     fun forget(id: String) {
         val s = store ?: return
+        val link = s.find(id)?.link
         s.forget(id)
         _paired.value = s.paired()
         sessions[id]?.close("forgotten")
+        link?.let(LinkHub::unpair)
+    }
+
+    // ---- One pairing with Ciel Link ----------------------------------------------
+
+    /** Who this phone is to Connect, for a computer pairing over Link; null where Connect can't keep keys. */
+    fun identity(): JSONObject? = store?.let {
+        JSONObject().put("id", it.deviceId).put("name", _name.value).put("platform", "android").put("form", form())
+    }
+
+    /** A computer that paired over Link is paired here too. */
+    fun rememberLinked(computer: JSONObject, link: String, linkKey: String) {
+        val s = store ?: return
+        val id = computer.optString("id").ifEmpty { return }
+        s.paired().filter { it.link == link && it.id != id }.forEach { s.forget(it.id) }
+        s.remember(
+            PairedDevice(
+                id = id,
+                name = computer.optString("name").ifEmpty { "PC" },
+                platform = computer.optString("platform"),
+                form = computer.optString("form"),
+                key = LinkBond.connectKey(linkKey),
+                pairedAt = System.currentTimeMillis(),
+                link = link,
+            ),
+        )
+        _paired.value = s.paired()
+    }
+
+    /** Link's half is gone: so is this one. */
+    fun forgetLinked(link: String) {
+        _paired.value.firstOrNull { it.link == link }?.let { forget(it.id) }
+    }
+
+    /** A computer paired here said who it is to Link: kept there, and told who this is. */
+    private fun bond(from: String, computer: LinkIdentity, host: String?) {
+        val s = store ?: return
+        val paired = s.find(from)?.takeIf { it.link == null || it.link == computer.id } ?: return
+        s.remember(paired.copy(link = computer.id))
+        _paired.value = s.paired()
+        LinkHub.save(
+            LinkDevice(
+                computer.id, computer.name, LinkBond.linkKey(paired.key), "desktop",
+                host?.takeIf(LinkFiles::localAddress), computer.port, System.currentTimeMillis(),
+            ),
+        )
+        sessions[from]?.send(LinkIdentity(LinkHub.me, LinkHub.name, LinkRemote.start() ?: LinkHub.LINK_PORT))
     }
 
     fun acceptPairing() = decidePairing(true)
@@ -269,11 +325,8 @@ object LanConnect {
 
     /** Ask a desktop for its addons; the answer lands on its [Peer.addons]. */
     /**
-     * A computer's request for lyrics, answered from this phone's own lookup
-     * of the track where there is one (finished, or joined mid-flight) and
-     * from a lookup made now, with this phone's sources, where there isn't —
-     * either way, one device asks the lyrics servers, not two. Its own later
-     * lookup of the same song is then the only repeat, and that is local.
+     * A computer's lyrics request. It is answered from this phone's own search for the song if
+     * there is one, otherwise by searching now, so only one device asks the lyrics servers.
      */
     private suspend fun answerLyrics(from: String, request: LyricsRequest) {
         if (!isPortable(request.id)) return
@@ -335,10 +388,9 @@ object LanConnect {
     )
 
     /**
-     * Tells every connected PC that [videoId] was rated here, so its star
-     * follows without waiting for a refetch. Called by the places that rate
-     * (the player and the notification), never by seeding, so a library load
-     * doesn't flood the link; a rollback after YouTube refuses calls it again.
+     * Tells connected computers that [videoId] was liked or unliked here, so their star updates at
+     * once. Called for real likes only (not while loading the library), and again if YouTube
+     * refuses and it is undone.
      */
     fun announceLike(videoId: String, status: LikeStatus) {
         if (!isPortable(videoId)) return
@@ -350,7 +402,10 @@ object LanConnect {
         sessions[peerId]?.send(AddonsRequest)
     }
 
-    /** The phone's own, for a desktop that asks: addons by URL, and modules (which only the phone runs). */
+    /**
+     * This phone's add-ons, for a desktop that asks: add-ons by URL, and modules (which only the
+     * phone can run).
+     */
     private fun localAddons(): List<ConnectAddon> =
         SourceRegistry.configs.value
             .filter { it.baseUrl.isNotBlank() }
@@ -391,7 +446,8 @@ object LanConnect {
         scope.launch {
             val started = listOf(ConnectProtocol.DEFAULT_PORT, 0).firstNotNullOfOrNull { candidate ->
                 runCatching {
-                    // CIO binds on its own coroutine, where a taken port crashes the app: fail here instead.
+                    // CIO opens the port on its own coroutine, where a busy port would crash the
+                    // app, so fail here instead.
                     java.net.ServerSocket(candidate).close()
                     embeddedServer(CIO, port = candidate, host = "0.0.0.0") {
                         install(WebSockets) {
@@ -490,9 +546,9 @@ object LanConnect {
             ),
         )
 
-        // A paired dialler opens with its sealed Ready, which proves it holds
-        // the key; a new one opens with a PairOffer, and says Ready (sealed)
-        // only after this phone's listener accepted and this side said it first.
+        // A paired computer starts with its encrypted Ready, which proves it has the key. A new one
+        // starts with a PairOffer and sends Ready only after the user accepts and this phone has
+        // sent its own.
         when (val next = ws.incoming.receive()) {
             is Frame.Binary -> {
                 val key = known ?: run {
@@ -502,7 +558,7 @@ object LanConnect {
                 val channel = channelFor(key, clientNonce, serverNonce)
                 val ready = channel.open(next.readBytes())?.let { decode(it.decodeToString()) } as? Ready
                 if (ready == null) {
-                    // The dialler's key isn't ours any more (it forgot us, or we it).
+                    // The computer's key no longer matches: one side forgot the other.
                     ws.sendText(ConnectError("unpaired"))
                     return ws.close(CloseReason(CloseReason.Codes.CANNOT_ACCEPT, "unpaired"))
                 }
@@ -595,7 +651,10 @@ object LanConnect {
             scope.launch { runCatching { ws.close(CloseReason(CloseReason.Codes.NORMAL, reason)) } }
         }
 
-        /** [ready]: the dialler has proven its key already; otherwise its first sealed frame must be [Ready]. */
+        /**
+         * [ready]: the computer already proved its key; otherwise its first encrypted frame must be
+         * [Ready].
+         */
         suspend fun run(ready: Boolean) {
             writer = scope.launch {
                 for (message in outbox) {
@@ -613,8 +672,7 @@ object LanConnect {
                 for (frame in ws.incoming) {
                     if (frame !is Frame.Binary) continue
                     val plain = channel.open(frame.readBytes()) ?: run {
-                        // A key that doesn't open this is a key the dialler no
-                        // longer has: the pairing is gone on its side.
+                        // If our key cannot open this, the computer has dropped the pairing.
                         if (!registered) ws.sendText(ConnectError("unpaired"))
                         return
                     }
@@ -626,7 +684,7 @@ object LanConnect {
                         onMain { addPeer(hello) }
                         continue
                     }
-                    onMain { dispatch(id, message) }
+                    onMain { dispatch(id, message, ws.call.request.local.remoteAddress) }
                 }
             } finally {
                 writer?.cancel()
@@ -655,8 +713,9 @@ object LanConnect {
         _peers.update { list -> list.map { if (it.id == id) change(it) else it } }
     }
 
-    private fun dispatch(from: String, message: ConnectMessage) {
+    private fun dispatch(from: String, message: ConnectMessage, host: String?) {
         when (message) {
+            is LinkIdentity -> bond(from, message, host)
             is State -> {
                 updatePeer(from) { it.copy(state = message, stateAt = android.os.SystemClock.elapsedRealtime()) }
                 speaker?.takeIf { it.peerId == from }?.onState(message)
@@ -686,7 +745,7 @@ object LanConnect {
             is ConnectError -> speaker?.takeIf { it.peerId == from }?.onError(message)
             is Ping -> sessions[from]?.send(Pong(message.at))
             is LyricsRequest -> scope.launch { answerLyrics(from, message) }
-            // The other device already told YouTube; this only repaints.
+            // The other device already told YouTube; only update the screen.
             is Favorite -> if (isPortable(message.id)) {
                 LikeState.set(message.id, if (message.liked) LikeStatus.LIKE else LikeStatus.INDIFFERENT)
             }
@@ -721,10 +780,19 @@ object LanConnect {
             return
         }
         if (control.action == "autoplay") {
-            // Through the service, as the phone's own toggle goes: it adds or
-            // drops the suggested tracks along with the setting.
+            // Go through the service, like the phone's own switch, so suggested tracks are added or
+            // removed too.
             val on = control.autoplay ?: return
             if (AppSettings.autoplay.value != on) withController { it.toggleAutoplay() }
+            return
+        }
+        if (control.action == "karaoke") {
+            control.karaokeLevel?.let { AppSettings.setKaraokeLevel(KaraokeStem.Vocals, it) }
+            control.karaoke?.let {
+                AppSettings.karaokeEnabled.value =
+                    it && AppSettings.karaokeFeature.value && !KaraokeDevice.unsupported.value
+            }
+            publishNow()
             return
         }
         withController { c ->
@@ -796,10 +864,8 @@ object LanConnect {
     }
 
     /**
-     * Anything that moves the playhead other than time passing — a seek, a
-     * track change, an automix or crossfade handing over to the next track
-     * part-way in, a mix position jump — is sent the moment it happens, so the
-     * other device's bar jumps with this one's instead of a tick later.
+     * Position jumps (seek, track change, crossfade or mix) are sent at once, so the other device's
+     * bar moves with this one.
      */
     private val playerEvents = object : Player.Listener {
         override fun onPositionDiscontinuity(
@@ -839,10 +905,20 @@ object LanConnect {
                 delay(PUBLISH_TICK_MS)
             }
         }
+        karaokeWatch?.cancel()
+        karaokeWatch = scope.launch(Dispatchers.Main) {
+            combine(AppSettings.karaokeEnabled, AppSettings.karaokeMix) { on, mix -> on to mix.vocals }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    speaker?.onLocalKaraoke()
+                    publishNow()
+                }
+        }
         autoplayWatch?.cancel()
         autoplayWatch = scope.launch(Dispatchers.Main) {
-            // Changed here (the player, the notification, a setting): the
-            // computer follows. The first value is where things stand, not a change.
+            // A change made here is sent to the computer. The first value is the current state, not
+            // a change.
             var first = true
             AppSettings.autoplay.collect { on ->
                 if (first) {
@@ -855,12 +931,15 @@ object LanConnect {
     }
 
     private var autoplayWatch: Job? = null
+    private var karaokeWatch: Job? = null
 
     private fun stopPublishing() {
         publisher?.cancel()
         publisher = null
         autoplayWatch?.cancel()
         autoplayWatch = null
+        karaokeWatch?.cancel()
+        karaokeWatch = null
         if (speaker?.active != true) {
             controller?.removeListener(playerEvents)
             controller?.release()
@@ -888,6 +967,8 @@ object LanConnect {
             repeat = Repeat.fromPlayer(c.repeatMode),
             shuffle = QueueShuffle.enabled.value,
             rate = c.playbackParameters.speed,
+            karaoke = AppSettings.karaokeEnabled.value,
+            karaokeLevel = AppSettings.karaokeMix.value.vocals,
         )
         val previous = lastSent
         val expected = previous?.let {

@@ -18,18 +18,14 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * The cryptography of Ciel Connect, byte for byte what the desktop app's
- * `desktop/src/connect/crypto.ts` (the desktop application) does: change one and the other
- * together, and keep `ConnectCryptoTest`'s vector passing on both.
+ * Ciel Connect's encryption, byte for byte the same as the desktop app's. Change both together and
+ * keep `ConnectCryptoTest`'s vector passing.
  *
- * - **Pairing** is an ephemeral P-256 ECDH. Both screens show a six-digit
- *   code taken from the shared secret and everything both sides said, so a
- *   device in the middle shows different codes and the listener says no.
- * - **The pairing key** comes out of the same secret and is kept by both.
- * - **Each connection** derives two AES-256-GCM keys from the pairing key and
- *   both hellos' nonces, one per direction, so a recorded session can't be
- *   replayed into a new one. A frame is an 8-byte counter and the sealed JSON;
- *   the counter is the nonce's tail and only ever goes up.
+ * - Pairing is a P-256 key exchange. Both screens show a six-digit code from the shared secret, so
+ * a device in the middle would show different codes.
+ * - Each connection makes one AES-256-GCM key per direction, so a recorded session cannot be
+ * replayed.
+ * - A frame is an 8-byte counter and the encrypted JSON. The counter only goes up.
  */
 object ConnectCrypto {
 
@@ -66,7 +62,7 @@ object ConnectCrypto {
         return KeyFactory.getInstance("EC").generatePublic(ECPublicKeySpec(point, like.params)) as ECPublicKey
     }
 
-    /** The shared X coordinate, 32 bytes — what Node's `ECDH.computeSecret` answers. */
+    /** The shared X coordinate (32 bytes), as Node's `ECDH.computeSecret` returns it. */
     fun agree(own: KeyPair, peer: ECPublicKey): ByteArray =
         KeyAgreement.getInstance("ECDH").run {
             init(own.private)

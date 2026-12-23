@@ -23,5 +23,5 @@ object ContentCountries {
     val effective: List<String> get() = selected.value.ifEmpty { listOf(deviceCountry) }
     val primary: String get() = effective.first()
     fun available(): Set<String> = valid
-    fun name(code: String): String = Locale("", code).getDisplayCountry(Locale.getDefault()).ifBlank { code }
+    fun name(code: String): String = Locale("", code).getDisplayCountry(Locale.ENGLISH).ifBlank { code }
 }

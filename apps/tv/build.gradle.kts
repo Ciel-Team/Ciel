@@ -45,6 +45,7 @@ android {
     ndkVersion = "30.0.16248370"
 
     androidResources {
+        localeFilters += "en"
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.onnx"
     }
 
