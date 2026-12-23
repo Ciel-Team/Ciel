@@ -5,8 +5,16 @@ package app.ciel.haze.ui.screens
 
 import app.ciel.haze.ui.components.AppleButton
 import app.ciel.haze.ui.components.IosTextField
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,17 +79,25 @@ fun ConnectedDevicesDialog(onDismiss: () -> Unit) {
         text = {
             Column(
                 Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(stringResource(R.string.link_scan_hint), style = MaterialTheme.typography.bodyMedium)
                 val current = pairing
                 if (current != null) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { QrCode(content = current.link, size = 190.dp) }
-                    Text(current.code, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.fillMaxWidth())
-                    Text(
-                        "${current.host ?: stringResource(R.string.link_no_address)}:${current.port}",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        QrCode(content = current.link, size = 190.dp)
+                        Text(
+                            current.code,
+                            style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = 6.sp),
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(top = 12.dp),
+                        )
+                        Text(
+                            "${current.host ?: stringResource(R.string.link_no_address)}:${current.port}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 } else {
                     Text(stringResource(R.string.link_no_network), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -91,11 +107,12 @@ fun ConnectedDevicesDialog(onDismiss: () -> Unit) {
                 }
                 unpaired.forEach { device ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
                             Text(device.name, style = MaterialTheme.typography.bodyLarge)
                             Text(
                                 stringResource(R.string.link_nearby_hint, device.kind.replaceFirstChar { it.uppercase() }),
                                 style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         AppleButton(stringResource(R.string.link_use), { address = "${device.host}:${device.port}" }, prominent = false)
@@ -104,7 +121,9 @@ fun ConnectedDevicesDialog(onDismiss: () -> Unit) {
                 Text(stringResource(R.string.link_pair_by_address), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
                 IosTextField(address, { address = it.trim() }, label = { Text(stringResource(R.string.link_address_label)) }, singleLine = true)
                 IosTextField(code, { code = it.filter(Char::isDigit).take(6) }, label = { Text(stringResource(R.string.link_code_label)) }, singleLine = true)
-                note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                AnimatedVisibility(note != null, enter = Reveal, exit = Conceal) {
+                    Text(note.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 val failed = stringResource(R.string.link_pair_failed)
                 AppleButton(
                     stringResource(if (busy) R.string.link_pairing else R.string.link_pair),
@@ -129,3 +148,7 @@ fun ConnectedDevicesDialog(onDismiss: () -> Unit) {
         },
     )
 }
+
+/** The status line eases in and out instead of popping. */
+private val Reveal = fadeIn(tween(220, easing = FastOutSlowInEasing)) + expandVertically(tween(220, easing = FastOutSlowInEasing))
+private val Conceal = fadeOut(tween(180, easing = FastOutSlowInEasing)) + shrinkVertically(tween(180, easing = FastOutSlowInEasing))

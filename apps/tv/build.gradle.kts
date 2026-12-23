@@ -49,6 +49,11 @@ android {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.onnx"
     }
 
+    lint {
+        // Only some screens are translated; the rest falls back to English on purpose.
+        disable += "MissingTranslation"
+    }
+
     defaultConfig {
         applicationId = "app.ciel.haze.tv"
         minSdk = 26

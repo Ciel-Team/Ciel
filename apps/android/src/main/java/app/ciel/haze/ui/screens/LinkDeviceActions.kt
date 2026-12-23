@@ -34,6 +34,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,7 +83,7 @@ internal fun LinkDeviceActions(device: LinkDevice, sendFiles: Boolean, relay: Bo
     val pickAndSend = rememberAudioPicker { uri ->
         scope.launch {
             busy = true
-            LanConnect.toast(LinkFiles.send(context, device, uri).fold({ "Audio file sent." }, { it.message ?: "Transfer failed." }))
+            LanConnect.toast(LinkFiles.send(context, device, uri).fold({ resources.getString(R.string.link_file_sent) }, { it.message ?: resources.getString(R.string.link_file_failed) }))
             busy = false
         }
     }
@@ -90,14 +93,15 @@ internal fun LinkDeviceActions(device: LinkDevice, sendFiles: Boolean, relay: Bo
     fun control(action: String) {
         scope.launch {
             LinkRemote.call(device, "POST", "/control", JSONObject().put("action", action))
-                .onFailure { LanConnect.toast(it.message ?: "Could not reach it.") }
+                .onFailure { LanConnect.toast(it.message ?: resources.getString(R.string.link_unreachable)) }
         }
     }
     Column(
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (reachable) {
+        // Transport keys keep previous-left, next-right in right-to-left languages too.
+        if (reachable) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
