@@ -216,12 +216,14 @@ private fun SharingSettings(relay: Boolean, onRelay: (Boolean) -> Unit, sendFile
         SettingsRow(
             icon = SfIcons.Wifi,
             title = stringResource(R.string.link_relay),
+            subtitle = stringResource(R.string.link_relay_hint),
             trailing = { IosSwitch(checked = relay, onCheckedChange = onRelay) },
         )
         RowDivider()
         SettingsRow(
             icon = SfIcons.Link,
             title = stringResource(R.string.link_share_library),
+            subtitle = stringResource(R.string.link_share_library_hint),
             trailing = { IosSwitch(checked = sharing, onCheckedChange = { sharing = it; LibrarySync.sharing = it }) },
         )
         RowDivider()
