@@ -56,7 +56,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.ciel.haze.ui.components.ExplicitBadge
+import app.ciel.haze.ui.components.titleBadges
 import app.ciel.haze.ui.components.menuAnchor
 import app.ciel.haze.ui.haptics.Haptic
 import app.ciel.haze.ui.icons.CielIcons
@@ -364,11 +364,7 @@ internal fun LandscapeCredits(
                     style = MaterialTheme.typography.titleLarge,
                     color = Color.White,
                     onOverflowChange = { titleOverflowing = it },
-                    leading = if (song.isExplicit == true) {
-                        { ExplicitBadge(artistColor) }
-                    } else {
-                        null
-                    },
+                    leading = titleBadges(song, artistColor),
                     modifier = Modifier.opensPage(song.albumId, onOpenAlbum),
                 )
                 if (ending != null) {

@@ -86,15 +86,7 @@ fun ReplayStories(
     onShare: (ReplayStoryPage) -> Unit,
     paused: Boolean = false,
 ) {
-    val pages = remember(summary) {
-        ReplayStoryPage.ordered.filter { page ->
-            when (page) {
-                ReplayStoryPage.ALBUMS -> summary.albums.isNotEmpty()
-                ReplayStoryPage.GENRES -> summary.genres.isNotEmpty()
-                else -> true
-            }
-        }
-    }
+    val pages = remember(summary) { summary.storyPages() }
     val pagerState = rememberPagerState(
         initialPage = pages.indexOf(start).coerceAtLeast(0),
         pageCount = { pages.size },
@@ -276,9 +268,9 @@ private fun StoryChrome(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = if (label.length == 4 && label.all { it.isDigit() }) {
-                    "Replay ${label.takeLast(2)}"
+                    "Wrapped ${label.takeLast(2)}"
                 } else {
-                    "Replay · $label"
+                    "Wrapped · $label"
                 },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.W700,

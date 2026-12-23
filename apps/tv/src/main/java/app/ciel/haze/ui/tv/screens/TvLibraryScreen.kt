@@ -53,7 +53,7 @@ private sealed class LibraryCategory(val key: String, val title: String) {
     data object RecentlyPlayed : LibraryCategory("recent", "Recently Played")
     data object Liked : LibraryCategory("liked", "Liked Songs")
     data object Songs : LibraryCategory("songs", "Songs")
-    data object Replay : LibraryCategory("replay", "Replay")
+    data object Replay : LibraryCategory("replay", "Wrapped")
     class Collection(val shelf: HomeShelf) : LibraryCategory("shelf:${shelf.title}", shelf.title)
 }
 

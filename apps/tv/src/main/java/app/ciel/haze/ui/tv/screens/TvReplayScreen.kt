@@ -52,7 +52,7 @@ fun TvReplayScreen(controller: MediaController?, onNavigateToDetail: TvOpenDetai
                 }
             }
         }
-        if (summary == null || state.loading) item { Text("Loading Replay…", color = TvGlass.TextSecondary) }
+        if (summary == null || state.loading) item { Text("Loading Wrapped…", color = TvGlass.TextSecondary) }
         else if (summary.isEmpty) item {
             Text(stringResource(R.string.replay_empty_description), color = TvGlass.TextSecondary)
         } else {

@@ -1,6 +1,17 @@
 package app.ciel.haze.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import app.ciel.haze.data.ai.AiMusic
+import app.ciel.haze.sharedui.resources.Res
+import app.ciel.haze.sharedui.resources.ai_badge
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -71,6 +82,51 @@ fun ExplicitSongTitle(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
+        }
+        if (isMarkedAi(song)) AiBadge(color, Modifier.padding(start = 6.dp))
+    }
+}
+
+@Composable
+private fun isMarkedAi(song: Song): Boolean {
+    // Read so the badge appears as soon as a song has been listened to.
+    AiMusic.marks.collectAsState().value
+    return AiMusic.marked(song.videoId, song.title, song.artist)
+}
+
+/** "AI" beside a song that is, or sounds, made by AI. [textColor] is the title's, to stay
+ *  readable on dark and light alike. */
+@Composable
+fun AiBadge(textColor: Color, modifier: Modifier = Modifier) {
+    val amber = if (textColor.luminance() > 0.5f) Color(0xFFF2D39A) else Color(0xFF8A6414)
+    val description = stringResource(Res.string.ai_badge)
+    Text(
+        text = "AI",
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontSize = 9.sp,
+            lineHeight = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.sp,
+        ),
+        color = amber,
+        modifier = modifier
+            .background(Color(0x40D9A441), RoundedCornerShape(3.dp))
+            .padding(horizontal = 4.dp)
+            .semantics { contentDescription = description },
+    )
+}
+
+/** What goes before the playing song's title: explicit, and AI. Null when it has neither. */
+@Composable
+fun titleBadges(song: Song, color: Color): (@Composable () -> Unit)? {
+    val ai = isMarkedAi(song)
+    val explicit = song.isExplicit == true
+    if (!ai && !explicit) return null
+    return {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (explicit) ExplicitBadge(color)
+            // The player is always dark, whatever the theme.
+            if (ai) AiBadge(Color.White, Modifier.padding(start = if (explicit) 4.dp else 0.dp))
         }
     }
 }

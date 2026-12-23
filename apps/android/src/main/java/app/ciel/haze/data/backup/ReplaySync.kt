@@ -311,7 +311,7 @@ object ReplaySync {
         )
         adopted to Backup.Summary(
             months = combined.size,
-            settings = manifest.settings.size,
+            settings = manifest.settings.keys.count { !it.startsWith("desktop.") },
             from = manifest.versionName,
             at = manifest.updatedAt.toString(),
         )

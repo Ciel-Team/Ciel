@@ -90,7 +90,7 @@ object Backup {
         }
         Summary(
             months = file.listening.size,
-            settings = file.settings.size,
+            settings = file.settings.keys.count { !it.startsWith("desktop.") },
             from = file.versionName,
             at = file.exportedAt,
         )

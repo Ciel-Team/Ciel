@@ -13,6 +13,11 @@ object AiMusicStore {
     private const val KEY_HIDE = "hide_ai_music"
     private const val KEY_REPORTED = "reported"
     private const val KEY_LABELED = "labeled"
+    private const val KEY_MARK = "mark_ai_music"
+    private const val KEY_HEARD_AI = "heard_ai"
+    private const val KEY_HEARD_OK = "heard_not_ai"
+    // Past this many, some are forgotten and simply listened to again.
+    private const val MOST_HEARD = 5000
     private const val KEY_ARTISTS = "blocked_artists"
     private const val KEY_HIDE_LONG = "hide_long_songs"
 
@@ -27,6 +32,9 @@ object AiMusicStore {
     val reported = _reported.asStateFlow()
     private val _revision = MutableStateFlow(0)
     val revision = _revision.asStateFlow()
+    private val _mark = MutableStateFlow(true)
+    val mark = _mark.asStateFlow()
+    private var heardOk: Set<String> = emptySet()
 
     fun init(context: Context) {
         val p = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -39,6 +47,32 @@ object AiMusicStore {
         AiMusic.reported = _reported.value
         AiMusic.labeled = p.getStringSet(KEY_LABELED, emptySet()).orEmpty().toSet()
         AiMusic.blockedArtists = p.getStringSet(KEY_ARTISTS, emptySet()).orEmpty().toSet()
+        _mark.value = p.getBoolean(KEY_MARK, true)
+        AiMusic.mark = _mark.value
+        AiMusic.heard = p.getStringSet(KEY_HEARD_AI, emptySet()).orEmpty().toSet()
+        heardOk = p.getStringSet(KEY_HEARD_OK, emptySet()).orEmpty().toSet()
+    }
+
+    fun setMark(value: Boolean) {
+        _mark.value = value
+        AiMusic.mark = value
+        prefs?.edit()?.putBoolean(KEY_MARK, value)?.apply()
+        AiMusic.marks.value++
+    }
+
+    /** Whether it is worth finding out if a song is AI. */
+    fun wanted() = _mark.value || _hideAll.value
+
+    fun wasHeard(videoId: String) = videoId in AiMusic.heard || videoId in heardOk
+
+    fun recordHeard(videoId: String, ai: Boolean) {
+        val kept = ((if (ai) AiMusic.heard else heardOk) + videoId).toList().takeLast(MOST_HEARD).toSet()
+        if (ai) AiMusic.heard = kept else heardOk = kept
+        prefs?.edit()?.putStringSet(if (ai) KEY_HEARD_AI else KEY_HEARD_OK, kept)?.apply()
+        if (ai) {
+            AiMusic.marks.value++
+            _revision.value++
+        }
     }
 
     fun setHideAll(value: Boolean) {
@@ -67,6 +101,7 @@ object AiMusicStore {
         AiMusic.blockedArtists = artists
         prefs?.edit()?.putStringSet(KEY_REPORTED, ids)?.putStringSet(KEY_ARTISTS, artists)?.apply()
         _revision.value++
+        AiMusic.marks.value++
     }
 
     suspend fun youtubeLabelsAi(videoId: String): Boolean {
@@ -79,6 +114,7 @@ object AiMusicStore {
             val ids = AiMusic.labeled + videoId
             AiMusic.labeled = ids
             prefs?.edit()?.putStringSet(KEY_LABELED, ids)?.apply()
+            AiMusic.marks.value++
         }
         return labeled
     }

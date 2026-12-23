@@ -234,6 +234,10 @@ dependencies {
         isTransitive = false
     }
     implementation("androidx.palette:palette-ktx:1.1.0")
+    // Android reads GIFs but cannot write one. Only Glide's encoder is used, not Glide.
+    implementation("com.github.bumptech.glide:gifencoder-integration:5.0.10") {
+        isTransitive = false
+    }
 
     implementation("dev.chrisbanes.haze:haze:2.2.0")
     implementation("dev.chrisbanes.haze:haze-blur:2.2.0")

@@ -146,7 +146,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
-import app.ciel.haze.ui.components.ExplicitBadge
+import app.ciel.haze.ui.components.titleBadges
 import app.ciel.haze.ui.components.VideoThumbnails
 import app.ciel.haze.ui.components.menuAnchor
 import app.ciel.haze.ui.theme.HideStatusBar
@@ -2745,11 +2745,7 @@ fun NowPlayingScreen(
                                             ),
                                             color = Color.White,
                                             enabled = scrolling,
-                                            leading = if (song.isExplicit == true) {
-                                                { ExplicitBadge(color = artistColor) }
-                                            } else {
-                                                null
-                                            },
+                                            leading = titleBadges(song, artistColor),
                                             onOverflowChange = { titleOverflowing = it },
                                             modifier = Modifier.opensPage(song.albumId, onOpenAlbum),
                                         )

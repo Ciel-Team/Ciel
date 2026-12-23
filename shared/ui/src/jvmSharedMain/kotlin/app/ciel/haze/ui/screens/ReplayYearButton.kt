@@ -58,7 +58,7 @@ class ReplayYearBadge(
 @Composable
 fun ReplayYearButton(badge: ReplayYearBadge, height: Dp, modifier: Modifier = Modifier) {
     val reduceMotion by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val glyphs = remember(badge.year) { "REPLAY'" + (badge.year % 100).toString().padStart(2, '0') }
+    val glyphs = remember(badge.year) { "WRAPPED'" + (badge.year % 100).toString().padStart(2, '0') }
 
     val rollIn = remember { Animatable(0f) }
     val rollOut = remember { Animatable(0f) }
