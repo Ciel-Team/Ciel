@@ -9,7 +9,7 @@ import java.util.UUID
 object AndroidPresence {
 
     fun install(app: Application) {
-        val presence = Presence(PresencePlatform.Android, UUID.randomUUID().toString(), enabled = false)
+        val presence = Presence(PresencePlatform.Android, UUID.randomUUID().toString())
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) = presence.setOpen(true)
             override fun onStop(owner: LifecycleOwner) = presence.setOpen(false)
