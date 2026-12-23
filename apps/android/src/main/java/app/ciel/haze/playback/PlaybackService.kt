@@ -968,6 +968,7 @@ class PlaybackService : MediaLibraryService() {
             }
             if (isPlaying) registerCurrentPlay()
             if (isPlaying) prefetchAround(exoPlayer) else cancelPrefetch()
+            if (isPlaying) exoPlayer.currentMediaItem?.let(::listenForAi)
             if (isPlaying) lookForBetterCopy(exoPlayer)
             savePlaybackState(exoPlayer)
             publishWidgetState()
@@ -1031,6 +1032,7 @@ class PlaybackService : MediaLibraryService() {
             invalidateQueueUndo()
             val exoPlayer = player ?: return
             mediaItem?.let(::skipIfYouTubeLabelsAi)
+            mediaItem?.let(::listenForAi)
             updateLyricSubtitle()
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED &&
                 mediaItem?.mediaId != null &&
@@ -3340,14 +3342,39 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private fun skipIfYouTubeLabelsAi(item: MediaItem) {
-        if (!app.ciel.haze.data.ai.AiMusicStore.hideAll.value) return
+        if (!app.ciel.haze.data.ai.AiMusicStore.wanted()) return
         val videoId = item.mediaId.takeIf(app.ciel.haze.data.ai.AiMusic::isYouTubeId) ?: return
         scope.launch {
-            if (!app.ciel.haze.data.ai.AiMusicStore.youtubeLabelsAi(videoId)) return@launch
-            val exoPlayer = player ?: return@launch
-            val now = exoPlayer.currentMediaItem ?: return@launch
-            if (now.mediaId == videoId && now.fromAutoplay && exoPlayer.hasNextMediaItem()) exoPlayer.seekToNextMediaItem()
+            if (app.ciel.haze.data.ai.AiMusicStore.youtubeLabelsAi(videoId)) skipSuggestedAi(videoId)
         }
+    }
+
+    private var listening: Pair<String, Job>? = null
+
+    /** Marks the song playing if it sounds made by AI. */
+    private fun listenForAi(item: MediaItem) {
+        val ai = app.ciel.haze.data.ai.AiMusicStore
+        val videoId = item.mediaId
+        val uri = item.localConfiguration?.uri ?: return
+        if (listening?.let { it.first == videoId && it.second.isActive } == true) return
+        listening?.second?.cancel()
+        if (!ai.wanted() || ai.wasHeard(videoId)) return
+        listening = videoId to scope.launch {
+            // A song skipped straight past isn't worth reading.
+            delay(10_000)
+            val now = player ?: return@launch
+            if (!now.isPlaying || now.currentMediaItem?.mediaId != videoId) return@launch
+            val said = app.ciel.haze.data.ai.AiSound.listen(this@PlaybackService, uri) ?: return@launch
+            ai.recordHeard(videoId, said)
+            if (said) skipSuggestedAi(videoId)
+        }
+    }
+
+    private fun skipSuggestedAi(videoId: String) {
+        if (!app.ciel.haze.data.ai.AiMusicStore.hideAll.value) return
+        val exoPlayer = player ?: return
+        val now = exoPlayer.currentMediaItem ?: return
+        if (now.mediaId == videoId && now.fromAutoplay && exoPlayer.hasNextMediaItem()) exoPlayer.seekToNextMediaItem()
     }
 
     private fun loadAutoplayForCurrentTrack() {
@@ -6246,13 +6273,6 @@ class PlaybackService : MediaLibraryService() {
         scope.launch {
             combine<Any, List<Any>>(
                 AppSettings.discordUseDetails,
-                AppSettings.discordStatus,
-                AppSettings.discordActivityType,
-                AppSettings.discordActivityName,
-                AppSettings.discordButton1Text,
-                AppSettings.discordButton1Visible,
-                AppSettings.discordButton2Text,
-                AppSettings.discordButton2Visible,
                 AppSettings.playbackSpeed,
             ) { it.toList() }
                 .distinctUntilChanged()
@@ -6308,13 +6328,6 @@ class PlaybackService : MediaLibraryService() {
                 durationMillis = durationMs,
                 playbackSpeed = speed,
                 useDetails = AppSettings.discordUseDetails.value,
-                status = AppSettings.discordStatus.value,
-                button1Text = AppSettings.discordButton1Text.value,
-                button1Visible = AppSettings.discordButton1Visible.value,
-                button2Text = AppSettings.discordButton2Text.value,
-                button2Visible = AppSettings.discordButton2Visible.value,
-                activityType = AppSettings.discordActivityType.value,
-                activityName = AppSettings.discordActivityName.value,
                 audioQuality = audioQuality,
             ).onFailure {
                 TrackLog.d("Ciel", "Discord presence failed: ${it.message}", about = song.videoId)

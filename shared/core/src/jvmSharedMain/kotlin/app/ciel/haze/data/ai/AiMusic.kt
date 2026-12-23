@@ -5,6 +5,7 @@ import app.ciel.haze.data.model.HomeShelf
 import app.ciel.haze.data.model.SearchResult
 import app.ciel.haze.data.model.ShelfItem
 import app.ciel.haze.data.model.Song
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -23,6 +24,12 @@ object AiMusic {
     @Volatile var hideAll: Boolean = false
     @Volatile var reported: Set<String> = emptySet()
     @Volatile var labeled: Set<String> = emptySet()
+    /** Songs that sounded made by AI when listened to. */
+    @Volatile var heard: Set<String> = emptySet()
+    /** Whether songs get the "AI" badge. */
+    @Volatile var mark: Boolean = true
+    /** Goes up when what is marked changes, so badges redraw. */
+    val marks = MutableStateFlow(0)
     @Volatile var blockedArtists: Set<String> = emptySet()
 
     private val NAME_SPLIT = Regex("""\s*(?:•|·|,|&|\bfeat\.?|\bft\.?)\s*""", RegexOption.IGNORE_CASE)
@@ -46,8 +53,12 @@ object AiMusic {
     fun hides(videoId: String?, vararg texts: String?): Boolean {
         if (videoId != null && videoId in reported) return true
         if (!hideAll) return false
-        return (videoId != null && videoId in labeled) || nameSaysAi(*texts)
+        return (videoId != null && (videoId in labeled || videoId in heard)) || nameSaysAi(*texts)
     }
+
+    /** Whether a song gets the "AI" badge. */
+    fun marked(videoId: String, title: String, artist: String): Boolean =
+        mark && (videoId in reported || videoId in labeled || videoId in heard || nameSaysAi(title, artist))
 
     fun hides(song: Song): Boolean =
         LongSongs.hides(song) || artistKeys(song).any { it in blockedArtists } || hides(song.videoId, song.title, song.artist, song.albumName)

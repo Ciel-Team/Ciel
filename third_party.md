@@ -59,8 +59,6 @@ BitChord's own current [third-party native-code index](https://github.com/kushag
 The current tree contains these assets without corresponding license/provenance files in Ciel:
 
 - Apple **SF Pro Display**: `apps/android/src/main/res/font/sf_pro_display_*.otf`. Upstream information: [Apple Fonts](https://developer.apple.com/fonts/). No font license was found in the current Ciel tree. Confirm that the applicable Apple font license permits the intended Android/app redistribution before shipping these files.
-- **Google Sans**: `apps/tv/src/main/res/font/google_sans_*.ttf`. No source URL or license text was found in the current Ciel tree. Confirm the exact font package and redistribution permission.
-- **Minecraft** font files: `apps/tv/src/main/res/font/minecraft*.otf`. No source URL, copyright owner or license text was found in the current Ciel tree. Confirm provenance and redistribution rights.
 - **Spotify logo**: `shared/ui/src/commonMain/composeResources/drawable/spotify_logo.webp`. The asset's source and permission are not documented in Ciel. Spotify names and marks are trademarks of Spotify AB; consult [Spotify's brand guidelines](https://developer.spotify.com/documentation/design). A brand guideline is not itself a license for an unverified image file.
 
 Do not infer a font or logo license from the fact that a similar file also appears in BitChord. These items should remain flagged until the exact source and permitted use are documented.
@@ -84,7 +82,6 @@ The Signalsmith upstream/version table in BitChord's current repository records 
 | Component / asset | Upstream | Ciel location | License / provenance |
 |---|---|---|---|
 | ONNX Runtime | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) · [Android Maven artifact](https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/) | Active dependency is the locally rebuilt `apps/android/libs/onnxruntime-android-1.32.0-automix.aar`; JVM compile-only dependency is 1.32.0. The build script pins upstream tag/commit. | ONNX Runtime is MIT. Ciel rebuilds a reduced native runtime while retaining the official Java API/JNI library; document the build recipe and preserve upstream notices. |
-| Legacy ONNX Runtime AAR | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | `apps/android/libs/onnxruntime-android-1.28.0-automix.aar` | The file exists in the tree but is not referenced by the current Android/TV Gradle dependency declarations. Confirm whether it is still needed; if retained in releases, it still needs its notices. |
 | Beat This! beat/downbeat model | [CPJKU/beat_this](https://github.com/CPJKU/beat_this) | `apps/android/src/main/assets/beat_this_final0_q8.onnx` | MIT. Ciel's BeatTracker source identifies Beat This! and states that both code and trained weights are MIT. The exact export/checkpoint identifier and source checksum are not recorded alongside the ONNX file; record them when known. |
 | Open-Unmix vocals model | [sigsep/open-unmix-pytorch](https://github.com/sigsep/open-unmix-pytorch) | `apps/android/src/main/assets/vocals_umxhq_int8.onnx` | MIT. Ciel's VocalTracker source identifies the Open-Unmix vocals target and states that the weights' MIT license was checked against the Zenodo deposit. Add the exact model DOI/deposit and checksum to the model metadata when available. |
 
@@ -144,8 +141,6 @@ The current build resolves artifacts from Google Maven, Maven Central, Gradle Pl
 |---|---|---|
 | Vazirmatn Regular | `shared/ui/src/commonMain/composeResources/font/vazirmatn_regular.ttf` | [Vazirmatn project](https://github.com/rastikerdar/vazirmatn); SIL Open Font License 1.1. Copyright © 2015 The Vazirmatn Project Authors. The current Ciel tree does not include the OFL text; add a copy to the project's distributed notices before shipping. BitChord's current repository has a copy at [licenses/Vazirmatn-OFL.txt](https://github.com/kushagrasinghx/BitChord/blob/main/licenses/Vazirmatn-OFL.txt). |
 | SF Pro Display | `apps/android/src/main/res/font/sf_pro_display_*.otf` | [Apple Fonts](https://developer.apple.com/fonts/); no license copy/provenance found in Ciel. See special-care warning above. |
-| Google Sans | `apps/tv/src/main/res/font/google_sans_*.ttf` | No source or license copy found in Ciel. See special-care warning above. |
-| Minecraft font | `apps/tv/src/main/res/font/minecraft*.otf` | No source or license copy found in Ciel. See special-care warning above. |
 | Spotify logo | `shared/ui/src/commonMain/composeResources/drawable/spotify_logo.webp` | Source/permission not recorded; Spotify branding is subject to Spotify's rights and brand guidance. |
 | Ciel wave/logo assets | `apps/android/src/main/assets/Logo*.svg`, `docs/assets/ciel-mark-*.svg` | Project Artwork. |
 
@@ -202,10 +197,9 @@ Before publishing an APK, TV APK, AAR or other binary:
 
 1. Include all applicable license texts and NOTICE files in the distributed source/binary package or a clearly accessible open-source notices screen.
 2. Include the AGPLv3 and LGPL license texts required by the Orchard-derived and Mornye/DST components, and provide the corresponding-source/relinking materials required by each applicable license.
-3. Add the Vazirmatn OFL text. Confirm the exact SF Pro Display, Google Sans and Minecraft font licenses and the Spotify logo source/permission; replace or remove any asset that cannot be cleared.
+3. Add the Vazirmatn OFL text. Confirm the exact SF Pro Display font license and the Spotify logo source/permission; replace or remove any asset that cannot be cleared.
 4. Resolve and record the license for the SF Symbols Android library, QuickJS Android wrapper, Compose RichText artifact, SMBJ and any artifacts whose license is marked for verification above.
-5. Decide whether the unused 1.28.0 ONNX Runtime AAR is necessary; remove it if not, or include its applicable notices if it is shipped.
-6. Generate a release-time dependency/SBOM report for the actual resolved Gradle graph, including transitive dependencies for Android, TV and shared targets. Update this file whenever dependencies, versions, model weights, fonts or service integrations change.
-7. Keep upstream versions, commits, checksums and model provenance pinned where possible. Record whether a component is vendored, fetched during build, bundled as a binary, or only accessed remotely.
+5. Generate a release-time dependency/SBOM report for the actual resolved Gradle graph, including transitive dependencies for Android, TV and shared targets. Update this file whenever dependencies, versions, model weights, fonts or service integrations change.
+6. Keep upstream versions, commits, checksums and model provenance pinned where possible. Record whether a component is vendored, fetched during build, bundled as a binary, or only accessed remotely.
 
 This document is a source inventory and attribution aid, not legal advice. For commercial distribution or unresolved copyleft/proprietary asset questions, obtain a license review.

@@ -132,6 +132,8 @@ jobs:
           ./gradlew :app:assembleProdRelease :tv:assembleProdRelease --max-workers=2 --no-parallel
           python3 -B ci/releases/package.py "$CIEL_VERSION_NAME"
           for apk in release-assets/*.apk; do
+            # Without this library every AI feature is dead, and nothing else says so.
+            unzip -l "$apk" | grep -q libonnxruntime4j_jni.so || { echo "::error::$apk has no ONNX Runtime"; exit 1; }
             "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify "$apk"
           done
       - name: Fetch the AI models

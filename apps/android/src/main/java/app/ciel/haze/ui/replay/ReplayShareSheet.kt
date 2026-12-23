@@ -1,6 +1,7 @@
 package app.ciel.haze.ui.replay
 
 import app.ciel.haze.ui.icons.Glyphs
+import app.ciel.haze.ui.components.PillSegmentedControl
 import app.ciel.haze.R
 
 import android.content.ContentValues
@@ -60,6 +61,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.io.OutputStream
 import java.util.Locale
 
 @Composable
@@ -76,6 +78,36 @@ fun ReplayShareSheet(
     var poster by remember { mutableStateOf<Bitmap?>(null) }
     var failed by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(false) }
+    var moving by remember { mutableStateOf(false) }
+    // How many of the GIF's pages are drawn, while it is being made.
+    var drawn by remember { mutableStateOf<Int?>(null) }
+    var gif by remember { mutableStateOf<File?>(null) }
+    var gifFailed by remember { mutableStateOf(false) }
+    val pages = remember(summary) { summary.storyPages() }
+
+    suspend fun makeGif(): File? {
+        gif?.let { return it }
+        drawn = 0
+        gifFailed = false
+        val made = withContext(Dispatchers.Default) {
+            runCatching {
+                val file = shareFile(context, "wrapped.gif")
+                file.outputStream().buffered().use { out ->
+                    val loop = LoopingGif(out)
+                    pages.forEachIndexed { at, each ->
+                        loop.add(renderReplayPoster(context, summary, holder, memberSince, each))
+                        drawn = at + 1
+                    }
+                    loop.finish()
+                }
+                file
+            }.getOrNull()
+        }
+        drawn = null
+        gif = made
+        gifFailed = made == null
+        return made
+    }
 
     LaunchedEffect(summary, page) {
         poster = runCatching { renderReplayPoster(context, summary, holder, memberSince, page) }
@@ -108,6 +140,11 @@ fun ReplayShareSheet(
         )
         Spacer(Modifier.height(16.dp))
 
+        FormatChoice(moving, enabled = drawn == null) {
+            moving = it
+            saved = false
+        }
+
         Box(
             Modifier
                 .fillMaxWidth(0.42f)
@@ -137,7 +174,7 @@ fun ReplayShareSheet(
 
         Spacer(Modifier.height(22.dp))
 
-        val ready = poster != null
+        val ready = poster != null && drawn == null
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ShareAction(
                 label = if (saved) stringResource(R.string.saved) else stringResource(R.string.save),
@@ -147,7 +184,13 @@ fun ReplayShareSheet(
                 modifier = Modifier.weight(1f),
             ) {
                 val image = poster ?: return@ShareAction
-                scope.launch { saved = saveToGallery(context, image, summary.label) }
+                scope.launch {
+                    saved = if (moving) {
+                        makeGif()?.let { saveGifToGallery(context, it, summary.label) } == true
+                    } else {
+                        saveToGallery(context, image, summary.label)
+                    }
+                }
             }
             ShareAction(
                 label = stringResource(R.string.share),
@@ -158,15 +201,51 @@ fun ReplayShareSheet(
             ) {
                 val image = poster ?: return@ShareAction
                 scope.launch {
-                    val uri = cacheForSharing(context, image) ?: return@launch
+                    val intent = if (moving) {
+                        makeGif()?.let { sendIntent(shareUri(context, it), GIF_MIME) }
+                    } else {
+                        cacheForSharing(context, image)?.let { sendIntent(it) }
+                    } ?: return@launch
                     context.startActivity(
-                        Intent.createChooser(sendIntent(uri), resources.getString(R.string.share_your_replay)),
+                        Intent.createChooser(intent, resources.getString(R.string.share_your_replay)),
                     )
                     onDismiss()
                 }
             }
         }
+        GifProgress(drawn, pages.size, gifFailed)
     }
+}
+
+/** One image, or every page as a GIF. */
+@Composable
+internal fun FormatChoice(moving: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    PillSegmentedControl(
+        options = listOf(
+            stringResource(R.string.replay_format_image),
+            stringResource(R.string.replay_format_gif),
+        ),
+        selectedIndex = if (moving) 1 else 0,
+        onSelect = { onChange(it == 1) },
+        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        enabled = enabled,
+    )
+}
+
+@Composable
+internal fun GifProgress(drawn: Int?, pages: Int, failed: Boolean) {
+    val text = when {
+        drawn != null -> stringResource(R.string.replay_making_gif, drawn, pages)
+        failed -> stringResource(R.string.couldnt_draw_picture)
+        else -> return
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+    )
 }
 
 @Composable
@@ -271,35 +350,56 @@ internal fun ShareAction(
 
 private enum class ActionState { IDLE, BUSY, SAVED }
 
-internal fun sendIntent(uri: Uri) = Intent(Intent.ACTION_SEND)
-    .setType(MIME)
+internal fun sendIntent(uri: Uri, type: String = MIME) = Intent(Intent.ACTION_SEND)
+    .setType(type)
     .putExtra(Intent.EXTRA_STREAM, uri)
     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
 internal suspend fun cacheForSharing(
     context: Context,
     bitmap: Bitmap,
-    fileName: String = "replay.png",
+    fileName: String = "wrapped.png",
 ): Uri? = withContext(Dispatchers.IO) {
     runCatching {
-        val folder = File(context.cacheDir, SHARE_FOLDER).apply { mkdirs() }
-        val file = File(folder, fileName)
+        val file = shareFile(context, fileName)
         FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        shareUri(context, file)
     }.getOrNull()
 }
+
+/** A file in the folder other apps may be handed. */
+internal fun shareFile(context: Context, name: String) =
+    File(File(context.cacheDir, SHARE_FOLDER).apply { mkdirs() }, name)
+
+internal fun shareUri(context: Context, file: File): Uri =
+    FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 
 internal suspend fun saveToGallery(
     context: Context,
     bitmap: Bitmap,
     label: String,
-    prefix: String = "ciel-replay",
+    prefix: String = "ciel-wrapped",
+): Boolean = addToGallery(context, "$prefix-${slug(label)}.png", MIME) {
+    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+}
+
+internal suspend fun saveGifToGallery(context: Context, gif: File, label: String): Boolean =
+    addToGallery(context, "ciel-wrapped-${slug(label)}.gif", GIF_MIME) { out ->
+        gif.inputStream().use { it.copyTo(out) }
+    }
+
+private fun slug(label: String) = label.replace(' ', '-').lowercase(Locale.ROOT)
+
+private suspend fun addToGallery(
+    context: Context,
+    name: String,
+    type: String,
+    write: (OutputStream) -> Unit,
 ): Boolean = withContext(Dispatchers.IO) {
-    val name = "$prefix-${label.replace(' ', '-').lowercase(Locale.ROOT)}.png"
     runCatching {
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, MIME)
+            put(MediaStore.Images.Media.MIME_TYPE, type)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 put(
                     MediaStore.Images.Media.RELATIVE_PATH,
@@ -310,12 +410,11 @@ internal suspend fun saveToGallery(
         val uri = context.contentResolver
             .insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
             ?: error("no row")
-        context.contentResolver.openOutputStream(uri)?.use {
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
-        } ?: error("no stream")
+        context.contentResolver.openOutputStream(uri)?.use(write) ?: error("no stream")
         true
     }.getOrDefault(false)
 }
 
 private const val MIME = "image/png"
+internal const val GIF_MIME = "image/gif"
 private const val SHARE_FOLDER = "shared"

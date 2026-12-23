@@ -58,8 +58,8 @@ object CustomizationSchema {
         choice("theme_mode", ap, "SYSTEM", listOf("SYSTEM", "LIGHT", "DARK"), PHONE_WEB)
         choice("app_font", ap, "DEFAULT", listOf("DEFAULT", "LEGACY"))
         choice("player_theme", ap, "DEFAULT", listOf("DEFAULT", "LEGACY", "SIMPLE"))
-        choice("accent_style", ap, "GRADIENT", listOf("SINGLE", "GRADIENT", "MESH", "MULTI"))
-        text("accent_color", ap, "#2B45D8", 7)
+        choice("accent_style", ap, "MESH", listOf("SINGLE", "GRADIENT", "MESH", "MULTI"))
+        text("accent_color", ap, "#FA2D48", 7)
         listOf("hide_volume_bar", "hide_player_handle", "mini_player_previous", "hide_status_bar_in_player", "hide_song_status", "square_video_thumbnails",
             "disable_blend_effects", "progressive_blur", "disable_artist_video",
             "canvas_over_cellular", "disable_spotify_canvas", "show_total_duration",
@@ -146,16 +146,12 @@ object CustomizationSchema {
         bool("download_liked_songs", ad, false); bool("replay_genres", ad, true)
         list += Field("audio_cache_limit_bytes", ad, Kind.LongMin(512L * 1024 * 1024, zeroAllowed = true), JsonPrimitive(512L * 1024 * 1024), PHONE)
         listOf("lastfm_enabled", "lastfm_scrobble_enabled", "lastfm_now_playing", "lastfm_primary_artist_only", "listenbrainz_enabled",
-            "listenbrainz_primary_artist_only", "resonance_enabled", "resonance_primary_artist_only", "discord_advanced_mode",
+            "listenbrainz_primary_artist_only", "resonance_enabled", "resonance_primary_artist_only",
         ).forEach { bool(it, ad, false) }
         bool("discord_use_details", ad, false, PHONE_WEB)
         int("scrobble_min_duration", ad, 30, 0, 300); float("scrobble_delay_percent", ad, 0.5f, 0.1f, 1f)
         int("scrobble_delay_seconds", ad, 180, 30, 600); int("resonance_threshold_percent", ad, 45, 10, 100)
         bool("discord_rpc_enabled", ad, true)
-        choice("discord_status", ad, "online", listOf("online", "idle", "dnd"), PHONE_WEB)
-        choice("discord_activity_type", ad, "listening", listOf("playing", "listening", "watching", "competing"), PHONE_WEB)
-        text("discord_activity_name", ad, "", 128, PHONE_WEB); text("discord_button_1_text", ad, "", 32, PHONE_WEB); text("discord_button_2_text", ad, "", 32, PHONE_WEB)
-        bool("discord_button_1_visible", ad, true, PHONE_WEB); bool("discord_button_2_visible", ad, true, PHONE_WEB)
         bool("tv_add_playlist_songs_to_library", ad, true, TV); bool("tv_add_favorite_songs_to_library", ad, true, TV)
     }
 

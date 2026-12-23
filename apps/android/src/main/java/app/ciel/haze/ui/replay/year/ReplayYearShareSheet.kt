@@ -1,5 +1,16 @@
 package app.ciel.haze.ui.replay.year
 
+import app.ciel.haze.ui.replay.FormatChoice
+import app.ciel.haze.ui.replay.GIF_MIME
+import app.ciel.haze.ui.replay.GifProgress
+import app.ciel.haze.ui.replay.LoopingGif
+import app.ciel.haze.ui.replay.saveGifToGallery
+import app.ciel.haze.ui.replay.shareFile
+import app.ciel.haze.ui.replay.shareUri
+import androidx.compose.runtime.key
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import app.ciel.haze.ui.icons.Glyphs
 import android.content.Intent
 import android.graphics.Bitmap
@@ -61,6 +72,37 @@ fun ReplayYearShareSheet(year: ReplayYear, slide: YearSlide, onDismiss: () -> Un
     val layer = rememberGraphicsLayer()
     var picture by remember { mutableStateOf<Bitmap?>(null) }
     var saved by remember { mutableStateOf(false) }
+    var moving by remember { mutableStateOf(false) }
+    // The slide on show while each is captured for the GIF, and how many are done.
+    var turning by remember { mutableStateOf<YearSlide?>(null) }
+    var drawn by remember { mutableStateOf<Int?>(null) }
+    var gif by remember { mutableStateOf<File?>(null) }
+    var gifFailed by remember { mutableStateOf(false) }
+
+    suspend fun makeGif(): File? {
+        gif?.let { return it }
+        gifFailed = false
+        val made = runCatching {
+            val file = shareFile(context, "wrapped-year.gif")
+            file.outputStream().buffered().use { out ->
+                val loop = LoopingGif(out, GIF_WIDTH, GIF_HEIGHT)
+                year.slides.forEachIndexed { at, next ->
+                    drawn = at
+                    turning = next
+                    delay(SETTLE_MS)
+                    val page = layer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
+                    withContext(Dispatchers.Default) { loop.add(page) }
+                }
+                loop.finish()
+            }
+            file
+        }.getOrNull()
+        turning = null
+        drawn = null
+        gif = made
+        gifFailed = made == null
+        return made
+    }
 
     LaunchedEffect(year, slide) {
         delay(SETTLE_MS)
@@ -90,6 +132,11 @@ fun ReplayYearShareSheet(year: ReplayYear, slide: YearSlide, onDismiss: () -> Un
         )
         Spacer(Modifier.height(16.dp))
 
+        FormatChoice(moving, enabled = drawn == null) {
+            moving = it
+            saved = false
+        }
+
         BoxWithConstraints(
             Modifier
                 .fillMaxWidth(0.42f)
@@ -100,7 +147,7 @@ fun ReplayYearShareSheet(year: ReplayYear, slide: YearSlide, onDismiss: () -> Un
             contentAlignment = Alignment.Center,
         ) {
             val captured = picture
-            if (captured != null) {
+            if (captured != null && turning == null) {
                 Image(
                     bitmap = captured.asImageBitmap(),
                     contentDescription = stringResource(R.string.your_replay),
@@ -109,28 +156,31 @@ fun ReplayYearShareSheet(year: ReplayYear, slide: YearSlide, onDismiss: () -> Un
                 )
             } else {
                 val scale = maxWidth / CARD_WIDTH.dp
-                YearCardStill(
-                    year = year,
-                    slide = slide,
-                    modifier = Modifier
-                        .requiredSize(CARD_WIDTH.dp, CARD_HEIGHT.dp)
-                        .graphicsLayer {
-                            scaleX = scale
-                            scaleY = scale
-                        }
-                        .drawWithContent {
-                            layer.record { this@drawWithContent.drawContent() }
-                            drawLayer(layer)
-                        }
-                        .clipToBounds(),
-                )
-                CircularProgressIndicator(Modifier.align(Alignment.Center))
+                val shown = turning ?: slide
+                key(shown) {
+                    YearCardStill(
+                        year = year,
+                        slide = shown,
+                        modifier = Modifier
+                            .requiredSize(CARD_WIDTH.dp, CARD_HEIGHT.dp)
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                            }
+                            .drawWithContent {
+                                layer.record { this@drawWithContent.drawContent() }
+                                drawLayer(layer)
+                            }
+                            .clipToBounds(),
+                    )
+                }
+                if (turning == null) CircularProgressIndicator(Modifier.align(Alignment.Center))
             }
         }
 
         Spacer(Modifier.height(22.dp))
 
-        val ready = picture != null
+        val ready = picture != null && drawn == null
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ShareAction(
                 label = if (saved) stringResource(R.string.saved) else stringResource(R.string.save),
@@ -140,7 +190,13 @@ fun ReplayYearShareSheet(year: ReplayYear, slide: YearSlide, onDismiss: () -> Un
                 modifier = Modifier.weight(1f),
             ) {
                 val image = picture ?: return@ShareAction
-                scope.launch { saved = saveToGallery(context, image, "${year.year}-${slide.name.lowercase()}") }
+                scope.launch {
+                    saved = if (moving) {
+                        makeGif()?.let { saveGifToGallery(context, it, "${year.year}") } == true
+                    } else {
+                        saveToGallery(context, image, "${year.year}-${slide.name.lowercase()}")
+                    }
+                }
             }
             ShareAction(
                 label = stringResource(R.string.share),
@@ -151,18 +207,25 @@ fun ReplayYearShareSheet(year: ReplayYear, slide: YearSlide, onDismiss: () -> Un
             ) {
                 val image = picture ?: return@ShareAction
                 scope.launch {
-                    val uri = cacheForSharing(context, image, fileName = "replay-year.png") ?: return@launch
+                    val intent = if (moving) {
+                        makeGif()?.let { sendIntent(shareUri(context, it), GIF_MIME) }
+                    } else {
+                        cacheForSharing(context, image, fileName = "wrapped-year.png")?.let { sendIntent(it) }
+                    } ?: return@launch
                     context.startActivity(
-                        Intent.createChooser(sendIntent(uri), resources.getString(R.string.share_your_replay)),
+                        Intent.createChooser(intent, resources.getString(R.string.share_your_replay)),
                     )
                     onDismiss()
                 }
             }
         }
+        GifProgress(drawn, year.slides.size, gifFailed)
     }
 }
 
 private const val CARD_WIDTH = 405f
 private const val CARD_HEIGHT = 720f
+private const val GIF_WIDTH = 405
+private const val GIF_HEIGHT = 720
 
 private const val SETTLE_MS = 1_200L

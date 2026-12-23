@@ -2171,6 +2171,22 @@ fun SettingsScreen(
                     onClick = { app.ciel.haze.data.ai.AiMusicStore.setHideAll(!hideAiMusic) },
                 )
             }
+            val markAiMusic by app.ciel.haze.data.ai.AiMusicStore.mark.collectAsStateWithLifecycle()
+            val markAiMusicTitle = stringResource(R.string.ai_music_mark)
+            row(markAiMusicTitle, "ai", "generated", "suno", "udio", "badge") {
+                SettingsRow(
+                    icon = SfIcons.AutoAwesome,
+                    title = markAiMusicTitle,
+                    subtitle = stringResource(R.string.ai_music_mark_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = markAiMusic,
+                            onCheckedChange = app.ciel.haze.data.ai.AiMusicStore::setMark,
+                        )
+                    },
+                    onClick = { app.ciel.haze.data.ai.AiMusicStore.setMark(!markAiMusic) },
+                )
+            }
             val hideLongSongs by app.ciel.haze.data.ai.AiMusicStore.hideLong.collectAsStateWithLifecycle()
             val hideLongSongsTitle = stringResource(R.string.hide_long_songs)
             row(hideLongSongsTitle, "long", "length", "minutes", "duration", "skip") {

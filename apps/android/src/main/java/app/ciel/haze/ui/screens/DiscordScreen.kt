@@ -63,9 +63,7 @@ import app.ciel.haze.data.model.CARD_ART_PX
 import app.ciel.haze.data.model.Song
 import app.ciel.haze.data.model.artworkAt
 import app.ciel.haze.data.settings.AppSettings
-import app.ciel.haze.ui.components.ChoiceAlert
 import app.ciel.haze.ui.components.DiscordTokenAlert
-import app.ciel.haze.ui.components.TextValueAlert
 import app.ciel.haze.ui.components.thumbnailBorder
 import com.my.kizzy.rpc.KizzyRPC
 import dev.chrisbanes.haze.HazeState
@@ -74,67 +72,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-enum class DiscordPresenceStatus(val value: String, val label: String, val detail: String) {
-    ONLINE("online", "Online", "Green dot"),
-    IDLE("idle", "Idle", "Amber crescent — as if away"),
-    DND("dnd", "Do not disturb", "Red dash — suppresses their notifications too"),
-}
-
-enum class DiscordActivityKind(val value: String, val verb: String, val label: String) {
-    LISTENING("listening", "Listening to", "Listening"),
-    PLAYING("playing", "Playing", "Playing"),
-    WATCHING("watching", "Watching", "Watching"),
-    COMPETING("competing", "Competing in", "Competing"),
-}
-
-enum class DiscordDialog { TOKEN, STATUS, ACTIVITY_TYPE, ACTIVITY_NAME, BUTTON_1, BUTTON_2 }
-
-private fun statusOf(value: String) =
-    DiscordPresenceStatus.entries.firstOrNull { it.value == value } ?: DiscordPresenceStatus.ONLINE
-
-private fun kindOf(value: String) =
-    DiscordActivityKind.entries.firstOrNull { it.value == value } ?: DiscordActivityKind.LISTENING
-
-@Composable
-private fun localizedStatusCopy(): Map<DiscordPresenceStatus, Pair<String, String>> = mapOf(
-    DiscordPresenceStatus.ONLINE to (
-        stringResource(R.string.status_online) to stringResource(R.string.status_online_detail)
-        ),
-    DiscordPresenceStatus.IDLE to (
-        stringResource(R.string.status_idle) to stringResource(R.string.status_idle_detail)
-        ),
-    DiscordPresenceStatus.DND to (
-        stringResource(R.string.status_dnd) to stringResource(R.string.status_dnd_detail)
-        ),
-)
-
-@Composable
-private fun localizedActivityCopy(): Map<DiscordActivityKind, Pair<String, String>> = mapOf(
-    DiscordActivityKind.LISTENING to (
-        stringResource(R.string.activity_listening) to stringResource(R.string.verb_listening)
-        ),
-    DiscordActivityKind.PLAYING to (
-        stringResource(R.string.activity_playing) to stringResource(R.string.verb_playing)
-        ),
-    DiscordActivityKind.WATCHING to (
-        stringResource(R.string.activity_watching) to stringResource(R.string.verb_watching)
-        ),
-    DiscordActivityKind.COMPETING to (
-        stringResource(R.string.activity_competing) to stringResource(R.string.verb_competing)
-        ),
-)
-
-@Composable
-private fun DiscordPresenceStatus.localizedLabel(): String =
-    localizedStatusCopy().getValue(this).first
-
-@Composable
-private fun DiscordActivityKind.localizedLabel(): String =
-    localizedActivityCopy().getValue(this).first
-
-@Composable
-private fun DiscordActivityKind.localizedVerb(): String =
-    localizedActivityCopy().getValue(this).second
+enum class DiscordDialog { TOKEN }
 
 @Composable
 fun DiscordScreen(
@@ -153,14 +91,6 @@ fun DiscordScreen(
     val rpcEnabled by AppSettings.discordRpcEnabled.collectAsStateWithLifecycle()
     val useDetails by AppSettings.discordUseDetails.collectAsStateWithLifecycle()
     val showAudioQuality by AppSettings.discordShowAudioQuality.collectAsStateWithLifecycle()
-    val advancedMode by AppSettings.discordAdvancedMode.collectAsStateWithLifecycle()
-    val status by AppSettings.discordStatus.collectAsStateWithLifecycle()
-    val activityType by AppSettings.discordActivityType.collectAsStateWithLifecycle()
-    val activityName by AppSettings.discordActivityName.collectAsStateWithLifecycle()
-    val button1Text by AppSettings.discordButton1Text.collectAsStateWithLifecycle()
-    val button1Visible by AppSettings.discordButton1Visible.collectAsStateWithLifecycle()
-    val button2Text by AppSettings.discordButton2Text.collectAsStateWithLifecycle()
-    val button2Visible by AppSettings.discordButton2Visible.collectAsStateWithLifecycle()
     val infoDismissed by AppSettings.discordInfoDismissed.collectAsStateWithLifecycle()
     val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
 
@@ -194,7 +124,6 @@ fun DiscordScreen(
             name = name,
             username = username,
             avatar = avatar,
-            status = statusOf(status),
             icon = discordIcon,
             onConnect = onOpenLogin,
         )
@@ -267,79 +196,6 @@ fun DiscordScreen(
                 },
                 onClick = { AppSettings.setDiscordShowAudioQuality(!showAudioQuality) },
             )
-            RowDivider()
-            SettingsRow(
-                icon = SfIcons.Tune,
-                title = stringResource(R.string.customize_card),
-                subtitle = stringResource(R.string.customize_card_subtitle),
-                enabled = connected && rpcEnabled,
-                trailing = {
-                    IosSwitch(
-                        checked = advancedMode,
-                        onCheckedChange = AppSettings::setDiscordAdvancedMode,
-                        enabled = connected && rpcEnabled,
-                    )
-                },
-                onClick = { AppSettings.setDiscordAdvancedMode(!advancedMode) },
-            )
-        }
-
-        AnimatedVisibility(visible = connected && rpcEnabled && advancedMode) {
-            Column(Modifier.fillMaxWidth()) {
-                SettingsGroup(header = stringResource(R.string.presence)) {
-                    SettingsRow(
-                        icon = SfIcons.RadioButtonChecked,
-                        title = stringResource(R.string.status),
-                        value = statusOf(status).localizedLabel(),
-                        onClick = { onOpenDialog(DiscordDialog.STATUS) },
-                    )
-                    RowDivider()
-                    SettingsRow(
-                        icon = SfIcons.Tune,
-                        title = stringResource(R.string.activity),
-                        value = kindOf(activityType).localizedLabel(),
-                        onClick = { onOpenDialog(DiscordDialog.ACTIVITY_TYPE) },
-                    )
-                    RowDivider()
-                    SettingsRow(
-                        icon = SfIcons.Label,
-                        title = stringResource(R.string.name),
-                        subtitle = activityName.ifEmpty { appName() },
-                        onClick = { onOpenDialog(DiscordDialog.ACTIVITY_NAME) },
-                    )
-                }
-
-                SettingsGroup(
-                    header = stringResource(R.string.buttons),
-                    footer = stringResource(R.string.discord_buttons_footer),
-                ) {
-                    SettingsRow(
-                        icon = SfIcons.SmartButton,
-                        title = stringResource(R.string.first_button),
-                        subtitle = button1Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_1 },
-                        trailing = {
-                            IosSwitch(
-                                checked = button1Visible,
-                                onCheckedChange = AppSettings::setDiscordButton1Visible,
-                            )
-                        },
-                        onClick = { onOpenDialog(DiscordDialog.BUTTON_1) },
-                    )
-                    RowDivider()
-                    SettingsRow(
-                        icon = SfIcons.SmartButton,
-                        title = stringResource(R.string.second_button),
-                        subtitle = button2Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_2 },
-                        trailing = {
-                            IosSwitch(
-                                checked = button2Visible,
-                                onCheckedChange = AppSettings::setDiscordButton2Visible,
-                            )
-                        },
-                        onClick = { onOpenDialog(DiscordDialog.BUTTON_2) },
-                    )
-                }
-            }
         }
 
         SettingsGroup(
@@ -350,14 +206,10 @@ fun DiscordScreen(
                 song = song,
                 positionMs = positionMs,
                 durationMs = durationMs,
-                heading = activityName.ifEmpty { appName() },
-                verb = kindOf(activityType).localizedVerb(),
+                heading = appName(),
+                verb = stringResource(R.string.verb_listening),
                 useDetails = useDetails,
                 audioQuality = discordAudioQualityLine(nerdStats).takeIf { showAudioQuality },
-                button1Text = button1Text,
-                button1Visible = button1Visible,
-                button2Text = button2Text,
-                button2Visible = button2Visible,
             )
         }
 
@@ -383,7 +235,6 @@ private fun DiscordAccountCard(
     name: String,
     username: String,
     avatar: String,
-    status: DiscordPresenceStatus,
     icon: ImageVector,
     onConnect: () -> Unit,
 ) {
@@ -430,13 +281,7 @@ private fun DiscordAccountCard(
                         .border(2.5.dp, cardColor, CircleShape)
                         .padding(2.5.dp)
                         .clip(CircleShape)
-                        .background(
-                            when (status) {
-                                DiscordPresenceStatus.IDLE -> MaterialTheme.colorScheme.tertiary
-                                DiscordPresenceStatus.DND -> MaterialTheme.colorScheme.error
-                                DiscordPresenceStatus.ONLINE -> MaterialTheme.colorScheme.primary
-                            },
-                        ),
+                        .background(MaterialTheme.colorScheme.primary),
                 )
             }
         }
@@ -512,10 +357,6 @@ private fun RichPresencePreview(
     verb: String,
     useDetails: Boolean,
     audioQuality: String?,
-    button1Text: String,
-    button1Visible: Boolean,
-    button2Text: String,
-    button2Visible: Boolean,
 ) {
     val context = LocalContext.current
     val title = song?.title ?: stringResource(R.string.widget_preview_title)
@@ -579,35 +420,16 @@ private fun RichPresencePreview(
             }
         }
 
-        val resolved = { text: String, fallback: String ->
-            if (song != null) DiscordRPC.buttonLabel(text, fallback, song) else text.ifEmpty { fallback }
-        }
-        if (button1Visible) {
-            Spacer(Modifier.height(12.dp))
-            PresenceButton(
-                label = resolved(button1Text, DiscordRPC.DEFAULT_BUTTON_1),
-                enabled = song != null,
-                onClick = {
-                    song?.let {
-                        context.startActivity(
-                            Intent(Intent.ACTION_VIEW, DiscordRPC.watchUrl(it).toUri()),
-                        )
-                    }
-                },
-            )
-        }
-        if (button2Visible) {
-            Spacer(Modifier.height(8.dp))
-            PresenceButton(
-                label = resolved(button2Text, DiscordRPC.DEFAULT_BUTTON_2),
-                enabled = true,
-                onClick = {
-                    context.startActivity(
-                        Intent(Intent.ACTION_VIEW, DiscordRPC.PROJECT_URL.toUri()),
-                    )
-                },
-            )
-        }
+        Spacer(Modifier.height(12.dp))
+        PresenceButton(
+            label = DiscordRPC.DEFAULT_BUTTON,
+            enabled = song != null,
+            onClick = {
+                song?.let {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, DiscordRPC.watchUrl(it).toUri()))
+                }
+            },
+        )
     }
 }
 
@@ -723,87 +545,6 @@ fun DiscordDialogHost(
             )
         }
 
-        DiscordDialog.STATUS -> {
-            val current by AppSettings.discordStatus.collectAsStateWithLifecycle()
-            val copy = localizedStatusCopy()
-            ChoiceAlert(
-                hazeState = hazeState,
-                title = stringResource(R.string.status),
-                message = stringResource(R.string.status_dialog_message),
-                options = DiscordPresenceStatus.entries,
-                selected = statusOf(current),
-                label = { copy.getValue(it).first },
-                detail = { copy.getValue(it).second },
-                onSelect = {
-                    AppSettings.setDiscordStatus(it.value)
-                    onDismiss()
-                },
-                onDismiss = onDismiss,
-            )
-        }
-
-        DiscordDialog.ACTIVITY_TYPE -> {
-            val current by AppSettings.discordActivityType.collectAsStateWithLifecycle()
-            val name = AppSettings.discordActivityName.collectAsStateWithLifecycle().value.ifEmpty { appName() }
-            val copy = localizedActivityCopy()
-            ChoiceAlert(
-                hazeState = hazeState,
-                title = stringResource(R.string.activity),
-                message = stringResource(R.string.activity_dialog_message),
-                options = DiscordActivityKind.entries,
-                selected = kindOf(current),
-                label = { copy.getValue(it).first },
-                detail = { "\"${copy.getValue(it).second} $name\"" },
-                onSelect = {
-                    AppSettings.setDiscordActivityType(it.value)
-                    onDismiss()
-                },
-                onDismiss = onDismiss,
-            )
-        }
-
-        DiscordDialog.ACTIVITY_NAME -> {
-            val current by AppSettings.discordActivityName.collectAsStateWithLifecycle()
-            var input by remember { mutableStateOf(current) }
-            TextValueAlert(
-                hazeState = hazeState,
-                title = stringResource(R.string.name),
-                message = stringResource(R.string.activity_name_message, appName()),
-                placeholder = appName(),
-                value = input,
-                onValueChange = { input = it },
-                onSave = {
-                    AppSettings.setDiscordActivityName(input.trim())
-                    onDismiss()
-                },
-                onDismiss = onDismiss,
-            )
-        }
-
-        DiscordDialog.BUTTON_1, DiscordDialog.BUTTON_2 -> {
-            val first = which == DiscordDialog.BUTTON_1
-            val flow = if (first) AppSettings.discordButton1Text else AppSettings.discordButton2Text
-            val current by flow.collectAsStateWithLifecycle()
-            var input by remember { mutableStateOf(current) }
-            TextValueAlert(
-                hazeState = hazeState,
-                title = if (first) stringResource(R.string.first_button)
-                else stringResource(R.string.second_button),
-                message = stringResource(R.string.discord_button_variables),
-                placeholder = if (first) DiscordRPC.DEFAULT_BUTTON_1 else DiscordRPC.DEFAULT_BUTTON_2,
-                value = input,
-                onValueChange = { input = it },
-                onSave = {
-                    if (first) {
-                        AppSettings.setDiscordButton1Text(input.trim())
-                    } else {
-                        AppSettings.setDiscordButton2Text(input.trim())
-                    }
-                    onDismiss()
-                },
-                onDismiss = onDismiss,
-            )
-        }
     }
 }
 

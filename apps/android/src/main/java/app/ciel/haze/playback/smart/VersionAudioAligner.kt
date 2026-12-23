@@ -332,7 +332,7 @@ object VersionAudioAligner {
         return result
     }
 
-    private fun fft(re: DoubleArray, im: DoubleArray, inverse: Boolean = false) {
+    internal fun fft(re: DoubleArray, im: DoubleArray, inverse: Boolean = false) {
         val n = re.size
 
         var j = 0

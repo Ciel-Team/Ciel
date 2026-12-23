@@ -44,3 +44,6 @@
 -dontwarn javax.script.**
 -dontwarn jdk.dynalink.**
 -dontwarn org.ietf.jgss.**
+
+# Glide's GIF encoder is used on its own; the rest of that add-on needs Glide.
+-dontwarn com.bumptech.glide.**

@@ -3,7 +3,7 @@ extra["cielVersionCode"] = System.getenv("CIEL_VERSION_CODE")?.toIntOrNull()?.al
 } ?: 8
 extra["cielVersionName"] = System.getenv("CIEL_VERSION_NAME")?.takeIf {
     it.matches(Regex("""\d+\.\d+\.\d+(-nightly\.\d+)?"""))
-} ?: "2.1.6"
+} ?: "3.0.0"
 
 extra["cielBetaSuffix"] = ""
 

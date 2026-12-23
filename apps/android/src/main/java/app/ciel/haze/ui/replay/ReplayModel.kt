@@ -74,7 +74,7 @@ fun ReplaySummary.storyHeadline(context: Context, page: ReplayStoryPage): List<H
     ReplayStoryPage.INTRO -> runs(
         context.getString(R.string.replay_intro_start) to false,
         " " to false,
-        "Replay" to true,
+        "Wrapped" to true,
         " " to false,
         context.getString(R.string.replay_intro_end) to false,
     )
@@ -191,6 +191,15 @@ enum class ReplayStoryPage {
 
     companion object {
         val ordered: List<ReplayStoryPage> = entries
+    }
+}
+
+/** The story's pages: none for what there is nothing to show. */
+fun ReplaySummary.storyPages(): List<ReplayStoryPage> = ReplayStoryPage.ordered.filter { page ->
+    when (page) {
+        ReplayStoryPage.ALBUMS -> albums.isNotEmpty()
+        ReplayStoryPage.GENRES -> genres.isNotEmpty()
+        else -> true
     }
 }
 
