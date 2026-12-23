@@ -11,7 +11,7 @@
     <string name="link_no_network">Pairing couldn\'t start on this network.</string>
     <string name="link_no_address">Not on Wi-Fi</string>
     <string name="link_relay">Reach from anywhere</string>
-    <string name="link_relay_hint">Lets your phones and TVs connect away from home, through ciel.party. Turn it on on both. Not for computers.</string>
+    <string name="link_relay_hint">Control your other devices away from home, through ciel.party. Turn it on here and on the other device.</string>
     <string name="link_paired">Paired</string>
     <string name="link_nearby">Nearby</string>
     <string name="link_nearby_hint">%1$s · type its code below</string>
