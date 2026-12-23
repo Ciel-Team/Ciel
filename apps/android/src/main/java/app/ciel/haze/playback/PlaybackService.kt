@@ -744,6 +744,20 @@ class PlaybackService : MediaLibraryService() {
 
     private var consecutiveErrorSkips = 0
 
+    /** The track left in error because the connection failed; it is retried when a network comes back, not skipped. */
+    private var waitingForNetwork: Pair<String, Long>? = null
+
+    private var stillLoadingJob: Job? = null
+
+    private val networkCallback = object : android.net.ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: android.net.Network) {
+            scope.launch(Dispatchers.Main) {
+                retryAfterNetworkReturns()
+                if (serviceLyrics == null) loadLyricsForCurrentTrack()
+            }
+        }
+    }
+
     private var scrobbleManager: ScrobbleManager? = null
     private val neteaseScrobbler by lazy {
         app.ciel.haze.data.netease.NeteaseScrobbler(
@@ -937,8 +951,10 @@ class PlaybackService : MediaLibraryService() {
                     )
                     trackSelectedAt = null
                 }
+                val wasAudible = audibleMediaId
                 audibleMediaId = exoPlayer.currentMediaItem?.mediaId
                 consecutiveErrorSkips = 0
+                if (wasAudible != audibleMediaId) loadLyricsForCurrentTrack()
             }
             if (isPlaying) registerCurrentPlay()
             if (isPlaying) prefetchAround(exoPlayer) else cancelPrefetch()
@@ -1038,8 +1054,6 @@ class PlaybackService : MediaLibraryService() {
             autoplayLoadJob = null
             autoplaySeed = null
             loadAutoplayForCurrentTrack()
-            loadLyricsForCurrentTrack()
-            if (exoPlayer.isPlaying) startLyricsTicker()
             refreshCustomLayouts()
         }
 
@@ -1052,6 +1066,16 @@ class PlaybackService : MediaLibraryService() {
         override fun onPlaybackStateChanged(state: Int) {
             if (state == Player.STATE_IDLE) crossfade?.cancelAutoMixVisual()
             val exoPlayer = player ?: return
+            stillLoadingJob?.cancel()
+            if (state == Player.STATE_BUFFERING && exoPlayer.playWhenReady) {
+                val item = exoPlayer.currentMediaItem
+                stillLoadingJob = scope.launch(Dispatchers.Main) {
+                    delay(STILL_LOADING_HINT_MS)
+                    if (exoPlayer.currentMediaItem != item || exoPlayer.playbackState != Player.STATE_BUFFERING) return@launch
+                    val title = item?.mediaMetadata?.title ?: ""
+                    Toast.makeText(applicationContext, getString(R.string.still_loading, title), Toast.LENGTH_LONG).show()
+                }
+            }
             if (state == Player.STATE_ENDED) {
                 SleepTimer.cancel()
                 PlaybackTracker.onPlaybackFinished(lastPositionSeconds)
@@ -1204,6 +1228,9 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
+        runCatching {
+            getSystemService(android.net.ConnectivityManager::class.java)?.registerDefaultNetworkCallback(networkCallback)
+        }
 
         ListeningRecorder.onListened = { song ->
             if (AppSettings.downloadWhileListening.value && AppSettings.downloadsAllowedNow && !isLocalPlayback(song.videoId, null)) {
@@ -3847,6 +3874,17 @@ class PlaybackService : MediaLibraryService() {
         override fun getTransferListener(): TransferListener = counter
     }
 
+    private fun retryAfterNetworkReturns() {
+        val (mediaId, position) = waitingForNetwork ?: return
+        val player = player ?: return
+        waitingForNetwork = null
+        if (player.currentMediaItem?.mediaId != mediaId || player.playerError == null) return
+        TrackLog.d("Ciel", "network is back; retrying $mediaId from ${position}ms", about = mediaId)
+        recoveries.remove(mediaId)
+        player.seekTo(player.currentMediaItemIndex, position)
+        player.prepare()
+    }
+
     private fun isNetworkFault(error: PlaybackException): Boolean =
         error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
             error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ||
@@ -3908,9 +3946,21 @@ class PlaybackService : MediaLibraryService() {
             }
         uri?.getQueryParameter("v")?.let(StreamChoice::forget)
         val networkFault = isNetworkFault(error)
+        val offline = AudioCache.isOffline()
+        // Track after track failing points at the connection: wait longer each time instead of hammering it.
+        val backoff = RECOVERY_DELAY_MS shl consecutiveErrorSkips.coerceAtMost(MAX_CONSECUTIVE_SKIPS)
         scope.launch(TrackLog.about(mediaId)) {
-            delay(RECOVERY_DELAY_MS)
+            delay(backoff)
             uri?.let { withContext(Dispatchers.IO) { AudioCache.discard(it, keepComplete = networkFault) } }
+            if (givingUp && verdict == null && offline) {
+                // Offline every track fails alike: skipping would only burn through the queue.
+                TrackLog.w("Ciel", "$mediaId failed while offline; waiting for the network", about = mediaId)
+                withContext(Dispatchers.Main) {
+                    waitingForNetwork = mediaId to position
+                    if (!AudioCache.isOffline()) retryAfterNetworkReturns()
+                }
+                return@launch
+            }
             if (givingUp) {
                 skipReason(verdict, error, neverStarted, attempts)?.let { reason ->
                     withContext(Dispatchers.Main) { skipPastUnplayable(mediaId, reason) }
@@ -4090,6 +4140,8 @@ class PlaybackService : MediaLibraryService() {
             return
         }
         TrackLog.w("Ciel", "$reason — skipping to the next track", about = mediaId)
+        val title = exoPlayer.currentMediaItem?.mediaMetadata?.title ?: ""
+        Toast.makeText(applicationContext, getString(R.string.skipped_unplayable, title), Toast.LENGTH_SHORT).show()
         exoPlayer.seekToNextMediaItem()
         exoPlayer.prepare()
     }
@@ -6400,6 +6452,9 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(carConnectionReceiver) }
+        runCatching {
+            getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(networkCallback)
+        }
         crossfade?.cancelAutoMixVisual()
         invalidateQueueUndo()
         queueUndoRestoreBatch = null
@@ -6514,7 +6569,8 @@ class PlaybackService : MediaLibraryService() {
             return
         }
 
-        if (!AppSettings.syncedLyrics.value) {
+        // A track that never makes a sound needs no lyrics: skipping through failures would query every provider.
+        if (!AppSettings.syncedLyrics.value || player?.currentMediaItem?.mediaId != audibleMediaId) {
             serviceLyrics = null
             stopLyricsTicker()
             return
@@ -6527,7 +6583,8 @@ class PlaybackService : MediaLibraryService() {
             val localUri = currentSong.localUri
             val embedded = localUri?.let { EmbeddedLyrics.forUri(this@PlaybackService, it) }
             var lines: List<LyricLine>? = embedded?.takeIf(EmbeddedLyrics::isSynced)
-            if (lines == null) {
+            // Offline every provider fails; the network callback loads them once it is back.
+            if (lines == null && !AudioCache.isOffline()) {
                 val found = LyricsRepository.lyrics(
                     videoId = currentSong.videoId,
                     title = currentSong.title,
@@ -8638,6 +8695,9 @@ class PlaybackService : MediaLibraryService() {
         const val RESUME_PLAYBACK_MS = 2_000
 
         const val RESOLVE_TIMEOUT_MS = 120_000L
+
+        /** A resolve may take up to [RESOLVE_TIMEOUT_MS]; past this the listener is told it is still loading. */
+        const val STILL_LOADING_HINT_MS = 15_000L
 
         const val SUBSTITUTE_TIMEOUT_MS = 20_000L
 

@@ -360,6 +360,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Dữ liệu di động</string>
     <string name="couldnt_load_tracks">Không thể tải các bài hát này</string>
+    <string name="skipped_unplayable">Không phát được %1$s, đang bỏ qua</string>
+    <string name="still_loading">%1$s vẫn đang tải. Nhấn Tiếp theo để bỏ qua.</string>
     <string name="wifi_only_download_refusal">Tải xuống đang bị giới hạn chỉ qua Wi-Fi. Hãy tắt tùy chọn đó trong Cài đặt để sử dụng dữ liệu di động.</string>
     <string name="pinned_playlist_limit">Chỉ có thể ghim tối đa %1$d danh sách phát</string>
     <string name="downloaded_playlist">Danh sách phát đã tải</string>

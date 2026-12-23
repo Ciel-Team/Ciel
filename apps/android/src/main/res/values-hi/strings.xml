@@ -324,6 +324,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">मोबाइल डेटा</string>
     <string name="couldnt_load_tracks">ये ट्रैक लोड नहीं हो सके</string>
+    <string name="skipped_unplayable">%1$s नहीं चल सका, इसे छोड़ा जा रहा है</string>
+    <string name="still_loading">%1$s अभी भी लोड हो रहा है। छोड़ने के लिए अगला दबाएं।</string>
     <string name="wifi_only_download_refusal">डाउनलोड केवल Wi-Fi तक सीमित हैं। मोबाइल डेटा इस्तेमाल करने के लिए सेटिंग्स में इसे बंद करें।</string>
     <string name="pinned_playlist_limit">केवल %1$d प्लेलिस्ट पिन की जा सकती हैं</string>
     <string name="downloaded_playlist">डाउनलोड की गई प्लेलिस्ट</string>

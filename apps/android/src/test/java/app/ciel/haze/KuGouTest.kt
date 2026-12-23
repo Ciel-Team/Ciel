@@ -89,6 +89,16 @@ class KuGouTest {
     }
 
     @Test
+    fun `a credits-only result is no lyrics`() {
+        val credits = listOf("作词: 盛夏的寒", "作曲: 盛夏的寒", "编曲: 盛夏的寒", "混音: 盛夏的寒")
+            .mapIndexed { i, text -> LyricLine(i * 1000L, text) }
+        assertTrue(KuGou.isCreditsOnly(credits))
+        assertTrue(KuGou.isCreditsOnly(listOf(LyricLine(0, "Lyrics by: Someone"))))
+        assertFalse(KuGou.isCreditsOnly(credits + LyricLine(5000, "I just keep watching you")))
+        assertFalse(KuGou.isCreditsOnly(emptyList()))
+    }
+
+    @Test
     fun `QQ's notice relayed through BetterLyrics Portato is no lyrics either`() {
         val qrc = "此歌曲为没有填词的纯音乐，请您欣赏".mapIndexed { i, c -> "$c(${i * 300},300)" }
             .joinToString("", prefix = "[0,5100]")

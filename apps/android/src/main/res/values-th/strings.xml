@@ -340,6 +340,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">เน็ตมือถือ</string>
     <string name="couldnt_load_tracks">โหลดแทร็กเหล่านี้ไม่ได้</string>
+    <string name="skipped_unplayable">เล่น %1$s ไม่ได้ จึงข้ามไป</string>
+    <string name="still_loading">%1$s ยังโหลดอยู่ แตะถัดไปเพื่อข้าม</string>
     <string name="wifi_only_download_refusal">การดาวน์โหลดจำกัดไว้เฉพาะ Wi-Fi ปิดการตั้งค่านี้เพื่อใช้เน็ตมือถือ</string>
     <string name="pinned_playlist_limit">ปักหมุดได้สูงสุด %1$d เพลย์ลิสต์</string>
     <string name="downloaded_playlist">เพลย์ลิสต์ที่ดาวน์โหลดไว้</string>

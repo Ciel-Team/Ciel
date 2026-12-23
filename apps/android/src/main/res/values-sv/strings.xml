@@ -477,6 +477,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Mobildata</string>
     <string name="couldnt_load_tracks">Kunde inte ladda dessa spår</string>
+    <string name="skipped_unplayable">Det gick inte att spela %1$s, hoppar över</string>
+    <string name="still_loading">%1$s läses fortfarande in. Tryck på Nästa för att hoppa över.</string>
     <string name="wifi_only_download_refusal">Nedladdningar är begränsade till Wi-Fi. Stäng av det under Inställningar för att använda mobildata.</string>
     <string name="pinned_playlist_limit">Endast %1$d spellistor kan fästas</string>
     <string name="downloaded_playlist">Nedladdad spellista</string>

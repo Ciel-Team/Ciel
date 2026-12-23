@@ -95,6 +95,7 @@ object AudioCache {
         val dir = File(context.noBackupFilesDir, CACHE_DIR_NAME)
         val databaseProvider = StandaloneDatabaseProvider(context)
         migrateFromCacheDir(File(context.cacheDir, LEGACY_CACHE_DIR_NAME), dir, databaseProvider)
+        evictor.freeBytes = { dir.usableSpace }
         cache = SimpleCache(dir, evictor, databaseProvider)
         val state = context.getSharedPreferences(CACHE_STATE_PREFS, Context.MODE_PRIVATE)
         val format = state.getInt(KEY_CACHE_FORMAT, -1)

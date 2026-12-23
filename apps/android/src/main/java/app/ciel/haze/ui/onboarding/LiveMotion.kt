@@ -54,7 +54,7 @@ private fun ShaderMotion(
     extra: DrawScope.(RuntimeShader) -> Unit = {},
 ) {
     val reducedMotion by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val reduced = reducedMotion
+    val reduced = reducedMotion || !app.ciel.haze.ui.screens.LocalArtworkMotion.current
     val shader = remember(source) { RuntimeShader(source) }
     val brush = remember(shader) { ShaderBrush(shader) }
     val time = remember(source) { mutableFloatStateOf(0f) }

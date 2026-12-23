@@ -381,6 +381,7 @@ import app.ciel.haze.ui.screens.DetailScreen
 import app.ciel.haze.ui.screens.parseDetailSubtitle
 import app.ciel.haze.ui.screens.sortedForDetail
 import app.ciel.haze.ui.screens.ExploreScreen
+import app.ciel.haze.ui.screens.LocalArtworkMotion
 import app.ciel.haze.ui.screens.LocalFolder
 import app.ciel.haze.ui.screens.LocalFolderState
 import app.ciel.haze.ui.screens.LocalFolderTab
@@ -422,9 +423,13 @@ import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 
 private const val INITIAL_RADIO_TRACKS = 24
+
+/** Untouched this long, the screen stops its decorative motion until the next touch. */
+private const val UI_IDLE_MS = 10_000L
 
 private const val SCROLL_TO_TOP_DURATION_MS = 550
 
@@ -458,6 +463,14 @@ class MainActivity : AppCompatActivity() {
     fun unlock(title: String, onResult: (Boolean) -> Unit) =
         app.ciel.haze.security.AppLock.authenticate(this, title, { confirmCredential.launch(it) }, onResult)
 
+    /** When the user last touched or typed, so a screen left alone can stop animating. */
+    private val lastInteraction = androidx.compose.runtime.mutableLongStateOf(android.os.SystemClock.uptimeMillis())
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        lastInteraction.longValue = android.os.SystemClock.uptimeMillis()
+    }
+
     override fun onStart() {
         super.onStart()
         lifecycleScope.launch { CielAccounts.refresh(applicationContext) }
@@ -483,6 +496,13 @@ class MainActivity : AppCompatActivity() {
         followReduceMotion()
         setContent {
             var showIntro by rememberSaveable { mutableStateOf(playIntro) }
+            val idle by produceState(false) {
+                androidx.compose.runtime.snapshotFlow { lastInteraction.longValue }.collectLatest {
+                    value = false
+                    delay(UI_IDLE_MS)
+                    value = true
+                }
+            }
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
             val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
             val highPerformance by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
@@ -514,6 +534,7 @@ class MainActivity : AppCompatActivity() {
                     LocalLiquidGlassEnabled provides liquidGlassEnabled,
                     LocalAppBackdrop provides appBackdrop,
                     LocalSheetBackdrop provides sheetBackdrop,
+                    LocalArtworkMotion provides !idle,
                 ) {
                 val capture = if (sheetBackdrop.active) Modifier.layerBackdrop(sheetLayer) else Modifier
                 val sheetScale by animateFloatAsState(if (sheetBackdrop.active) 0.98f else 1f, label = "sheetBackgroundScale")
@@ -605,7 +626,7 @@ private fun CielApp(
     var showNowPlaying by remember { mutableStateOf(false) }
     androidx.compose.runtime.SideEffect { VolumeHud.suppressed = showNowPlaying }
     val appForeground = app.ciel.haze.ui.rememberIsForeground()
-    val artworkMotion = appForeground && !showNowPlaying
+    val artworkMotion = appForeground && !showNowPlaying && LocalArtworkMotion.current
     LaunchedEffect(appForeground) {
         if (appForeground) viewModel.refreshTopPicksIfStale()
     }
