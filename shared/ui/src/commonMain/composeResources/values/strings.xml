@@ -28,14 +28,11 @@
     <string name="choose_lyrics_provider">Where should lyrics come from?</string>
     <string name="clear">Clear</string>
     <string name="close_lyrics">Hide lyrics</string>
-    <string name="data_saver">Data saver</string>
     <string name="decrease_lyrics_offset">Show lyrics sooner</string>
-    <string name="downgraded_from">↓ from %1$s</string>
     <string name="drag_to_reorder">Drag to move</string>
     <string name="failed">Didn’t work</string>
     <string name="hi_res_lossless">Hi-Res Lossless</string>
     <string name="high_quality">High quality</string>
-    <string name="high_quality_upgrading">High quality, improving</string>
     <string name="increase_lyrics_offset">Show lyrics later</string>
     <string name="instrumental">Instrumental</string>
     <string name="like">Like</string>
@@ -97,7 +94,6 @@
     <string name="lyrics_share_pick_limit">No more room on the card</string>
     <string name="lyrics_translated_to">In %1$s</string>
     <string name="lyrics_translation_unavailable">Translation isn’t working right now</string>
-    <string name="medium_quality">Medium quality</string>
     <string name="mono">Mono</string>
     <string name="more">More</string>
     <string name="next_from">Up next from %1$s</string>
@@ -171,7 +167,6 @@
     <string name="library_sign_in_description">Sign in with Google to bring in your likes, playlists and YouTube Music history.</string>
     <string name="new_playlist">New playlist</string>
     <string name="on_device">On this phone</string>
-    <string name="personalized_recommendations">Get picks made for you</string>
     <string name="pinned">Pinned</string>
     <string name="play_next">Play next</string>
     <string name="playlist">playlist</string>
@@ -232,7 +227,6 @@
     <string name="member_since">Listening since</string>
     <string name="import_spotify">Bring in from Spotify</string>
     <string name="import_spotify_subtitle">Using a playlist link</string>
-    <string name="sign_in_with_google">Sign in with Google</string>
     <string name="top_picks_for_you">Picked for you</string>
     <string name="top_pick_made_for_you">Made just for you</string>
     <string name="mixes_yours">Your mixes</string>

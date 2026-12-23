@@ -6,13 +6,11 @@
     <string name="link_send_lan">Send audio file</string>
     <string name="link_play_on_desktop">Play current song on desktop</string>
     <string name="link_devices_title" translatable="false">Ciel Connect</string>
-    <string name="link_devices_subtitle">Pair with a QR code or a number, then control your other devices</string>
     <string name="link_scan_hint">Point another device\'s camera at this, or type the code there.</string>
     <string name="link_no_network">Pairing couldn\'t start on this network.</string>
     <string name="link_no_address">Not on Wi-Fi</string>
     <string name="link_relay">Reach from anywhere</string>
     <string name="link_relay_hint">Control your other devices away from home, through ciel.party. Turn it on here and on the other device.</string>
-    <string name="link_paired">Paired</string>
     <string name="link_nearby">Nearby</string>
     <string name="link_nearby_hint">%1$s · type its code below</string>
     <string name="link_use">Use</string>

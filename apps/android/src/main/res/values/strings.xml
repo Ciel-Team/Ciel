@@ -48,9 +48,6 @@
     <string name="ai_model_failed">Download didn’t finish. Tap to try again</string>
     <string name="ai_model_not_installed">Not downloaded (%1$s). Tap to download</string>
     <string name="ai_model_unavailable">Not available yet</string>
-    <string name="ai_forget_taste">Forget what Ciel learned</string>
-    <string name="ai_forget_taste_subtitle">Clears likes, dislikes and Studio picks. Replay stats stay.</string>
-    <string name="ai_forget_taste_done">Cleared</string>
     <string name="close">Close</string>
     <string name="back">Back</string>
     <string name="settings">Settings</string>
@@ -178,7 +175,6 @@
     <string name="spotify_use_spdc_token">Sign in with an sp_dc token</string>
     <string name="spotify_disconnect">Disconnect</string>
     <string name="spotify_empty_tracks">Nothing in this playlist</string>
-    <string name="account_scrobbling">Account &amp; scrobbling</string>
     <string name="rich_presence">Show what you\'re playing</string>
     <string name="scrobbling">Scrobbling</string>
     <string name="now_playing">Now playing</string>
@@ -256,12 +252,6 @@
     <string name="top_albums">Top albums</string>
     <string name="top_genres">Top genres</string>
     <string name="cancel_all">Stop all</string>
-    <string name="tester_code_title" translatable="false">Ciel device pairing</string>
-    <string name="tester_code_message" translatable="false">Enter the one-time pairing code issued by your Ciel administrator.</string>
-    <string name="tester_code_message_saved" translatable="false">Enter a new pairing code to pair this device again.</string>
-    <string name="tester_code_placeholder" translatable="false">XXXXX-XXXXX-XXXXX-XXXXX-XXXXX</string>
-    <string name="tester_code_saved" translatable="false">Tester code saved</string>
-    <string name="tester_code_removed" translatable="false">Tester code removed</string>
     <string name="show_all">Show all</string>
     <string name="switch_to_grid_view">Show as a grid</string>
     <string name="switch_to_list_view">Show as a list</string>
@@ -990,7 +980,6 @@
     <string name="listen_together">Listen together</string>
     <string name="listen_together_subtitle">Share a code and hear the same thing at the same moment</string>
     <string name="listen_together_in_party">Party · %1$s</string>
-    <string name="listen_together_sign_in_footer">Parties need an account so everyone can see who\'s there.</string>
     <string name="listen_together_server_online">Up · %1$d ms</string>
     <string name="listen_together_server_offline">Not answering at the moment</string>
     <string name="listen_together_server_checking">Checking…</string>
@@ -1081,7 +1070,6 @@
     <string name="download_liked_songs">Save your likes</string>
     <string name="download_liked_songs_subtitle">Saves Liked Music now and every song you like later</string>
     <string name="playlist_sync_ask_title">New songs: %2$d · %1$s</string>
-    <string name="playlist_sync_ask_text">Tap to save them</string>
     <string name="playlist_sync_done_title">%2$d added to %1$s</string>
     <string name="playlist_updates_channel">Playlist changes</string>
 
@@ -1534,9 +1522,6 @@
     <string name="haptic_splash_strength_subtitle" formatted="false">How hard the logo\'s pulses hit at launch. 100% is the most your phone gives.</string>
     <string name="splash_screen">Opening animation</string>
     <string name="splash_screen_subtitle">The spinning logo when you open Ciel. Off goes straight to the app.</string>
-    <string name="ciel_intelligence">AI features</string>
-    <string name="ciel_intelligence_subtitle">Playlist Studio and the AI models that run on this phone</string>
-    <string name="ai_models_footer">Optional on-phone models for Studio and sharper covers. Tap to add or remove.</string>
     <string name="spotify_library_subtitle_signed_out">Sign in, or bring in a playlist by link</string>
     <string name="spotify_import_link_subtitle">Paste a link to a public playlist</string>
     <string name="submit_live_canvas">Submit Live Canvas</string>
