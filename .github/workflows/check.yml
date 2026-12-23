@@ -50,6 +50,12 @@ jobs:
       - name: Build the debug APKs
         run: ./gradlew :app:assembleProdDebug
 
+      - name: Check the APKs carry the AI runtime
+        run: |
+          for apk in apps/android/build/outputs/apk/prod/debug/*.apk; do
+            unzip -l "$apk" | grep -q libonnxruntime4j_jni.so || { echo "::error::$apk has no ONNX Runtime"; exit 1; }
+          done
+
       - name: Upload the debug APK
         uses: actions/upload-artifact@v4
         with:

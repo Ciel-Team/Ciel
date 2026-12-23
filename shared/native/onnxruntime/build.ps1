@@ -97,5 +97,12 @@ foreach ($abi in $abis) {
 
 $output = Join-Path $repo "app\libs\onnxruntime-android-$version-automix.aar"
 if (Test-Path $output) { Remove-Item -LiteralPath $output -Force }
-[System.IO.Compression.ZipFile]::CreateFromDirectory($aarDir, $output)
+# Names need forward slashes. CreateFromDirectory writes backslashes here, and a Linux
+# build then leaves the libraries out of the APK.
+$zip = [System.IO.Compression.ZipFile]::Open($output, 'Create')
+foreach ($file in Get-ChildItem -LiteralPath $aarDir -Recurse -File) {
+    $name = $file.FullName.Substring($aarDir.Length + 1).Replace('\', '/')
+    $null = [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $name)
+}
+$zip.Dispose()
 Get-Item $output | Select-Object FullName,Length

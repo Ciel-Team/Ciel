@@ -91,11 +91,15 @@ object ArtworkUpscaler : Transformation() {
     private const val TAG = "ArtworkUpscaler"
 }
 
-/** Adds [ArtworkUpscaler] to large artwork requests once its model is downloaded; thumbnails in lists stay untouched. */
+/** Adds [ArtworkUpscaler] to large artwork requests, fetching its model on the first one; thumbnails in lists stay untouched. */
 class ArtworkUpscaleInterceptor : Interceptor {
     override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
         val width = (chain.size.width as? Dimension.Pixels)?.px ?: return chain.proceed()
-        if (width < MIN_TARGET_PX || !AiModels.isReady(AiModels.Id.ARTWORK_UPSCALER)) return chain.proceed()
+        if (width < MIN_TARGET_PX) return chain.proceed()
+        if (!AiModels.isReady(AiModels.Id.ARTWORK_UPSCALER)) {
+            AiModels.ensure(AiModels.Id.ARTWORK_UPSCALER)
+            return chain.proceed()
+        }
         val request = chain.request
         if (ArtworkUpscaler in request.transformations) return chain.proceed()
         // INEXACT keeps the decoder from blowing a small cover up to the view size before the model sees it.
