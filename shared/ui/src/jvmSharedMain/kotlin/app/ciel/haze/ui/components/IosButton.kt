@@ -1,7 +1,8 @@
 package app.ciel.haze.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -47,7 +48,7 @@ fun IosButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(), label = "iosButtonPress")
+    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, tween(140, easing = FastOutSlowInEasing), label = "iosButtonPress")
     val haptics = LocalHapticFeedback.current
     val blue = buttonBlue
     Row(
