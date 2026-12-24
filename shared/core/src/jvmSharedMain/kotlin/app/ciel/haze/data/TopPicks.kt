@@ -509,18 +509,23 @@ object TopPicks {
             ?: return@coroutineScope Result.failure(IllegalStateException("no playlists for $mood"))
         val shelf = candidates.filter { score(it) == best }.random()
         val chosen = playlists(shelf).take(6).shuffled().take(MOOD_PLAYLISTS)
-        val songs = chosen.map { item ->
+        val songs = songsOf(chosen.map { it.browseId!! })
+        if (songs.isEmpty()) Result.failure(IllegalStateException("$mood playlists were empty"))
+        else Result.success(songs)
+    }
+
+    /** The playlists' songs, shuffled together into one queue. */
+    internal suspend fun songsOf(browseIds: List<String>): List<Song> = coroutineScope {
+        browseIds.map { browseId ->
             async {
-                val playlistId = item.browseId!!.removePrefix("VL")
+                val playlistId = browseId.removePrefix("VL")
                 YtMusicRepository.playlistAsAudio(playlistId).getOrNull()?.takeIf { it.isNotEmpty() }
-                    ?: YtMusicRepository.browseSongs(item.browseId!!).getOrNull()?.songs.orEmpty()
+                    ?: YtMusicRepository.browseSongs(browseId).getOrNull()?.songs.orEmpty()
             }
         }.awaitAll().flatten()
             .distinctBy { it.videoId }
             .shuffled()
             .take(MOOD_QUEUE)
-        if (songs.isEmpty()) Result.failure(IllegalStateException("$mood playlists were empty"))
-        else Result.success(songs)
     }
 
     private const val MOOD_PLAYLISTS = 3

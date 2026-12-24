@@ -343,6 +343,7 @@ import app.ciel.haze.ui.components.WebDavConflictAlert
 import app.ciel.haze.ui.components.FieldConfig
 import app.ciel.haze.ui.icons.CielIcons
 import androidx.media3.common.Player
+import app.ciel.haze.data.Christmas
 import app.ciel.haze.data.YtMusicRepository
 import app.ciel.haze.data.TopPicks
 import app.ciel.haze.data.model.TopPick
@@ -1439,6 +1440,23 @@ private fun CielApp(
                     c.playSongs(result.timeline, result.startIndex)
                 }
             }
+        }
+    }
+    var christmasJob by remember { mutableStateOf<Job?>(null) }
+    fun playChristmas() {
+        if (christmasJob?.isActive == true) return
+        val before = playRequestGeneration
+        val name = context.getString(R.string.christmas)
+        Toast.makeText(context, R.string.christmas_finding, Toast.LENGTH_SHORT).show()
+        christmasJob = scope.launch {
+            Christmas.mix()
+                .onSuccess { songs ->
+                    // Anything picked while this loaded wins.
+                    if (playRequestGeneration == before) {
+                        playFrom(songs, 0, QueueSource(name, PlaybackSourceType.BROWSE))
+                    }
+                }
+                .onFailure { Toast.makeText(context, R.string.christmas_failed, Toast.LENGTH_SHORT).show() }
         }
     }
     val play: (List<Song>, Int) -> Unit = { songs, index ->
@@ -3410,6 +3428,13 @@ private fun CielApp(
                 } else {
                     MaterialTheme.colorScheme.background
                 }
+                val snow by AppSettings.snow.collectAsStateWithLifecycle()
+                val stillScreen by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+                if (snow && !stillScreen && selectedTab == TAB_HOME && route == null && detail == null &&
+                    selectedMoodGenre == null && Christmas.isOn()
+                ) {
+                    app.ciel.haze.ui.components.Snowfall(moving = artworkMotion)
+                }
                 val gradedBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
                 // Main tabs only. Drawn before the top bar so the app icon, Replay '26 and the
                 // account button sit sharp on top while the feed blurs under them.
@@ -3473,7 +3498,14 @@ private fun CielApp(
                                 painter = painterResource(R.drawable.ic_logo),
                                 contentDescription = stringResource(R.string.app_name),
                                 tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(34.dp),
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .clickable(
+                                        enabled = Christmas.isOn(),
+                                        onClickLabel = stringResource(R.string.christmas_play),
+                                        onClick = ::playChristmas,
+                                    ),
                             )
                             replayYearBadge?.let { badge ->
                                 Spacer(Modifier.width(12.dp))

@@ -86,6 +86,7 @@ import com.composables.sfsymbols.monochrome.SFHeartFill
 import com.composables.sfsymbols.monochrome.SFHifispeaker
 import com.composables.sfsymbols.monochrome.SFIcloud
 import com.composables.sfsymbols.monochrome.SFIcloudAndArrowUp
+import com.composables.sfsymbols.monochrome.SFSnowflake
 import com.composables.sfsymbols.monochrome.SFIcloudSlash
 import com.composables.sfsymbols.monochrome.SFIphone
 import com.composables.sfsymbols.monochrome.SFInfoCircle
@@ -169,6 +170,7 @@ object SfIcons {
     val CloudUpload: ImageVector by lazy { bold(SfSymbols.Monochrome.SFIcloudAndArrowUp) }
     val Phone: ImageVector by lazy { bold(SfSymbols.Monochrome.SFIphone) }
     val CloudDone: ImageVector by lazy { bold(SfSymbols.Monochrome.SFCheckmarkIcloud) }
+    val Snowflake: ImageVector by lazy { bold(SfSymbols.Monochrome.SFSnowflake) }
     val CloudOff: ImageVector by lazy { bold(SfSymbols.Monochrome.SFIcloudSlash) }
     val ContentCopy: ImageVector by lazy { bold(SfSymbols.Monochrome.SFDocumentOnDocument) }
     val DeleteSweep: ImageVector by lazy { bold(SfSymbols.Monochrome.SFTrash) }

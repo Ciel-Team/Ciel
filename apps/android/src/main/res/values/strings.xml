@@ -1617,4 +1617,10 @@
     <string name="reset_taste_confirm">Wipe it</string>
     <string name="reset_taste_done">Music taste reset. %1$d YouTube history entries removed.</string>
     <string name="reset_taste_failed">Taste cleared, but not YouTube history. Check your connection and retry.</string>
+    <string name="christmas">Christmas</string>
+    <string name="snow">Snow</string>
+    <string name="snow_subtitle">Falling snow on Home, until 5 January</string>
+    <string name="christmas_play">Play Christmas music</string>
+    <string name="christmas_finding">Finding Christmas music…</string>
+    <string name="christmas_failed">Couldn’t load Christmas music</string>
 </resources>

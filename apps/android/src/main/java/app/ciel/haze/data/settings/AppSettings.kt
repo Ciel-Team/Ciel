@@ -238,6 +238,9 @@ object AppSettings {
 
     val reduceAnimation = MutableStateFlow(false)
 
+    /** Snow over Home during the Christmas season. */
+    val snow = MutableStateFlow(true)
+
     /** Sharpens small covers and the Spotify Canvas. */
     val artworkSharpening = MutableStateFlow(true)
 
@@ -699,6 +702,7 @@ object AppSettings {
         showListenTogetherButton.value = prefs.getBoolean(KEY_LISTEN_TOGETHER_BUTTON, false)
         keepScreenOn.value = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
         reduceAnimation.value = withSystemMotion(prefs.getBoolean(KEY_REDUCE_ANIMATION, false))
+        snow.value = prefs.getBoolean(KEY_SNOW, true)
         onboardingComplete.value = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
         highPerformanceMode.value = prefs.getBoolean(KEY_HIGH_PERFORMANCE_MODE, false)
         performanceRefreshRate.value = normalizePerformanceRefreshRate(
@@ -1247,6 +1251,11 @@ object AppSettings {
     fun setArtworkSharpening(value: Boolean) {
         artworkSharpening.value = value
         prefs.edit().putBoolean(KEY_ARTWORK_SHARPENING, value).apply()
+    }
+
+    fun setSnow(value: Boolean) {
+        snow.value = value
+        prefs.edit().putBoolean(KEY_SNOW, value).apply()
     }
 
     fun setReduceAnimation(value: Boolean) {
@@ -2197,6 +2206,7 @@ object AppSettings {
     private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
     private const val KEY_CACHE_LIMIT = "audio_cache_limit_bytes"
     private const val KEY_REDUCE_ANIMATION = "reduce_animation"
+    private const val KEY_SNOW = "snow"
     private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
     private const val KEY_HIGH_PERFORMANCE_MODE = "high_performance_mode"
     private const val KEY_PERFORMANCE_REFRESH_RATE = "performance_refresh_rate"

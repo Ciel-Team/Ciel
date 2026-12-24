@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.offset
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.graphics.Brush
+import app.ciel.haze.data.Christmas
 import app.ciel.haze.ui.components.IosTextField
 import androidx.compose.runtime.mutableIntStateOf
 import app.ciel.haze.ui.icons.Glyphs
@@ -2108,6 +2109,19 @@ fun SettingsScreen(
                         dismissButton = {
                             TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) }
                         },
+                    )
+                }
+            }
+            if (Christmas.isOn()) {
+                val snow by AppSettings.snow.collectAsStateWithLifecycle()
+                val snowTitle = stringResource(R.string.snow)
+                row(snowTitle, "christmas", "winter", "home") {
+                    SettingsRow(
+                        icon = SfIcons.Snowflake,
+                        title = snowTitle,
+                        subtitle = stringResource(R.string.snow_subtitle),
+                        trailing = { IosSwitch(checked = snow, onCheckedChange = AppSettings::setSnow) },
+                        onClick = { AppSettings.setSnow(!snow) },
                     )
                 }
             }
