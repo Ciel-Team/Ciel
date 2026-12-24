@@ -43,6 +43,8 @@ fun AppLockScreen(onUnlock: (title: String, onResult: (Boolean) -> Unit) -> Unit
     ) {
         LaunchedEffect(Unit) { onUnlock(title) {} }
         Box(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding()) {
+            // A dialog is its own window, so the app's snow does not reach it.
+            Snowfall()
             Column(
                 Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,

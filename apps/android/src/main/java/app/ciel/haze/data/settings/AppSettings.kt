@@ -238,7 +238,7 @@ object AppSettings {
 
     val reduceAnimation = MutableStateFlow(false)
 
-    /** Snow over Home during the Christmas season. */
+    /** Falling snow during the Christmas season. */
     val snow = MutableStateFlow(true)
 
     /** Sharpens small covers and the Spotify Canvas. */

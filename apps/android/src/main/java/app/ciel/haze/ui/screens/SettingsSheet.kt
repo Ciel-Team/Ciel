@@ -2115,7 +2115,7 @@ fun SettingsScreen(
             if (Christmas.isOn()) {
                 val snow by AppSettings.snow.collectAsStateWithLifecycle()
                 val snowTitle = stringResource(R.string.snow)
-                row(snowTitle, "christmas", "winter", "home") {
+                row(snowTitle, "christmas", "winter") {
                     SettingsRow(
                         icon = SfIcons.Snowflake,
                         title = snowTitle,

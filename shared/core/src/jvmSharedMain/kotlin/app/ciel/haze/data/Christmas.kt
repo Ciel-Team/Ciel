@@ -5,7 +5,7 @@ import app.ciel.haze.data.model.SearchResult
 import app.ciel.haze.data.model.Song
 import java.time.LocalDate
 
-/** Home's snow and the logo's music, until the season ends. */
+/** The snow and the logo's music, until the season ends. */
 object Christmas {
     private val LAST_DAY: LocalDate = LocalDate.of(2027, 1, 5)
 

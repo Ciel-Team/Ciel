@@ -15,6 +15,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ciel.haze.data.Christmas
+import app.ciel.haze.data.settings.AppSettings
+import app.ciel.haze.ui.screens.LocalArtworkMotion
 import kotlin.math.sin
 
 private const val FLAKES = 60
@@ -35,9 +39,13 @@ fun snowflake(index: Int, seconds: Float): Snowflake {
     )
 }
 
-/** A light fall of snow over Home. It only draws, so touches go to what is under it. */
+/** A light fall of snow over a screen. It only draws, so touches go to what is under it. */
 @Composable
-fun Snowfall(moving: Boolean, modifier: Modifier = Modifier) {
+fun Snowfall(modifier: Modifier = Modifier) {
+    val wanted by AppSettings.snow.collectAsStateWithLifecycle()
+    val still by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+    if (!wanted || still || !Christmas.isOn()) return
+    val moving = LocalArtworkMotion.current
     var seconds by remember { mutableFloatStateOf(0f) }
     // Holds still once the screen has been left alone, like the app's other moving art.
     if (moving) {

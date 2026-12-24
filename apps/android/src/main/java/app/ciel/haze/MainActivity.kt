@@ -569,6 +569,7 @@ class MainActivity : AppCompatActivity() {
                     val locked by app.ciel.haze.security.AppLock.locked.collectAsStateWithLifecycle()
                     if (locked && !showIntro) app.ciel.haze.ui.components.AppLockScreen(onUnlock = ::unlock)
                 }
+                app.ciel.haze.ui.components.Snowfall()
                 }
                 }
             }
@@ -3427,13 +3428,6 @@ private fun CielApp(
                     detailPalette.background
                 } else {
                     MaterialTheme.colorScheme.background
-                }
-                val snow by AppSettings.snow.collectAsStateWithLifecycle()
-                val stillScreen by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-                if (snow && !stillScreen && selectedTab == TAB_HOME && route == null && detail == null &&
-                    selectedMoodGenre == null && Christmas.isOn()
-                ) {
-                    app.ciel.haze.ui.components.Snowfall(moving = artworkMotion)
                 }
                 val gradedBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
                 // Main tabs only. Drawn before the top bar so the app icon, Replay '26 and the
