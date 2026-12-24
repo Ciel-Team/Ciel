@@ -1193,26 +1193,11 @@ private fun CielApp(
         MainViewModel.Feed.MIXES -> mixesPull
         null -> null
     }
-    val scrolled by remember(currentListState) {
-        derivedStateOf {
-            currentListState.firstVisibleItemIndex > 0 ||
-                currentListState.firstVisibleItemScrollOffset > 24
-        }
-    }
 
     val replayEntryId = navigator.entries.lastOrNull { it.route == AppRoute.Replay }?.id
     val replayListState = remember(replayEntryId, replayLandingPage) { LazyListState() }
-    val replayScrolled by remember(replayListState) {
-        derivedStateOf {
-            replayListState.firstVisibleItemIndex > 0 ||
-                replayListState.firstVisibleItemScrollOffset > 24
-        }
-    }
 
     val detailListStates = remember { mutableMapOf<String, LazyListState>() }
-    val detailListState = topDetail?.browseId?.let { browseId ->
-        detailListStates.getOrPut(browseId) { LazyListState() }
-    } ?: remember { LazyListState() }
     val localFolderStates = remember { mutableMapOf<String, LocalFolderState>() }
     LaunchedEffect(detailStack.map { it.browseId }) {
         val open = detailStack.mapTo(HashSet()) { it.browseId }
@@ -1227,13 +1212,6 @@ private fun CielApp(
         val gone = pageKeysSeen.filter { it !in livePageKeys }
         gone.forEach(pageStates::removeState)
         pageKeysSeen.removeAll(gone.toSet())
-    }
-    val detailTitleDrop = with(LocalDensity.current) { DETAIL_TITLE_DROP.toPx() }
-    val detailScrolled by remember(detailListState, detailTitleDrop) {
-        derivedStateOf {
-            detailListState.firstVisibleItemIndex > 0 ||
-                detailListState.firstVisibleItemScrollOffset > detailTitleDrop
-        }
     }
 
     val homeLabel = stringResource(R.string.home)
@@ -3462,7 +3440,10 @@ private fun CielApp(
                                     icon = app.ciel.haze.ui.icons.SfIcons.AutoAwesome,
                                     onOpen = { showStudio = true },
                                 ),
-                                deviceItems = libraryDeviceItems(downloadedReleases) + localPlaylistItems,
+                                // A playlist kept on this phone is listed once, downloaded or not.
+                                deviceItems = libraryDeviceItems(
+                                    downloadedReleases.filterNot { saved -> localPlaylists.any { it.browseId == saved.id } },
+                                ) + localPlaylistItems,
                                 ownShelves = if (signedIn) emptyList() else {
                                     val (albums, playlists) = guestSaved.partition { it.browseId.orEmpty().let { id -> id.startsWith("MPRE") || id.startsWith("OLAK5uy_") } }
                                     listOf(
@@ -3517,41 +3498,26 @@ private fun CielApp(
                     )
                 }
                 FrostedTopBar(
+                    // Pages with a heading of their own get none here: over the rows it reads as the same text twice.
                     title = when (route) {
+                        null, AppRoute.Spotify, AppRoute.Replay,
                         AppRoute.Settings, is AppRoute.SettingsSection, is AppRoute.SettingsChoice,
                         AppRoute.AccountScrobbling, AppRoute.Sources, AppRoute.ListenTogether,
                         AppRoute.DriveBackup, AppRoute.DriveDevices, AppRoute.Equalizer,
                         AppRoute.EqualizerPresets, AppRoute.Discord, AppRoute.Connect -> ""
-                        AppRoute.Spotify -> stringResource(R.string.spotify)
                         AppRoute.Import -> stringResource(R.string.import_other)
                         AppRoute.Downloads -> stringResource(R.string.downloads)
                         AppRoute.History -> stringResource(R.string.history)
                         is AppRoute.LibraryShowAll -> route.shelf.title
                         is AppRoute.ArtistShelf -> route.shelf.title
                         AppRoute.Moods -> stringResource(R.string.find_your_mood)
-                        AppRoute.Replay -> stringResource(R.string.replay)
-                        null -> when {
-                            detail != null && detailActiveShelf != null -> detailActiveShelf?.title.orEmpty()
-                            detail != null -> detail.title
-                            selectedMoodGenre != null -> selectedMoodGenre?.title.orEmpty()
-                            else -> ""
-                        }
                     },
                     transparentBackdrop = true,
                     artworkPageChrome = true,
                     backButtonHazeState = hazeState,
                     trailingTitle = if (detail != null && detailActiveShelf != null) detail.title else null,
-                    scrolled = {
-                        when {
-                            route == AppRoute.Replay -> replayScrolled
-                            route != null -> true
-                            detail != null && detailActiveShelf != null -> true
-                            detail != null -> detailScrolled
-                            selectedMoodGenre != null -> moodGenreListState.firstVisibleItemIndex > 0 ||
-                                moodGenreListState.firstVisibleItemScrollOffset > detailTitleDrop
-                            else -> scrolled || selectedTab == TAB_SEARCH
-                        }
-                    },
+                    // The library's Playlists and Albums lists slide under this title, so it leaves once they move.
+                    scrolled = { route !is AppRoute.LibraryShowAll || !libraryShowAllGridState.canScrollBackward },
                     refreshing = currentFeed != null && currentFeed in refreshing,
                     pullFraction = { currentPull?.distanceFraction ?: 0f },
                     onBack = when {
@@ -5878,8 +5844,6 @@ private fun formatDurationText(ms: Long): String {
 }
 
 private const val SEEK_END_GUARD_MS = 1_000L
-
-private val DETAIL_TITLE_DROP = 320.dp
 
 private val PLAYER_PULL_FLING_VELOCITY = 400.dp
 

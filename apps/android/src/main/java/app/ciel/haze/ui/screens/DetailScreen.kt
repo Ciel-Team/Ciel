@@ -335,7 +335,7 @@ fun DetailScreen(
     }
     BackHandler(enabled = folderState?.selecting == true) { folderState?.clear() }
 
-    val downloadedTint = palette.accent.takeUnless { page.browseId.startsWith("local:") }
+    val downloadedTint = palette.accent.takeIf { marksDownloads(page.browseId) }
 
     val canvasEnabled by AppSettings.animatedCanvas.collectAsStateWithLifecycle()
     val fullBleedArtwork by AppSettings.fullBleedDetailArtwork.collectAsStateWithLifecycle()
@@ -701,6 +701,10 @@ fun DetailScreen(
 }
 }
 }
+
+/** Folders and downloads only hold what is on the phone. A playlist kept here can also hold songs that aren't downloaded. */
+internal fun marksDownloads(browseId: String): Boolean =
+    !browseId.startsWith("local:") || browseId.startsWith("local:playlist:") || OfflinePlaylists.isOfflinePlaylist(browseId)
 
 @Composable
 private fun ReleaseHeader(
