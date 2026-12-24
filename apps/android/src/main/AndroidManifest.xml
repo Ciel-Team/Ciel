@@ -41,6 +41,9 @@
         <provider android:authorities="androidx.car.app.connection" />
     </queries>
 
+    <!-- The lock screen player has to come up while another app, or none, is in front. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <application
         android:name=".CielApplication"
         android:allowBackup="true"
@@ -402,6 +405,14 @@
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
             android:value="app.ciel.haze.playback.cast.CastOptionsProvider" />
+
+        <activity
+            android:name=".ui.lockscreen.LockPlayerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Black.NoTitleBar" />
     </application>
 
 </manifest>

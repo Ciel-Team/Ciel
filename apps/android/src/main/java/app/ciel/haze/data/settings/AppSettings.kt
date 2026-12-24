@@ -167,6 +167,10 @@ object AppSettings {
     /** Keep the playing track whole, so seeks and short network drops don't interrupt it. */
     val smartBuffering = MutableStateFlow(false)
 
+    /** Show the player over the lock screen while music plays, under a large or a compact clock. */
+    val lockScreenPlayer = MutableStateFlow(false)
+    val lockScreenLargeClock = MutableStateFlow(true)
+
     val outputPcmMode = MutableStateFlow(OutputPcmMode.PCM_16)
 
     val preferUsbDac = MutableStateFlow(false)
@@ -642,6 +646,8 @@ object AppSettings {
         }.getOrDefault(AutomixPerformanceMode.BALANCED)
         skipSilence.value = prefs.getBoolean(KEY_SKIP_SILENCE, false)
         smartBuffering.value = prefs.getBoolean(KEY_SMART_BUFFERING, false)
+        lockScreenPlayer.value = prefs.getBoolean(KEY_LOCK_SCREEN_PLAYER, false)
+        lockScreenLargeClock.value = prefs.getBoolean(KEY_LOCK_SCREEN_LARGE_CLOCK, true)
         outputPcmMode.value = runCatching {
             OutputPcmMode.valueOf(
                 prefs.getString(KEY_OUTPUT_PCM_MODE, OutputPcmMode.PCM_16.name)
@@ -1081,6 +1087,16 @@ object AppSettings {
     fun setAutomixPerformanceMode(value: AutomixPerformanceMode) {
         automixPerformanceMode.value = value
         prefs.edit().putString(KEY_AUTOMIX_PERFORMANCE_MODE, value.name).apply()
+    }
+
+    fun setLockScreenPlayer(value: Boolean) {
+        lockScreenPlayer.value = value
+        prefs.edit().putBoolean(KEY_LOCK_SCREEN_PLAYER, value).apply()
+    }
+
+    fun setLockScreenLargeClock(value: Boolean) {
+        lockScreenLargeClock.value = value
+        prefs.edit().putBoolean(KEY_LOCK_SCREEN_LARGE_CLOCK, value).apply()
     }
 
     fun setSmartBuffering(value: Boolean) {
@@ -2197,6 +2213,8 @@ object AppSettings {
     private const val KEY_DISCORD_VENDOR_ID = "discord_vendor_id"
     private const val KEY_DISCORD_CLIENT_UUID = "discord_client_uuid"
     private const val KEY_SMART_BUFFERING = "smart_buffering"
+    private const val KEY_LOCK_SCREEN_PLAYER = "lock_screen_player"
+    private const val KEY_LOCK_SCREEN_LARGE_CLOCK = "lock_screen_large_clock"
     private const val KEY_OUTPUT_PCM_MODE = "output_pcm_mode"
     private const val KEY_PREFER_USB_DAC = "prefer_usb_dac"
     private const val KEY_BIT_PERFECT_MODE = "bit_perfect_mode"

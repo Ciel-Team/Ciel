@@ -284,6 +284,14 @@
     <string name="automix_mode_performance_subtitle">4 threads · quickest analysis · warmer and hungrier</string>
     <string name="haptic_feedback">Vibration</string>
     <string name="haptic_feedback_subtitle">Buzzes when you touch controls and when music pauses, resumes or moves on.</string>
+    <string name="lock_screen">Lock Screen</string>
+    <string name="lock_screen_player">Lock screen player</string>
+    <string name="lock_screen_player_subtitle">While music plays, the song fills the lock screen. Swipe up to unlock.</string>
+    <string name="lock_screen_player_needs_overlay">Needs \"Display over other apps\". Tap to allow it.</string>
+    <string name="lock_screen_large_clock">Large clock</string>
+    <string name="lock_screen_large_clock_subtitle">A large glass clock over the player. Off keeps it compact.</string>
+    <string name="lock_screen_swipe_up">Swipe up to unlock</string>
+    <string name="lock_screen_lyrics">Lyrics</string>
     <string name="smart_buffering">Smart Track Buffering</string>
     <string name="smart_buffering_subtitle">Keeps the whole track on this phone as it plays, so seeking and short network drops don\'t interrupt it. Uses extra storage and data.</string>
     <string name="skip_silence">Skip quiet gaps</string>

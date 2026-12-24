@@ -725,6 +725,22 @@ class PlaybackService : MediaLibraryService() {
         return KaraokeMasks.Item(mediaId, uri, seconds)
     }
 
+    /** Puts the player over the lock screen, where the listener asked for it and music plays. */
+    private fun showLockPlayer() {
+        if (!AppSettings.lockScreenPlayer.value || !android.provider.Settings.canDrawOverlays(this)) return
+        if (player?.isPlaying != true && !speakers.isPlaying) return
+        runCatching {
+            startActivity(
+                Intent(this, app.ciel.haze.ui.lockscreen.LockPlayerActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }.onFailure { TrackLog.d("Ciel", "lock screen player not shown: ${it.message}") }
+    }
+
+    private val screenOff = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context?, intent: Intent?) = showLockPlayer()
+    }
+
     private fun publishKaraoke() {
         val exoPlayer = player ?: return
         // The desktop does the separating while it plays.
@@ -1000,6 +1016,9 @@ class PlaybackService : MediaLibraryService() {
             }
 
             if (isPlaying) {
+                // Started while the screen is off: the lock screen player has to be there when
+                // it comes on.
+                if (!getSystemService(android.os.PowerManager::class.java).isInteractive) showLockPlayer()
                 pushDiscordPresence(exoPlayer)
                 startLyricsTicker()
             } else {
@@ -1249,6 +1268,13 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
+        // Screen off is only ever delivered to a receiver registered here, not in the manifest.
+        androidx.core.content.ContextCompat.registerReceiver(
+            this,
+            screenOff,
+            android.content.IntentFilter(Intent.ACTION_SCREEN_OFF),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         runCatching {
             getSystemService(android.net.ConnectivityManager::class.java)?.registerDefaultNetworkCallback(networkCallback)
         }
@@ -6578,6 +6604,7 @@ class PlaybackService : MediaLibraryService() {
 
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(screenOff) }
         runCatching { unregisterReceiver(carConnectionReceiver) }
         runCatching {
             getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(networkCallback)

@@ -24,6 +24,7 @@ import app.ciel.haze.ui.icons.sfSymbol
 import android.content.Context
 import androidx.annotation.StringRes
 import android.content.Intent
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import android.media.AudioFormat
 import android.media.audiofx.AudioEffect
 import android.net.Uri
@@ -1867,6 +1868,51 @@ fun SettingsScreen(
             }
         }
 
+        if (shows(SettingsCategory.LOCK_SCREEN)) SearchableSettingsGroup(search, header = stringResource(R.string.lock_screen)) {
+            val context = LocalContext.current
+            val lockPlayer by AppSettings.lockScreenPlayer.collectAsStateWithLifecycle()
+            val largeClock by AppSettings.lockScreenLargeClock.collectAsStateWithLifecycle()
+            // Read again after a visit to the system's permission page.
+            var mayDraw by remember { mutableStateOf(android.provider.Settings.canDrawOverlays(context)) }
+            LifecycleResumeEffect(Unit) {
+                mayDraw = android.provider.Settings.canDrawOverlays(context)
+                onPauseOrDispose {}
+            }
+            fun turn(on: Boolean) {
+                AppSettings.setLockScreenPlayer(on)
+                if (on && !mayDraw) {
+                    context.startActivity(
+                        android.content.Intent(
+                            android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            android.net.Uri.parse("package:" + context.packageName),
+                        ),
+                    )
+                }
+            }
+            val lockTitle = stringResource(R.string.lock_screen_player)
+            row(lockTitle, "lock", "screen", "clock") {
+                SettingsRow(
+                    icon = SfIcons.Fullscreen,
+                    title = lockTitle,
+                    subtitle = stringResource(
+                        if (lockPlayer && !mayDraw) R.string.lock_screen_player_needs_overlay else R.string.lock_screen_player_subtitle,
+                    ),
+                    trailing = { IosSwitch(checked = lockPlayer, onCheckedChange = ::turn) },
+                    onClick = { turn(!lockPlayer || !mayDraw) },
+                )
+            }
+            val clockTitle = stringResource(R.string.lock_screen_large_clock)
+            row(clockTitle, "lock", "screen", "clock") {
+                SettingsRow(
+                    icon = SfIcons.Appearance,
+                    title = clockTitle,
+                    subtitle = stringResource(R.string.lock_screen_large_clock_subtitle),
+                    trailing = { IosSwitch(checked = largeClock, onCheckedChange = AppSettings::setLockScreenLargeClock) },
+                    onClick = { AppSettings.setLockScreenLargeClock(!largeClock) },
+                )
+            }
+        }
+
         if (shows(SettingsCategory.PERFORMANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.performance)) {
             val highPerformanceModeTitle = stringResource(R.string.high_performance_mode)
             row(highPerformanceModeTitle, "frame rate", "refresh rate", "hz", "battery", "smooth") {
@@ -3553,6 +3599,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
     PLAYBACK(R.string.playback),
     CONTENT_PREFERENCES(R.string.content_preferences),
     APPEARANCE(R.string.appearance),
+    LOCK_SCREEN(R.string.lock_screen),
     PERFORMANCE(R.string.performance),
     LOCAL_MUSIC(R.string.local_music),
     STORAGE(R.string.storage),
@@ -3567,6 +3614,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
             PLAYBACK -> SfIcons.PlayCircle
             CONTENT_PREFERENCES -> SfIcons.Video
             APPEARANCE -> SfIcons.Appearance
+            LOCK_SCREEN -> SfIcons.Fullscreen
             PERFORMANCE -> SfIcons.Performance
             LOCAL_MUSIC -> SfIcons.LibraryMusic
             STORAGE -> SfIcons.Storage
