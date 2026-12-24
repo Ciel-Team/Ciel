@@ -1443,17 +1443,17 @@ private fun CielApp(
         }
     }
     var christmasJob by remember { mutableStateOf<Job?>(null) }
+    val christmasName = stringResource(R.string.christmas)
     fun playChristmas() {
         if (christmasJob?.isActive == true) return
         val before = playRequestGeneration
-        val name = context.getString(R.string.christmas)
         Toast.makeText(context, R.string.christmas_finding, Toast.LENGTH_SHORT).show()
         christmasJob = scope.launch {
             Christmas.mix()
                 .onSuccess { songs ->
                     // Anything picked while this loaded wins.
                     if (playRequestGeneration == before) {
-                        playFrom(songs, 0, QueueSource(name, PlaybackSourceType.BROWSE))
+                        playFrom(songs, 0, QueueSource(christmasName, PlaybackSourceType.BROWSE))
                     }
                 }
                 .onFailure { Toast.makeText(context, R.string.christmas_failed, Toast.LENGTH_SHORT).show() }
