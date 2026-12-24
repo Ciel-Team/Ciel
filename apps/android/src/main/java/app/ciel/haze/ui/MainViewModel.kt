@@ -2785,48 +2785,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             // Only now, so + takes the whole playlist and never just the part loaded so far.
             _detailStack.value = _detailStack.value.map {
-                if (it.browseId == browseId) it.copy(library = LibraryState(browseId, saved = false)) else it
+                if (it.browseId == browseId) {
+                    it.copy(library = LibraryState(browseId, saved = LocalPlaylistStore.getPlaylist(spotifyCopyId(browseId)) != null))
+                } else it
             }
         }
     }
 
-    private val spotifyAdding = HashSet<String>()
+    private fun spotifyCopyId(browseId: String) = "sp_local_" + browseId.removePrefix(SPOTIFY_PAGE_PREFIX)
 
-    /** The + on a Spotify playlist: finds its songs on YouTube Music and saves them as a playlist of your own. */
-    // shortcut: a reopened page offers + again and makes a second copy; remember what was added if that bites.
+    /** The + on a Spotify playlist: keeps its songs on this phone as they are. Each is found on YouTube Music when it is wanted. */
     fun addSpotifyPlaylist(browseId: String, notice: (String) -> Unit) {
         val page = _detailStack.value.lastOrNull { it.browseId == browseId } ?: return
-        if (page.library?.saved == true) return notice(text(R.string.spotify_import_done, page.title))
         val songs = (page.songs as? UiState.Success)?.data.orEmpty()
-        // Two playlists may be adding at once: their searches still go one at a time.
-        if (songs.isEmpty() || !spotifyAdding.add(browseId)) return
-        fun update(change: (DetailPage) -> DetailPage) {
-            _detailStack.value = _detailStack.value.map { if (it.browseId == browseId) change(it) else it }
+        if (songs.isEmpty()) return
+        val id = spotifyCopyId(browseId)
+        if (LocalPlaylistStore.getPlaylist(id) == null) LocalPlaylistStore.savePlaylist(page.title, songs, id)
+        _detailStack.value = _detailStack.value.map {
+            if (it.browseId == browseId) it.copy(library = LibraryState(browseId, saved = true)) else it
         }
-        viewModelScope.launch {
-            val found = try {
-                SpotifyMatches.findAll(songs) { done ->
-                    update { it.copy(subtitle = text(R.string.spotify_import_matching, done, songs.size)) }
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                return@launch notice(text(R.string.spotify_search_refused))
-            } finally {
-                update { it.copy(subtitle = page.subtitle) }
-            }
-            if (found.isEmpty()) return@launch notice(text(R.string.spotify_import_none))
-            val saved = savePlaylist(page.title, PlaylistPrivacy.PRIVATE, found.map { it.videoId }, found)
-            update { it.copy(library = it.library?.copy(saved = true)) }
-            val missed = songs.size - found.size
-            notice(
-                listOfNotNull(
-                    text(if (saved.refused) R.string.spotify_import_local_fallback else R.string.spotify_import_done, saved.title),
-                    text(R.string.spotify_import_unmatched, missed).takeIf { missed > 0 },
-                    text(R.string.import_unsaved, saved.unsaved).takeIf { saved.unsaved > 0 },
-                ).joinToString(" — "),
-            )
-        }.invokeOnCompletion { spotifyAdding.remove(browseId) }
+        notice(text(R.string.spotify_import_done, page.title))
     }
 
     private fun SpotifyTrack.asPendingSong() = Song(
@@ -2880,7 +2858,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         app.ciel.haze.data.spotify.LocalPlaylistStore.getPlaylist(browseId)?.let { playlist ->
-            return nonEmpty(playlist.songs) { text(R.string.spotify_import_empty_playlist) }
+            return nonEmpty(playlist.songs.map { SpotifyMatches.known(it) ?: it }) { text(R.string.spotify_import_empty_playlist) }
         }
         remoteLibrary(browseId)?.let { return remoteSongsState(it) }
         LocalGroups.folderOf(browseId)?.let { folderId ->

@@ -2042,6 +2042,21 @@ private fun CielApp(
             }
         }
     }
+    // A saved Spotify playlist's songs are found first, one by one. After a refusal, a second try carries on from there.
+    val findThenDownload: (List<Song>, DownloadTarget?) -> Unit = { songs, from ->
+        if (songs.none { it.isMatchPending }) startDownload(songs, from) else scope.launch {
+            try {
+                val found = SpotifyMatches.findAll(songs) { done ->
+                    showQueueNotice(resources.getString(R.string.spotify_import_matching, done, songs.size))
+                }
+                if (found.isEmpty()) showQueueNotice(resources.getString(R.string.spotify_import_none)) else startDownload(found, from)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showQueueNotice(resources.getString(R.string.spotify_search_refused))
+            }
+        }
+    }
     val downloadFromCache: (List<Song>) -> Unit = { songs ->
         val cleaned = songs.map { it.copy(downloadFormat = null, localDateAddedSeconds = null) }
         Downloads.preferCachedCopy(cleaned.map { it.videoId })
@@ -4778,7 +4793,7 @@ private fun CielApp(
                 onDownloadAll = if (target.type == BrowseType.ARTIST) {
                     target.browseId?.let { id -> { browseActions = null; artistDownload(id) } }
                 } else act { songs ->
-                    startDownload(
+                    findThenDownload(
                         songs,
                         target.browseId
                             ?.takeIf { target.type != BrowseType.ARTIST }

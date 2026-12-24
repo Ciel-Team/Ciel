@@ -63,8 +63,7 @@ object LocalPlaylistStore {
         }
     }
 
-    fun savePlaylist(title: String, songs: List<Song>): LocalPlaylist {
-        val id = "sp_local_" + System.currentTimeMillis()
+    fun savePlaylist(title: String, songs: List<Song>, id: String = "sp_local_" + System.currentTimeMillis()): LocalPlaylist {
         val playlist = LocalPlaylist(id = id, title = title, songs = songs)
         val updated = listOf(playlist) + _playlists.value.filterNot { it.id == id }
         _playlists.value = updated
@@ -100,7 +99,8 @@ object LocalPlaylistStore {
     fun removeSong(browseId: String, song: Song) {
         val updated = _playlists.value.map { playlist ->
             if (playlist.browseId != browseId) return@map playlist
-            val index = playlist.songs.indexOfFirst { it.videoId == song.videoId }
+            // A Spotify song may be shown as the one it turned out to be.
+            val index = playlist.songs.indexOfFirst { it.videoId == song.videoId || SpotifyMatches.known(it)?.videoId == song.videoId }
             if (index < 0) playlist else playlist.copy(songs = playlist.songs.filterIndexed { i, _ -> i != index })
         }
         _playlists.value = updated

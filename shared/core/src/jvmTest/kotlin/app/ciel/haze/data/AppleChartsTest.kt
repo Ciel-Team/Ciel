@@ -3,7 +3,11 @@ package app.ciel.haze.data
 import app.ciel.haze.data.AppleCharts.Entry
 import app.ciel.haze.data.model.BrowseItem
 import app.ciel.haze.data.model.BrowseType
+import app.ciel.haze.data.model.ShelfItem
 import app.ciel.haze.data.model.Song
+import java.io.File
+import kotlin.test.AfterTest
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -15,6 +19,40 @@ class AppleChartsTest {
 
     private fun song(id: String, title: String, artist: String, ugc: Boolean = false) =
         Song(videoId = id, title = title, artist = artist, thumbnailUrl = null, isUgc = ugc)
+
+    @AfterTest fun forget() {
+        AppleCharts.store = null
+    }
+
+    private fun item(title: String) = ShelfItem(title, "Artist", null, videoId = "yt-$title", browseId = null)
+
+    @Test fun aRestartOnlySearchesForWhatIsNewOnTheChart() = runBlocking {
+        val file = File.createTempFile("charts", ".json").apply { deleteOnExit() }
+        val searched = ArrayList<String>()
+        suspend fun start(vararg chart: String): List<String> {
+            AppleCharts.store = file
+            return AppleCharts.cached("songs", { chart.toList() }) { searched += it; item(it) }.map { it.title }
+        }
+        assertEquals(listOf("a", "b"), start("a", "b"))
+        assertEquals(listOf("b", "c"), start("b", "c"))
+        assertEquals(listOf("a", "b", "c"), searched)
+    }
+
+    @Test fun aRefusedSearchEndsTheRoundAndIsTriedAgainLater() = runBlocking {
+        AppleCharts.store = null
+        var refusing = true
+        val searched = ArrayList<String>()
+        suspend fun round() = AppleCharts.cached("songs", { listOf("a", "b", "c") }) {
+            searched += it
+            if (refusing && it == "b") error("403 Forbidden")
+            item(it)
+        }.map { it.title }
+        assertEquals(listOf("a"), round())
+        assertEquals(listOf("a", "b"), searched)
+        refusing = false
+        assertEquals(listOf("a", "b", "c"), round())
+        assertEquals(listOf("a", "b", "b", "c"), searched)
+    }
 
     @Test fun parsesTheChartInOrder() {
         val body = """{"feed":{"results":[{"name":"Area 51","artistName":"Cheema Y & Gur Sidhu"},{"name":"NITROUS","artistName":"Don Toliver","artistUrl":"https://music.apple.com/us/artist/don-toliver/1"},{"artistName":"No title"}]}}"""

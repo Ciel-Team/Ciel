@@ -1,5 +1,7 @@
 package app.ciel.haze.data.model
 
+import kotlinx.serialization.Serializable
+
 enum class QueueTier {
     USER_QUEUE,
     CONTEXT,
@@ -257,6 +259,7 @@ enum class SearchFilter(
     LIBRARY("Library", "agIYBA==", requiresAuth = true);
 }
 
+@Serializable
 data class ShelfItem(
     val title: String,
     val subtitle: String,

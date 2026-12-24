@@ -71,6 +71,7 @@ class CielApplication : Application(), SingletonImageLoader.Factory, Configurati
         super.onCreate()
         app.ciel.haze.ui.icons.SfIcons.installGlyphs()
         app.ciel.haze.ui.icons.SymbolMotion.paint = { it.accentInk() }
+        app.ciel.haze.data.AppleCharts.store = java.io.File(filesDir, "chart_matches.json")
         app.ciel.haze.data.YtMusicRepository.discoveryOn = {
             runCatching { app.ciel.haze.data.sources.SourceResolver.youTubeOn() }.getOrDefault(true)
         }

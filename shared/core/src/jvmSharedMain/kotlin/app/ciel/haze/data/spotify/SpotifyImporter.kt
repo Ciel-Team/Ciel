@@ -2,6 +2,7 @@ package app.ciel.haze.data.spotify
 
 import app.ciel.haze.data.Http
 import app.ciel.haze.data.YtMusicRepository
+import app.ciel.haze.data.innertube.Innertube
 import app.ciel.haze.data.model.SearchFilter
 import app.ciel.haze.data.model.SearchResult
 import app.ciel.haze.data.model.Song
@@ -138,7 +139,13 @@ object SpotifyImporter {
     /** Null when YouTube Music has no such song. A search that fails throws, so it isn't taken for that. */
     suspend fun matchTrack(track: SpotifyTrack): Song? {
         val query = listOf(track.title, track.artist).filter { it.isNotBlank() }.joinToString(" ")
-        val candidates = YtMusicRepository.search(query, SearchFilter.SONGS).getOrThrow()
+        val candidates = YtMusicRepository.search(query, SearchFilter.SONGS)
+            // YouTube may refuse guests for a while: signed in, search the way the Search tab does.
+            .recoverCatching {
+                if (Innertube.cookie == null) throw it
+                YtMusicRepository.search(query, SearchFilter.SONGS, anonymous = false).getOrThrow()
+            }
+            .getOrThrow()
             .filterIsInstance<SearchResult.Track>()
             .map { it.song }
         return TrackMatcher.best(

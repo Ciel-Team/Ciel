@@ -444,8 +444,8 @@ object YtMusicRepository {
         }
     }
 
-    suspend fun search(query: String, filter: SearchFilter): Result<List<SearchResult>> =
-        searchPage(query, filter).map { it.rows }
+    suspend fun search(query: String, filter: SearchFilter, anonymous: Boolean = true): Result<List<SearchResult>> =
+        searchPage(query, filter, anonymous).map { it.rows }
 
     private fun SearchResult.identityKey(): String = when (this) {
         is SearchResult.TopTrack -> "v:${song.videoId}"
@@ -989,29 +989,17 @@ object YtMusicRepository {
     private suspend fun <T> call(label: String, block: suspend () -> T): Result<T> =
         withContext(Dispatchers.IO) {
             if (DISCOVERY.any(label::startsWith) && !discoveryOn()) return@withContext Result.failure(YouTubeOffException())
-            runCatching {
-                onceMoreIfRejected(
-                    renew = {
-                        Log.w(TAG, "$label rejected; renewing once")
-                        // A guest has no session to refresh, only a visitor id YouTube may have stopped taking.
-                        if (Innertube.cookie == null) Innertube.ensureVisitorData(refresh = true) else Innertube.refreshSessionScope()
-                    },
-                    block = block,
-                )
+            runCatching { block() }.recoverCatching { failure ->
+                val rejected = failure.message?.contains("401") == true ||
+                    failure.message?.contains("403") == true ||
+                    failure.message?.contains("rejected", true) == true
+                if (!rejected || Innertube.cookie == null) throw failure
+                Log.w(TAG, "$label rejected; refreshing active session context once")
+                Innertube.refreshSessionScope()
+                block()
             }
                 .onFailure { if (it is CancellationException) throw it }
                 .onSuccess { Log.d(TAG, "$label ok") }
                 .onFailure { Log.w(TAG, "$label failed: ${it.message}") }
         }
 }
-
-/** Runs [block], and once more after [renew] if YouTube rejected it. */
-internal suspend fun <T> onceMoreIfRejected(renew: suspend () -> Unit, block: suspend () -> T): T =
-    try {
-        block()
-    } catch (failure: Exception) {
-        val message = failure.message.orEmpty()
-        if ("401" !in message && "403" !in message && !message.contains("rejected", ignoreCase = true)) throw failure
-        renew()
-        block()
-    }

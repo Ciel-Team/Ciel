@@ -99,7 +99,7 @@ internal object ArtistPool {
             coroutineScope {
                 chunk.forEach { name ->
                     launch {
-                        val found = AppleCharts.findArtist(name) ?: return@launch
+                        val found = AppleCharts.findArtist(name).getOrNull() ?: return@launch
                         val choice = ArtistChoice(ArtistRef(found.title, found.browseId), found.thumbnailUrl)
                         artists.update { list -> if (list.any { it.artist.browseId == found.browseId }) list else list + choice }
                     }
