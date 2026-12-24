@@ -284,6 +284,8 @@
     <string name="automix_mode_performance_subtitle">4 threads · quickest analysis · warmer and hungrier</string>
     <string name="haptic_feedback">Vibration</string>
     <string name="haptic_feedback_subtitle">Buzzes when you touch controls and when music pauses, resumes or moves on.</string>
+    <string name="smart_buffering">Smart Track Buffering</string>
+    <string name="smart_buffering_subtitle">Keeps the whole track on this phone as it plays, so seeking and short network drops don\'t interrupt it. Uses extra storage and data.</string>
     <string name="skip_silence">Skip quiet gaps</string>
     <string name="skip_silence_subtitle">Cuts silences longer than a second</string>
     <string name="skip_silence_float_subtitle">Not available with 32-bit float output</string>

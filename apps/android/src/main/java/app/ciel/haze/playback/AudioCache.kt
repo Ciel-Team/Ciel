@@ -13,7 +13,10 @@ import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.datasource.DataSpec
+import androidx.media3.exoplayer.dash.offline.DashDownloader
 import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheKeyFactory
@@ -44,6 +47,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
@@ -720,8 +724,12 @@ object AudioCache {
 
     private var upstreamFactory: DataSource.Factory? = null
 
-    fun setUpstream(factory: DataSource.Factory) {
+    private var manifestUpstream: DataSource.Factory? = null
+
+    /** [manifests] is the upstream that may open a DASH manifest, as the player's own does. */
+    fun setUpstream(factory: DataSource.Factory, manifests: DataSource.Factory) {
         upstreamFactory = factory
+        manifestUpstream = manifests
     }
 
     /** Resolve Replay previews through the same sources and cache as normal playback. */
@@ -846,13 +854,51 @@ object AudioCache {
         TrackLog.d(TAG, "stopped short of caching $videoId in full", about = videoId)
     }
 
-    private suspend fun cacheWholeOnce(videoId: String): Boolean {
+    private var wholeJob: Job? = null
+
+    /**
+     * Smart Track Buffering: keeps the playing [item] whole as it plays. Null stops it.
+     */
+    fun bufferWhole(item: MediaItem?) {
+        wholeJob?.cancel()
+        wholeJob = null
+        val uri = item?.localConfiguration?.uri ?: return
+        if (uri.scheme == "file" || uri.scheme == "content" || item.mediaId in Downloads.saved.value) return
+        val upstream = manifestUpstream ?: return
+        wholeJob = scope.launch(TrackLog.about(item.mediaId)) {
+            // The start of the song loads first.
+            delay(PREFETCH_DELAY_MS)
+            repeat(MAX_ATTEMPTS) {
+                val done = runCatching {
+                    if (item.localConfiguration?.mimeType == MimeTypes.APPLICATION_MPD) {
+                        val dash = DashDownloader.Factory(cacheFactory(upstream)).create(item)
+                        runInterruptible(Dispatchers.IO) { dash.download(null) }
+                        true
+                    } else if (uri.getQueryParameter("v") != null) {
+                        // YouTube is read in pieces, as the read-ahead does.
+                        cacheWholeOnce(item.mediaId) { true }
+                    } else {
+                        val writer = CacheWriter(cacheFactory(upstream).createDataSource(), DataSpec(uri), null, null)
+                        runInterruptible(Dispatchers.IO) { writer.cache() }
+                        true
+                    }
+                }.onFailure {
+                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    TrackLog.d(TAG, "whole-track buffer stopped: ${it.message}", about = item.mediaId)
+                }.getOrDefault(false)
+                if (done) return@launch
+                delay(RETRY_DELAY_MS)
+            }
+        }
+    }
+
+    private suspend fun cacheWholeOnce(videoId: String, wanted: () -> Boolean = { pendingQueue.firstOrNull() == videoId }): Boolean {
         val total = runCatching { StreamResolver.contentLength(videoId) }.getOrNull()
             ?: return false
 
         var position = 0L
         while (position < total) {
-            if (pendingQueue.firstOrNull() != videoId) return false
+            if (!wanted()) return false
             val length = minOf(CHUNK_BYTES, total - position)
             if (cache.getCachedBytes(videoId, position, length) < length) {
                 fetch(videoId, position, length)

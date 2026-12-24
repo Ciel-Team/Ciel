@@ -1057,6 +1057,7 @@ class PlaybackService : MediaLibraryService() {
             }
 
             if (!isQueueUndoRestoring(exoPlayer)) speakers.onLocalTransition(mediaItem, reason)
+            if (AppSettings.smartBuffering.value) AudioCache.bufferWhole(mediaItem)
 
             onTrackBecameCurrent(
                 mediaItem,
@@ -1298,6 +1299,11 @@ class PlaybackService : MediaLibraryService() {
                     delay(KARAOKE_TICK_MS)
                 }
                 AppSettings.karaokeStatus.value = KaraokeStatus.Off
+            }
+        }
+        scope.launch {
+            AppSettings.smartBuffering.collect { on ->
+                AudioCache.bufferWhole(if (on) player?.currentMediaItem else null)
             }
         }
         scope.launch {
@@ -1604,10 +1610,10 @@ class PlaybackService : MediaLibraryService() {
         val defaultDataSourceFactory = SmbDataSource.RoutingFactory(
             DefaultDataSource.Factory(this, resolvingFactory(reopenManifests = false)),
         )
-        AudioCache.setUpstream(defaultDataSourceFactory)
         val playbackDataSourceFactory = SmbDataSource.RoutingFactory(
             DefaultDataSource.Factory(this, resolvingFactory(reopenManifests = true)),
         )
+        AudioCache.setUpstream(defaultDataSourceFactory, playbackDataSourceFactory)
         mediaSourceFactory = DefaultMediaSourceFactory(
             MusicOnlyPlayback.holdingFactory(AudioCache.playbackFactory(playbackDataSourceFactory)),
             DsdExtractorsFactory(),

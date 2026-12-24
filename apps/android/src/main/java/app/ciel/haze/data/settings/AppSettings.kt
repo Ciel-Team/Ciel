@@ -164,6 +164,9 @@ object AppSettings {
     val automixPerformanceMode = MutableStateFlow(AutomixPerformanceMode.BALANCED)
     val skipSilence = MutableStateFlow(false)
 
+    /** Keep the playing track whole, so seeks and short network drops don't interrupt it. */
+    val smartBuffering = MutableStateFlow(false)
+
     val outputPcmMode = MutableStateFlow(OutputPcmMode.PCM_16)
 
     val preferUsbDac = MutableStateFlow(false)
@@ -632,6 +635,7 @@ object AppSettings {
             )
         }.getOrDefault(AutomixPerformanceMode.BALANCED)
         skipSilence.value = prefs.getBoolean(KEY_SKIP_SILENCE, false)
+        smartBuffering.value = prefs.getBoolean(KEY_SMART_BUFFERING, false)
         outputPcmMode.value = runCatching {
             OutputPcmMode.valueOf(
                 prefs.getString(KEY_OUTPUT_PCM_MODE, OutputPcmMode.PCM_16.name)
@@ -1057,6 +1061,11 @@ object AppSettings {
     fun setAutomixPerformanceMode(value: AutomixPerformanceMode) {
         automixPerformanceMode.value = value
         prefs.edit().putString(KEY_AUTOMIX_PERFORMANCE_MODE, value.name).apply()
+    }
+
+    fun setSmartBuffering(value: Boolean) {
+        smartBuffering.value = value
+        prefs.edit().putBoolean(KEY_SMART_BUFFERING, value).apply()
     }
 
     fun setSkipSilence(value: Boolean) {
@@ -2163,6 +2172,7 @@ object AppSettings {
     private const val KEY_SLEEP_TIMER_FADE_OUT = "sleep_timer_fade_out"
     private const val KEY_AUTOMIX_PERFORMANCE_MODE = "automix_performance_mode"
     private const val KEY_SKIP_SILENCE = "skip_silence"
+    private const val KEY_SMART_BUFFERING = "smart_buffering"
     private const val KEY_OUTPUT_PCM_MODE = "output_pcm_mode"
     private const val KEY_PREFER_USB_DAC = "prefer_usb_dac"
     private const val KEY_BIT_PERFECT_MODE = "bit_perfect_mode"
