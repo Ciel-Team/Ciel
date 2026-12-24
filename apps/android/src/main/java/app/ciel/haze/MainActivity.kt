@@ -219,6 +219,7 @@ import app.ciel.haze.ui.screens.SourceEditorAlert
 import app.ciel.haze.ui.screens.SourcesScreen
 import app.ciel.haze.data.sources.TrackMatcher
 import app.ciel.haze.ui.screens.SpotifyCanvasAuthScreen
+import app.ciel.haze.ui.screens.ImportScreen
 import app.ciel.haze.ui.screens.SpotifyLibraryScreen
 import app.ciel.haze.data.spotify.SPOTIFY_PAGE_PREFIX
 import app.ciel.haze.playback.AudioCache
@@ -2926,6 +2927,18 @@ private fun CielApp(
                                 listState = replayListState,
                                 landingPage = replayLandingPage,
                             )
+                        } else if (pageRoute == AppRoute.Import) {
+                            ImportScreen(
+                                onCreate = { name, songs ->
+                                    viewModel.createPlaylistAndReport(
+                                        title = name,
+                                        privacy = app.ciel.haze.data.model.PlaylistPrivacy.PRIVATE,
+                                        videoIds = songs.map { it.videoId },
+                                        songs = songs,
+                                    )
+                                },
+                                contentPadding = listPadding,
+                            )
                         } else if (pageRoute == AppRoute.Spotify) {
                             SpotifyLibraryScreen(
                                 onOpenPlaylist = { playlist ->
@@ -2970,6 +2983,7 @@ private fun CielApp(
                                 onOpenResonanceLogin = { showResonanceLogin = true },
                                 onOpenDiscord = { navigator.push(AppRoute.Discord) },
                                 onOpenSpotify = { navigator.push(AppRoute.Spotify) },
+                                onOpenImport = { navigator.push(AppRoute.Import) },
                                 contentPadding = listPadding,
                             )
                         } else if (pageRoute == AppRoute.Sources) {
@@ -3483,6 +3497,7 @@ private fun CielApp(
                         AppRoute.DriveBackup, AppRoute.DriveDevices, AppRoute.Equalizer,
                         AppRoute.EqualizerPresets, AppRoute.Discord, AppRoute.Connect -> ""
                         AppRoute.Spotify -> stringResource(R.string.spotify)
+                        AppRoute.Import -> stringResource(R.string.import_other)
                         AppRoute.Downloads -> stringResource(R.string.downloads)
                         AppRoute.History -> stringResource(R.string.history)
                         is AppRoute.LibraryShowAll -> route.shelf.title

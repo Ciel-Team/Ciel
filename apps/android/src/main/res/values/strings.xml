@@ -1201,6 +1201,21 @@
     <string name="song_cache_unlimited_subtitle">The cache can grow until your storage is full.</string>
     <string name="clear_song_cache_title">Remove all cached songs?</string>
     <string name="clear_song_cache_warning">Deletes all cached songs. They stream again when played.</string>
+    <string name="import_other">Import from another service</string>
+    <string name="import_sign_in">Sign in to %1$s. Ciel uses the account you sign in to here.</string>
+    <string name="import_reading">%1$s: reading from %2$s</string>
+    <string name="import_selected">Import %1$d</string>
+    <string name="import_done">Imported %1$d of %2$d.</string>
+    <string name="import_missing">Songs not found: %1$d.</string>
+    <string name="import_lists_failed">Playlists that failed: %1$d.</string>
+    <string name="import_unsaved">Songs not saved: %1$d.</string>
+    <string name="import_refused">YouTube Music wouldn\'t take a playlist, so it is on this phone only.</string>
+    <string name="import_no_answer">%1$s didn\'t answer. Try again in a while.</string>
+    <string name="import_stay">Stay on this page until it finishes.</string>
+    <string name="import_webview_old">Update Android System WebView to use this.</string>
+    <string name="import_liked_songs">Liked Songs</string>
+    <string name="import_library_songs">Library Songs</string>
+
     <string name="spotify_import_title">Bring in a Spotify playlist</string>
     <string name="spotify_import_description">Paste a link to a public playlist. Ciel finds each song on YouTube Music.</string>
     <string name="spotify_import_description_local">Paste a public playlist link. Ciel finds the songs on YouTube Music.</string>

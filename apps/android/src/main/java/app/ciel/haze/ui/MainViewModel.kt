@@ -1027,25 +1027,44 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         songs: List<Song> = emptyList(),
         onResult: ((browseId: String?, title: String, savedLocally: Boolean) -> Unit)? = null,
     ) {
-        val name = title.trim().ifBlank { text(R.string.new_playlist) }
         viewModelScope.launch {
+            val saved = savePlaylist(title, privacy, videoIds, songs)
+            onResult?.invoke(saved.browseId, saved.title, saved.savedLocally)
+        }
+    }
+
+    /** For a caller that has to know how it went. Leaving the caller doesn't stop the save. */
+    suspend fun createPlaylistAndReport(
+        title: String,
+        privacy: PlaylistPrivacy,
+        videoIds: List<String>,
+        songs: List<Song>,
+    ): PlaylistSave = viewModelScope.async { savePlaylist(title, privacy, videoIds, songs) }.await()
+
+    private suspend fun savePlaylist(
+        title: String,
+        privacy: PlaylistPrivacy,
+        videoIds: List<String>,
+        songs: List<Song>,
+    ): PlaylistSave {
+        val name = title.trim().ifBlank { text(R.string.new_playlist) }
             if (authStore.isSignedIn) {
                 val batches = playlistImportBatches(videoIds)
-                YtMusicRepository.createPlaylist(
+                return YtMusicRepository.createPlaylist(
                     title = name,
                     privacy = privacy,
                     videoIds = batches.firstOrNull().orEmpty(),
                 ).fold(
                     onSuccess = { playlistId ->
-                        batches.drop(1).forEach { chunk ->
-                            YtMusicRepository.addToPlaylist(playlistId, chunk)
+                        val unsaved = addBatches(batches.drop(1)) { chunk ->
+                            YtMusicRepository.addToPlaylist(playlistId, chunk).isSuccess
                         }
                         setPlaylistOwned("VL$playlistId", true)
                         libraryStale = true
                         val created = UserPlaylist(
                             playlistId = playlistId,
                             title = name,
-                            subtitle = "${batches.sumOf { it.size }} songs",
+                            subtitle = "${batches.sumOf { it.size } - unsaved} songs",
                             thumbnailUrl = null,
                         )
                         _playlists.value = listOf(created) +
@@ -1061,18 +1080,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                                 ),
                             ) + items.filterNot { it.browseId == created.browseId }
                         }
-                        onResult?.invoke(created.browseId, created.title, false)
+                        PlaylistSave(created.browseId, created.title, savedLocally = false, unsaved = unsaved)
                     },
                     onFailure = {
                         val local = app.ciel.haze.data.spotify.LocalPlaylistStore.savePlaylist(name, songs)
-                        onResult?.invoke(local.browseId, local.title, true)
+                        PlaylistSave(local.browseId, local.title, savedLocally = true, refused = true)
                     },
                 )
             } else {
                 val local = app.ciel.haze.data.spotify.LocalPlaylistStore.savePlaylist(name, songs)
-                onResult?.invoke(local.browseId, local.title, true)
+                return PlaylistSave(local.browseId, local.title, savedLocally = true)
             }
-        }
     }
 
     fun removeFromPlaylist(browseId: String, song: Song) {
@@ -3355,3 +3373,16 @@ internal fun lyricsLookupKey(
 
 internal fun playlistImportBatches(videoIds: List<String>): List<List<String>> =
     videoIds.distinct().chunked(50)
+
+/** How saving a playlist went. [refused]: signed in, and YouTube Music wouldn't make it. */
+data class PlaylistSave(
+    val browseId: String?,
+    val title: String,
+    val savedLocally: Boolean,
+    val refused: Boolean = false,
+    val unsaved: Int = 0,
+)
+
+/** Adds each batch in turn and returns how many songs weren't taken. */
+internal suspend fun addBatches(batches: List<List<String>>, add: suspend (List<String>) -> Boolean): Int =
+    batches.sumOf { if (add(it)) 0 else it.size }

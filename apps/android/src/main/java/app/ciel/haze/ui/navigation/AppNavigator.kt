@@ -17,6 +17,7 @@ sealed interface AppRoute {
     data object History : AppRoute
     data object Discord : AppRoute
     data object Spotify : AppRoute
+    data object Import : AppRoute
     data object Downloads : AppRoute
 
     data object DriveBackup : AppRoute
