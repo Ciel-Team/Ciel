@@ -951,7 +951,7 @@ fun NowPlayingScreen(
         playerFillsWindow(windowWidth)
     val heroMode = !videoMode && (
         spotifyCanvasOnPhone ||
-            (fullBleedArt && playerFillsWindow(windowWidth))
+            (fullBleedArt && fullBleedArtworkAvailable(windowWidth))
         )
 
     val art = rememberPlayerArtwork(remoteArt)
@@ -1490,11 +1490,13 @@ fun NowPlayingScreen(
             }
             val landscapeArtShape: () -> Shape = {
                 val t = dockT()
+                // A cover that runs to the screen's edges has square corners at rest.
+                val resting = if (fullBleedArt) 0.dp else LANDSCAPE_ART_CORNER
                 if (dock == null || t >= 1f) {
-                    dockFrame.cornerShape(LANDSCAPE_ART_CORNER)
+                    dockFrame.cornerShape(resting)
                 } else {
                     val scale = landscapeDockPose()?.scale?.takeIf { it > 0f } ?: 1f
-                    dockFrame.cornerShape(lerp(dock.miniArtCorner(), LANDSCAPE_ART_CORNER, t) / scale)
+                    dockFrame.cornerShape(lerp(dock.miniArtCorner(), resting, t) / scale)
                 }
             }
 
@@ -1505,13 +1507,25 @@ fun NowPlayingScreen(
                         queueOpen -> PlayerPane.Queue
                         else -> PlayerPane.Main
                     },
+                    fullArt = fullBleedArt,
                     background = { backgroundModifier ->
-                        fullArtworkBlurContent(
-                            backgroundModifier
-                                .recordBackdrop(backdropLayer)
-                                .hazeSource(playerHaze)
-                                .then(if (!frostOff) Modifier.hazeSource(queueHaze, zIndex = -1f) else Modifier),
-                        )
+                        val behind = backgroundModifier
+                            .recordBackdrop(backdropLayer)
+                            .hazeSource(playerHaze)
+                            .then(if (!frostOff) Modifier.hazeSource(queueHaze, zIndex = -1f) else Modifier)
+                        if (playerTheme == PlayerTheme.LEGACY) {
+                            LegacyMeshBackdrop(
+                                ambient = ambient,
+                                entry = coverEntry,
+                                imageUrl = remoteArt,
+                                canvasFrame = { canvasFrame.takeIf { canvasOwnsAmbient } },
+                                canvasKey = ambientCanvasKey,
+                                trackKey = song.videoId,
+                                modifier = behind,
+                            )
+                        } else {
+                            fullArtworkBlurContent(behind)
+                        }
                     },
                     artwork = { artworkModifier ->
                         LandscapeArtwork(
@@ -1534,7 +1548,7 @@ fun NowPlayingScreen(
                             onClipResumed = onClipResumed,
                             pausedForTransition = dockMoving || overlayOpen.value,
                             sleeveShape = landscapeArtShape,
-                            shadowFraction = dockT,
+                            shadowFraction = if (fullBleedArt) ({ 0f }) else dockT,
                             modifier = artworkModifier
                                 .then(
                                     if (dock != null) {
@@ -1795,7 +1809,7 @@ fun NowPlayingScreen(
                     .then(dockHost)
                     .background(Color.Black),
             ) {
-                val legacyMeshBackdrop = !tabletArtworkBackdrop && !spotifyCanvasPresentation &&
+                val legacyMeshBackdrop = !spotifyCanvasPresentation &&
                     playerTheme == PlayerTheme.LEGACY
                 val artworkMeshBackdrop = !tabletArtworkBackdrop && playerTheme == PlayerTheme.DEFAULT
                 val fullArtworkBackdropAlpha by animateFloatAsState(

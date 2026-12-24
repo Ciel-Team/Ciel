@@ -1,5 +1,8 @@
 package app.ciel.haze.ui.player
 
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
 import app.ciel.haze.ui.icons.Glyphs
 import app.ciel.haze.sharedui.resources.*
 
@@ -94,9 +97,26 @@ internal fun LandscapePlayerLayout(
     lyricsPane: @Composable () -> Unit,
     queuePane: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    /** The cover runs to the screen's edges on its half, fading into the other side. */
+    fullArt: Boolean = false,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         background(Modifier.fillMaxSize())
+        if (fullArt) {
+            artwork(
+                Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(0.5f)
+                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            Brush.horizontalGradient(0.72f to Color.Black, 1f to Color.Transparent),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    },
+            )
+        }
 
         BoxWithConstraints(
             modifier = Modifier
@@ -129,7 +149,7 @@ internal fun LandscapePlayerLayout(
                             .fillMaxWidth(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        artwork(Modifier.size(minOf(maxWidth, maxHeight)))
+                        if (!fullArt) artwork(Modifier.size(minOf(maxWidth, maxHeight)))
                     }
                     Spacer(Modifier.height(if (compact) 12.dp else 24.dp))
                     actions()
