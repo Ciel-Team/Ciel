@@ -1198,6 +1198,8 @@
     <string name="import_done">Imported %1$d of %2$d.</string>
     <string name="import_missing">Songs not found: %1$d.</string>
     <string name="import_lists_failed">Playlists that failed: %1$d.</string>
+    <string name="import_unsaved">Songs not saved: %1$d.</string>
+    <string name="import_refused">YouTube Music wouldn\'t take a playlist, so it is on this phone only.</string>
     <string name="import_no_answer">%1$s didn\'t answer. Try again in a while.</string>
     <string name="import_stay">Stay on this page until it finishes.</string>
     <string name="import_webview_old">Update Android System WebView to use this.</string>

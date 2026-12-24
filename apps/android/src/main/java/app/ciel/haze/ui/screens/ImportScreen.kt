@@ -55,12 +55,14 @@ import app.ciel.haze.R
 import app.ciel.haze.data.canvas.CANVAS_UA
 import app.ciel.haze.data.imports.ImportList
 import app.ciel.haze.data.imports.allSongs
+import app.ciel.haze.data.imports.expiredCookies
 import app.ciel.haze.data.imports.parseLists
 import app.ciel.haze.data.imports.parseSongs
 import app.ciel.haze.data.model.Song
 import app.ciel.haze.data.spotify.SpotifyImporter
 import app.ciel.haze.data.web.QuietWebChromeClient
 import app.ciel.haze.data.web.disposeWebView
+import app.ciel.haze.ui.PlaylistSave
 import app.ciel.haze.ui.components.IosButton
 import app.ciel.haze.ui.components.IosOutlinedButton
 import app.ciel.haze.ui.icons.SfIcons
@@ -160,7 +162,7 @@ private class ServicePage {
 /** Playlists and liked songs from a service besides Spotify, each read through its own site. */
 @Composable
 fun ImportScreen(
-    onCreate: (name: String, songs: List<Song>) -> Unit,
+    onCreate: suspend (name: String, songs: List<Song>) -> PlaylistSave,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -189,7 +191,7 @@ fun ImportScreen(
 @Composable
 private fun ServiceImport(
     service: ImportService,
-    onCreate: (name: String, songs: List<Song>) -> Unit,
+    onCreate: suspend (name: String, songs: List<Song>) -> PlaylistSave,
     modifier: Modifier,
 ) {
     val supported = remember {
@@ -242,6 +244,8 @@ private fun ServiceImport(
         var made = 0
         var failed = 0
         var missing = 0
+        var unsaved = 0
+        var refused = false
         for ((place, list) in wanted.withIndex()) {
             val label = "${place + 1}/${wanted.size}"
             status = resources.getString(R.string.import_reading, label, service.title)
@@ -277,13 +281,22 @@ private fun ServiceImport(
                 continue
             }
             missing += missed.size
-            onCreate(nameOf(list), songs)
+            val saved = onCreate(nameOf(list), songs)
+            unsaved += saved.unsaved
             made++
+            if (saved.refused) {
+                // This one is on the phone; the rest would fare no better.
+                refused = true
+                failed += wanted.size - place - 1
+                break
+            }
         }
         status = buildString {
             append(resources.getString(R.string.import_done, made, wanted.size))
             if (missing > 0) append(' ').append(resources.getString(R.string.import_missing, missing))
+            if (unsaved > 0) append(' ').append(resources.getString(R.string.import_unsaved, unsaved))
             if (failed > 0) append(' ').append(resources.getString(R.string.import_lists_failed, failed))
+            if (refused) append(' ').append(resources.getString(R.string.import_refused))
         }
     }
 
@@ -309,6 +322,8 @@ private fun ServiceImport(
                             generation++
                         })
                     },
+                    // Matching thousands of songs outlasts the screen timeout.
+                    update = { it.keepScreenOn = busy },
                     onRelease = ::disposeWebView,
                 )
             }
@@ -488,18 +503,10 @@ private fun servicePage(
 
 /** Ends this service's sign-in and no other: the app's sign-ins share one cookie store. */
 private fun signOut(service: ImportService, view: WebView?, done: () -> Unit) {
-    val domain = service.origin.substringAfter("://").split('.').takeLast(2).joinToString(".")
     val cookies = CookieManager.getInstance()
     for (url in service.cookieUrls) {
-        val names = cookies.getCookie(url)?.split(";")
-            ?.map { it.substringBefore("=").trim() }
-            ?.filter { it.isNotEmpty() }
-            .orEmpty()
-        for (name in names) {
-            val expired = "$name=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; Secure"
-            cookies.setCookie(url, expired)
-            cookies.setCookie(url, "$expired; Domain=.$domain")
-        }
+        expiredCookies(url.substringAfter("://"), cookies.getCookie(url))
+            .forEach { cookies.setCookie(url, it) }
         WebStorage.getInstance().deleteOrigin(url)
     }
     cookies.flush()

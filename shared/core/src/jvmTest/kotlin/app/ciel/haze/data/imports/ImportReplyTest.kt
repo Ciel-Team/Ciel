@@ -54,4 +54,21 @@ class ImportReplyTest {
         assertFailsWith<IllegalStateException> { parseLists(obj("{}")) }
         assertFailsWith<IllegalStateException> { parseSongs(obj("{}")) }
     }
+
+    @Test
+    fun everyWayASignInCookieMayHaveBeenSetIsExpired() {
+        val expired = expiredCookies("music.apple.com", "media-user-token=a; itua=b")
+        assertEquals(6, expired.size)
+        assertEquals(
+            listOf("", ".music.apple.com", ".apple.com"),
+            expired.filter { it.startsWith("media-user-token=;") }.map { it.substringAfter("Domain=", "") },
+        )
+        assertEquals(emptyList(), expiredCookies("music.apple.com", null))
+    }
+
+    @Test
+    fun aListGivenTwiceShowsOnce() {
+        val row = """{"id":"p1","title":"Road","picture":null}"""
+        assertEquals(1, parseLists(obj("""{"lists":[$row,$row]}""")).size)
+    }
 }

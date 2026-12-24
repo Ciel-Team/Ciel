@@ -29,7 +29,8 @@ fun parseLists(body: JsonObject): List<ImportList> = body.rows("lists").mapNotNu
         else -> row.word("title") ?: return@mapNotNull null
     }
     ImportList(id, name, row.word("picture"))
-}
+// A list added while pages were read comes twice, and the screen can't show one id twice.
+}.distinctBy { it.id }
 
 /** A song with no title can't be searched for. */
 fun parseSongs(body: JsonObject): ImportPage {
@@ -50,4 +51,19 @@ inline fun allSongs(page: (from: Int) -> ImportPage): List<SpotifyImportTrack> {
         if (next == null || next <= from) return songs
         from = next
     }
+}
+
+/**
+ * Lines that expire every cookie in a `Cookie` header for [host], however each was set: on the host
+ * alone, on it and its subdomains, or on a parent domain (Apple's sign-in is on `.music.apple.com`).
+ */
+fun expiredCookies(host: String, header: String?): List<String> {
+    val labels = host.split('.')
+    val domains = listOf("") + (0..labels.size - 2).map { "; Domain=." + labels.drop(it).joinToString(".") }
+    return header.orEmpty().split(';')
+        .map { it.substringBefore('=').trim() }
+        .filter { it.isNotEmpty() }
+        .flatMap { name ->
+            domains.map { "$name=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; Secure$it" }
+        }
 }

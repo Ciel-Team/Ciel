@@ -2877,7 +2877,7 @@ private fun CielApp(
                         } else if (pageRoute == AppRoute.Import) {
                             ImportScreen(
                                 onCreate = { name, songs ->
-                                    viewModel.createPlaylistWithVideoIds(
+                                    viewModel.createPlaylistAndReport(
                                         title = name,
                                         privacy = app.ciel.haze.data.model.PlaylistPrivacy.PRIVATE,
                                         videoIds = songs.map { it.videoId },
