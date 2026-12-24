@@ -4340,6 +4340,8 @@ private fun CielApp(
                             nowPlaying(playerSong)
                         }
                     }
+                    // The player sheet is its own window, so the app's snow does not reach it.
+                    app.ciel.haze.ui.components.Snowfall(Modifier.matchParentSize())
                     IosMenuPopover(
                         item = songActions?.takeIf { songMenuOrigin == null && menuFromPlayer },
                         anchor = songMenuAnchor,
