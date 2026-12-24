@@ -951,7 +951,8 @@ fun NowPlayingScreen(
         playerFillsWindow(windowWidth)
     val heroMode = !videoMode && (
         spotifyCanvasOnPhone ||
-            (fullBleedArt && fullBleedArtworkAvailable(windowWidth))
+            // The landscape layout draws its own cover, so this is for upright windows.
+            (fullBleedArt && (playerFillsWindow(windowWidth) || (!sideways && tabletSizedPlayer(windowWidth))))
         )
 
     val art = rememberPlayerArtwork(remoteArt)
