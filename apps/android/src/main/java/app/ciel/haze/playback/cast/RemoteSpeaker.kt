@@ -32,6 +32,9 @@ interface RemoteSpeaker {
     fun onLocalRepeatChanged(repeatMode: Int)
 
     fun onLocalStartedPlaying(player: Player)
+
+    /** The listener chose what to play; the player takes it up next. */
+    fun onLocalPick() {}
 }
 
 class Speakers(private val all: List<RemoteSpeaker>) : RemoteSpeaker {
@@ -63,4 +66,5 @@ class Speakers(private val all: List<RemoteSpeaker>) : RemoteSpeaker {
     override fun onLocalQueueChanged() = all.forEach { it.onLocalQueueChanged() }
     override fun onLocalRepeatChanged(repeatMode: Int) = all.forEach { it.onLocalRepeatChanged(repeatMode) }
     override fun onLocalStartedPlaying(player: Player) = all.forEach { it.onLocalStartedPlaying(player) }
+    override fun onLocalPick() = all.forEach { it.onLocalPick() }
 }

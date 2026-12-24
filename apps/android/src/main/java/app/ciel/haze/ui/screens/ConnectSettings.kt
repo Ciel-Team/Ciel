@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,6 +83,7 @@ fun ConnectScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) 
     @Suppress("UNUSED_VARIABLE")
     val sources by app.ciel.haze.data.sources.SourceRegistry.configs.collectAsStateWithLifecycle()
     var editingName by remember { mutableStateOf<String?>(null) }
+    val links = LocalUriHandler.current
     val linked by LinkHub.devices.collectAsState()
     val others = linked.filter { device -> paired.none { it.link == device.id } }
     var adding by remember { mutableStateOf(false) }
@@ -179,6 +181,13 @@ fun ConnectScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) 
                 subtitle = stringResource(R.string.devices_add_subtitle),
                 onClick = { adding = true },
             )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.Computer,
+                title = stringResource(R.string.connect_get_pc),
+                subtitle = stringResource(R.string.connect_get_pc_subtitle),
+                onClick = { links.openUri(PC_DOWNLOAD_URL) },
+            )
         }
 
         SharingSettings(
@@ -197,6 +206,8 @@ fun ConnectScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) 
     }
     if (adding) ConnectedDevicesDialog(onDismiss = { adding = false })
 }
+
+private const val PC_DOWNLOAD_URL = "https://github.com/diimhaze/ciel-pc/releases/latest"
 
 /** What this device shares with the others: the relay, the library and audio files. */
 @Composable

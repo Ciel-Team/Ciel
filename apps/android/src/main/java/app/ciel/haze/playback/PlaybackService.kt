@@ -7949,28 +7949,32 @@ class PlaybackService : MediaLibraryService() {
             mediaItems: List<MediaItem>,
             startIndex: Int,
             startPositionMs: Long,
-        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.future(Dispatchers.IO) {
-            try {
-                setMediaItemsFor(mediaSession, controller, mediaItems, startIndex, startPositionMs)
-            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
-                throw e
-            } catch (e: PlayedInPlaceException) {
-                throw e
-            } catch (e: Exception) {
-                if (e is PartyLockedException) {
-                    reportPartyLocked()
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            // Every controller's choice of a song comes through here.
+            speakers.onLocalPick()
+            return scope.future(Dispatchers.IO) {
+                try {
+                    setMediaItemsFor(mediaSession, controller, mediaItems, startIndex, startPositionMs)
+                } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                    throw e
+                } catch (e: PlayedInPlaceException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (e is PartyLockedException) {
+                        reportPartyLocked()
+                        throw e
+                    }
+                    reportCarError(
+                        getString(
+                            when (e) {
+                                is ExpiredBrowseContextException -> R.string.auto_unavailable_subtitle
+                                is NothingToPlayException -> R.string.no_results
+                                else -> R.string.auto_unavailable_title
+                            },
+                        ),
+                    )
                     throw e
                 }
-                reportCarError(
-                    getString(
-                        when (e) {
-                            is ExpiredBrowseContextException -> R.string.auto_unavailable_subtitle
-                            is NothingToPlayException -> R.string.no_results
-                            else -> R.string.auto_unavailable_title
-                        },
-                    ),
-                )
-                throw e
             }
         }
 

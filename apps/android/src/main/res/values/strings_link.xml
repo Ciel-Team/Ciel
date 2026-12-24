@@ -31,6 +31,8 @@
     <string name="devices_how_to_pair">On your computer: Settings › Connect to Phone. Scan its code, or press Pair.</string>
     <string name="devices_add">Add a computer or TV</string>
     <string name="devices_add_subtitle">Show a code for it, or type the one it shows</string>
+    <string name="connect_get_pc">Get Ciel for PC</string>
+    <string name="connect_get_pc_subtitle">Download it for your computer, then pair it here</string>
     <string name="devices_sharing">Sharing</string>
     <string name="link_send_playing">Send the playing song to %1$s</string>
     <string name="link_only_saved">Only a song saved on this device can be sent.</string>

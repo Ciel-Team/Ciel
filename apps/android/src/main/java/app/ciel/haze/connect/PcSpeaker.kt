@@ -45,6 +45,9 @@ internal class PcSpeaker(
     private var statusAt = 0L
     private var wantsPlay = false
     private var loading = false
+
+    /** A song was chosen here: the next change of song is sent whole, playing. */
+    private var picked = false
     private var requestedPositionMs = 0L
     private var requestedAt = 0L
 
@@ -81,10 +84,15 @@ internal class PcSpeaker(
 
     // ---- start / stop -----------------------------------------------------------------
 
-    fun start(peer: String) {
+    /** [theirs] and [queue] are what the desktop last reported, as of [theirsAt]. */
+    fun start(peer: String, theirs: State? = null, theirsAt: Long = 0L, queue: Queue? = null) {
         if (active && peerId == peer) return
         if (active) stop(resumeHere = false)
         val player = localPlayer() ?: return
+        if (theirs != null && queue != null && follows(theirs, queue)) {
+            follow(peer, player, theirs, theirsAt, queue)
+            return
+        }
         val item = player.currentMediaItem ?: return
         if (!isPortable(item.mediaId)) {
             notPortable(peer)
@@ -99,6 +107,24 @@ internal class PcSpeaker(
         player.stop()
         load(player, position, play = wasPlaying)
         if (AppSettings.karaokeEnabled.value) sendKaraoke()
+        sink?.onRemoteRouteChanged()
+        changed()
+    }
+
+    /** The desktop is already playing: this phone becomes its remote and leaves the music alone. */
+    private fun follow(peer: String, player: ExoPlayer, theirs: State, theirsAt: Long, queue: Queue) {
+        peerId = peer
+        active = true
+        player.pause()
+        player.stop()
+        wantsPlay = true
+        status = theirs
+        // Its shuffle is taken as it is, so this phone does not send its own back.
+        QueueShuffle.setEnabled(theirs.shuffle)
+        peerQueue = queue
+        adoptPeerQueue(player)
+        onState(theirs)
+        statusAt = theirsAt
         sink?.onRemoteRouteChanged()
         changed()
     }
@@ -118,6 +144,7 @@ internal class PcSpeaker(
         status = null
         loading = false
         sentIds = emptyList()
+        picked = false
         peerQueue = null
         localPlayer()?.let { player ->
             val index = s?.track?.id?.let { indexOf(player, it) }
@@ -180,9 +207,13 @@ internal class PcSpeaker(
 
     // ---- the phone's player moved ------------------------------------------------------
 
+    override fun onLocalPick() {
+        if (active) picked = true
+    }
+
     override fun onLocalTransition(item: MediaItem?, reason: Int) {
         if (!active || item == null) return
-        if (item.mediaId == status?.track?.id && !loading) {
+        if (!picked && item.mediaId == status?.track?.id && !loading) {
             // The desktop moved first; this is the phone catching up.
             sendQueue()
             return
@@ -198,12 +229,15 @@ internal class PcSpeaker(
         val at = sentWindow().indexOf(item.mediaId)
         // A new list is sent whole. Only a move inside the list the desktop has is a jump.
         val newList = reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
-        if (at >= 0 && !loading && !newList) {
-            requestedPositionMs = 0L
-            requestedAt = SystemClock.elapsedRealtime()
-            control(Control("jump", id = item.mediaId, index = at))
-        } else {
-            load(player, 0L, play = wantsPlay || reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
+        val chosen = picked
+        picked = false
+        when (desktopMove(picked = chosen, same = false, newList = newList, at = at, loading = loading)) {
+            DesktopMove.Jump -> {
+                requestedPositionMs = 0L
+                requestedAt = SystemClock.elapsedRealtime()
+                control(Control("jump", id = item.mediaId, index = at))
+            }
+            else -> load(player, 0L, play = chosen || wantsPlay || reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
         }
     }
 
@@ -441,3 +475,17 @@ internal class PcSpeaker(
         const val SETTINGS_GRACE_MS = 3_000L
     }
 }
+
+/** What a change of song here asks of the desktop. */
+internal enum class DesktopMove { Queue, Jump, Load }
+
+internal fun desktopMove(picked: Boolean, same: Boolean, newList: Boolean, at: Int, loading: Boolean): DesktopMove = when {
+    picked -> DesktopMove.Load
+    same && !loading -> DesktopMove.Queue
+    at >= 0 && !loading && !newList -> DesktopMove.Jump
+    else -> DesktopMove.Load
+}
+
+/** Whether the desktop is in the middle of its own song, [queue] being that song's. */
+internal fun follows(state: State, queue: Queue): Boolean =
+    state.active && state.playing && state.track != null && queue.tracks.getOrNull(queue.index)?.id == state.track.id

@@ -296,6 +296,11 @@ object LanConnect {
         _speakerVolume.value = null
     }
 
+    private fun startSpeaking(speaker: PcSpeaker, id: String) {
+        val peer = _peers.value.firstOrNull { it.id == id }
+        speaker.start(id, peer?.state, peer?.stateAt ?: 0L, peer?.queue)
+    }
+
     /** The output drawer's row for a desktop. Main thread. */
     fun selectPeer(id: String) {
         if (speaker?.peerId == id && speaker?.active == true) return
@@ -306,10 +311,10 @@ object LanConnect {
         if (s == null) {
             // The playback service isn't up (nothing has played yet): wake it
             // and try again once its speaker exists.
-            withController { main.post { speaker?.start(id) } }
+            withController { main.post { speaker?.let { startSpeaking(it, id) } } }
             return
         }
-        s.start(id)
+        startSpeaking(s, id)
     }
 
     /** Take the music back from the desktop onto this phone. */
