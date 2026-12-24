@@ -33,5 +33,9 @@ jobs:
             *) twin="diimhaze/${name}" ;;
           esac
           git clone --bare "https://x-access-token:${TOKEN}@github.com/${SOURCE}.git" source.git
+          # Nightly tags aren't sent: deleting an old nightly can't reach the twin, which would
+          # push its tag back.
+          git -C source.git for-each-ref --format='delete %(refname)' 'refs/tags/*-nightly.*' |
+            git -C source.git update-ref --stdin
           git -C source.git push --porcelain "https://x-access-token:${TOKEN}@github.com/${twin}.git" \
             'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
