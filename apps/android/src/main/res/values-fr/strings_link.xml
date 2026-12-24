@@ -10,7 +10,6 @@
     <string name="link_no_network">L’association n’a pas pu démarrer sur ce réseau.</string>
     <string name="link_no_address">Pas de Wi-Fi</string>
     <string name="link_relay">Accéder à cet appareil depuis n’importe où (via ciel.party)</string>
-    <string name="link_paired">Associés</string>
     <string name="link_nearby">À proximité</string>
     <string name="link_nearby_hint">%1$s · saisissez son code ci-dessous</string>
     <string name="link_use">Utiliser</string>

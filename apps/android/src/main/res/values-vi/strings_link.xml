@@ -10,7 +10,6 @@
     <string name="link_no_network">Không thể bắt đầu ghép nối trên mạng này.</string>
     <string name="link_no_address">Không dùng Wi-Fi</string>
     <string name="link_relay">Truy cập thiết bị này từ mọi nơi (qua ciel.party)</string>
-    <string name="link_paired">Đã ghép nối</string>
     <string name="link_nearby">Ở gần</string>
     <string name="link_nearby_hint">%1$s · nhập mã của thiết bị bên dưới</string>
     <string name="link_use">Dùng</string>

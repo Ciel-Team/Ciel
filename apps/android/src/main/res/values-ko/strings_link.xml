@@ -10,7 +10,6 @@
     <string name="link_no_network">이 네트워크에서는 페어링을 시작할 수 없습니다.</string>
     <string name="link_no_address">Wi-Fi에 연결되지 않음</string>
     <string name="link_relay">어디서나 이 기기에 접속 (ciel.party 경유)</string>
-    <string name="link_paired">페어링됨</string>
     <string name="link_nearby">주변 기기</string>
     <string name="link_nearby_hint">%1$s · 아래에 코드를 입력하세요</string>
     <string name="link_use">사용</string>

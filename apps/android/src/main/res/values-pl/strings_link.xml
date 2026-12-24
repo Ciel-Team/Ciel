@@ -10,7 +10,6 @@
     <string name="link_no_network">Nie udało się rozpocząć parowania w tej sieci.</string>
     <string name="link_no_address">Brak Wi-Fi</string>
     <string name="link_relay">Dostęp do tego urządzenia z dowolnego miejsca (przez ciel.party)</string>
-    <string name="link_paired">Sparowane</string>
     <string name="link_nearby">W pobliżu</string>
     <string name="link_nearby_hint">%1$s · wpisz jego kod poniżej</string>
     <string name="link_use">Użyj</string>

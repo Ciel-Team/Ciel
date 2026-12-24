@@ -43,6 +43,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import app.ciel.haze.ui.icons.Icon
+import app.ciel.haze.ui.icons.tintIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
@@ -853,7 +854,7 @@ internal fun NewShelfCard(
                     painter = painterResource(logo),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(44.dp).tintIcon(),
                 )
             } else {
                 Icon(

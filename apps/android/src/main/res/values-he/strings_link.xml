@@ -10,7 +10,6 @@
     <string name="link_no_network">לא ניתן היה להתחיל התאמה ברשת הזו.</string>
     <string name="link_no_address">לא מחובר ל-Wi-Fi</string>
     <string name="link_relay">גישה למכשיר הזה מכל מקום (דרך ciel.party)</string>
-    <string name="link_paired">מותאמים</string>
     <string name="link_nearby">בקרבת מקום</string>
     <string name="link_nearby_hint">%1$s · הקלידו את הקוד שלו למטה</string>
     <string name="link_use">שימוש</string>

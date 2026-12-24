@@ -10,7 +10,6 @@
     <string name="link_no_network">このネットワークではペアリングを開始できませんでした。</string>
     <string name="link_no_address">Wi-Fi に未接続</string>
     <string name="link_relay">どこからでもこのデバイスに接続（ciel.party 経由）</string>
-    <string name="link_paired">ペアリング済み</string>
     <string name="link_nearby">近くのデバイス</string>
     <string name="link_nearby_hint">%1$s · 下にコードを入力</string>
     <string name="link_use">使用</string>

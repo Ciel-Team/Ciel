@@ -10,7 +10,6 @@
     <string name="link_no_network">Bu ağda eşleme başlatılamadı.</string>
     <string name="link_no_address">Wi-Fi\'ye bağlı değil</string>
     <string name="link_relay">Bu cihaza her yerden eriş (ciel.party üzerinden)</string>
-    <string name="link_paired">Eşlenmiş</string>
     <string name="link_nearby">Yakındakiler</string>
     <string name="link_nearby_hint">%1$s · kodunu aşağıya yaz</string>
     <string name="link_use">Kullan</string>

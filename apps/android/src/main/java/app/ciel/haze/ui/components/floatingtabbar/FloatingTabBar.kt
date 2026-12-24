@@ -38,7 +38,8 @@
  *   the tab on a spring, squashes it with its acceleration, and sheds the glass
  *   back into a flat fill on landing. Horizontal drags pick it up the same way,
  *   resist at the ends, tick across tab boundaries, and settle on release.
- * - Retracting, the two circles bounce off the screen's edges.
+ * - Retracting, the icons in the two circles bounce off their walls; the bar
+ *   itself holds still.
  */
 
 package app.ciel.haze.ui.components.floatingtabbar
@@ -233,10 +234,10 @@ fun FloatingTabBar(
     }
 }
 
-/** How far a retracting circle runs past its place before the screen's edge throws it back. */
-private val WALL_PUSH = 20.dp
+/** How far a retracting circle's icon runs past its place. Less than the circle pads it with. */
+private val WALL_PUSH = 9.dp
 
-/** Into the wall, off it, and to rest. Position only: springing the bounds would squash the circle onto its icon. */
+/** Into the circle's wall, off it, and to rest. */
 private fun <T> wallBounce(wall: T, rebound: T) = keyframes<T> {
     durationMillis = 500
     wall at 250 using LinearOutSlowInEasing
@@ -399,16 +400,6 @@ private fun SharedTransitionScope.InlineBar(
         }
 
         if (standaloneTab != null) {
-            // It has nothing to morph from, so it flies out to the edge and bounces off it.
-            val push = with(LocalDensity.current) { WALL_PUSH.roundToPx() }
-            val arrive = with(animatedVisibilityScope) {
-                Modifier.animateEnterExit(
-                    enter = slideInHorizontally(
-                        wallBounce(IntOffset(push, 0), IntOffset(-push / 4, 0))
-                    ) { width -> -width * 2 },
-                    exit = ExitTransition.None
-                )
-            }
             InlineStandaloneTab(
                 standaloneTab = standaloneTab,
                 shapes = shapes,
@@ -416,7 +407,7 @@ private fun SharedTransitionScope.InlineBar(
                 elevations = elevations,
                 animatedVisibilityScope = animatedVisibilityScope,
                 tabBarContentModifier = tabBarContentModifier,
-                modifier = arrive
+                modifier = Modifier
                     .fillMaxHeight()
                     .aspectRatio(1f)
             )
@@ -445,7 +436,6 @@ private fun SharedTransitionScope.InlineTab(
             .sharedElement(
                 sharedContentState = rememberSharedContentState("tabGroup"),
                 animatedVisibilityScope = animatedVisibilityScope,
-                boundsTransform = hitTheWall,
                 zIndexInOverlay = 1f
             )
             .shadow(
@@ -497,8 +487,18 @@ private fun SharedTransitionScope.InlineStandaloneTab(
     modifier: Modifier,
     tabBarContentModifier: @Composable () -> Modifier
 ) {
+    val push = with(LocalDensity.current) { WALL_PUSH.roundToPx() }
+    // This circle is at the screen's other end, so its icon flies the other way.
+    val arrive = with(animatedVisibilityScope) {
+        Modifier.animateEnterExit(
+            enter = slideInHorizontally(
+                wallBounce(IntOffset(push, 0), IntOffset(-push / 4, 0))
+            ) { -push },
+            exit = ExitTransition.None
+        )
+    }
     Tab(
-        icon = standaloneTab.icon,
+        icon = { Box(arrive) { standaloneTab.icon() } },
         title = standaloneTab.title,
         isInline = true,
         isStandalone = true,

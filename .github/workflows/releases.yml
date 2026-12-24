@@ -127,45 +127,58 @@ jobs:
           packages: 'platform-tools'
       - name: Install native Android toolchain
         run: sdkmanager "ndk;30.0.16248370" "cmake;4.1.2"
-      - name: Build signed phone and TV APKs
-        timeout-minutes: 60
+      # Each part goes out as soon as it is ready: the phone APKs, then TV, then the AI
+      # models. An app skips a release that has no APK for it yet.
+      # shortcut: a TV build that fails after the phone APKs are out needs the next version;
+      # reusing this one would mean teaching plan.py to resume a release.
+      - name: Build the signed APKs and publish each as it is ready
+        timeout-minutes: 90
         env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          CHANNEL: ${{ steps.plan.outputs.channel }}
           CIEL_VERSION_NAME: ${{ steps.plan.outputs.name }}
           CIEL_VERSION_CODE: ${{ steps.plan.outputs.code }}
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
           ADDON_AUTH_SERVER: ${{ secrets.ADDON_AUTH_SERVER }}
         run: |
-          chmod +x gradlew
-          ./gradlew :app:assembleProdRelease :tv:assembleProdRelease --max-workers=2 --no-parallel
-          python3 -B ci/releases/package.py "$CIEL_VERSION_NAME"
-          for apk in release-assets/*.apk; do
-            # Without this library every AI feature is dead, and nothing else says so.
-            unzip -l "$apk" | grep -q libonnxruntime4j_jni.so || { echo "::error::$apk has no ONNX Runtime"; exit 1; }
-            "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify "$apk"
-          done
-      - name: Fetch the AI models
-        env:
-          GH_TOKEN: ${{ github.token }}
-        # Every release carries the on-demand models too, so one release page has everything.
-        run: gh release download aimodels -R "$GITHUB_REPOSITORY" -D release-models
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.plan.outputs.tag }}
-          CHANNEL: ${{ steps.plan.outputs.channel }}
-        run: |
           set -euo pipefail
+          build() {
+            ./gradlew ":$1:assembleProdRelease" --max-workers=2 --no-parallel
+            python3 -B ci/releases/package.py "$CIEL_VERSION_NAME" "$2"
+          }
+          check() {
+            for apk in "$@"; do
+              # Without this library every AI feature is dead, and nothing else says so.
+              unzip -l "$apk" | grep -q libonnxruntime4j_jni.so || { echo "::error::$apk has no ONNX Runtime"; exit 1; }
+              "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify "$apk"
+            done
+          }
+          chmod +x gradlew
+
+          build app android
+          check release-assets/Ciel-*.apk
           head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           if [ "$head" != "$GITHUB_SHA" ]; then
             echo "::notice::main advanced while building; skipping this release."
             exit 0
           fi
+          gh release create "$TAG" release-assets/Ciel-*.apk --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md --draft
           if [ "$CHANNEL" = nightly ]; then
-            gh release create "$TAG" release-assets/*.apk release-models/* --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md --draft --prerelease --latest=false
             gh release edit "$TAG" --draft=false --prerelease --latest=false
-            python3 -B ci/releases/prune.py
           else
-            gh release create "$TAG" release-assets/*.apk release-models/* --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md --draft
             gh release edit "$TAG" --draft=false --prerelease=false --latest
+          fi
+
+          build tv tv
+          check release-assets/CielTV-*.apk
+          gh release upload "$TAG" release-assets/CielTV-*.apk
+
+          # Every release carries the on-demand models too, so one release page has everything.
+          gh release download aimodels -R "$GITHUB_REPOSITORY" -D release-models
+          gh release upload "$TAG" release-models/*
+
+          if [ "$CHANNEL" = nightly ]; then
+            python3 -B ci/releases/prune.py
           fi

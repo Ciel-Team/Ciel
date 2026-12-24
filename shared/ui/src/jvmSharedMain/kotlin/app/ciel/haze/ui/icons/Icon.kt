@@ -57,6 +57,16 @@ object SymbolMotion {
 /** True inside a control already filled with the accent, where a painted icon would vanish. */
 val LocalOnAccent = compositionLocalOf { false }
 
+/**
+ * Tint icons on one icon. [Icon] does this itself for a vector; a logo drawn from a picture
+ * asks for it, as others, such as Ciel's own, keep their colours.
+ */
+@Composable
+fun Modifier.tintIcon(): Modifier {
+    val paint = SymbolMotion.paint
+    return if (paint == null || LocalOnAccent.current) this else paint(this)
+}
+
 @Composable
 fun Icon(
     imageVector: ImageVector,
@@ -65,9 +75,8 @@ fun Icon(
     tint: Color = LocalContentColor.current,
     bounceKey: Any? = null,
 ) {
-    val paint = SymbolMotion.paint
     @Suppress("NAME_SHADOWING")
-    val modifier = if (paint == null || LocalOnAccent.current) modifier else paint(modifier)
+    val modifier = modifier.tintIcon()
     if (!SymbolMotion.enabled || imageVector in SymbolMotion.still) {
         MaterialIcon(imageVector, contentDescription, modifier, tint)
         return

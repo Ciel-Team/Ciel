@@ -10,7 +10,6 @@
     <string name="link_no_network">Não foi possível iniciar o pareamento nesta rede.</string>
     <string name="link_no_address">Sem Wi-Fi</string>
     <string name="link_relay">Acessar este dispositivo de qualquer lugar (via ciel.party)</string>
-    <string name="link_paired">Pareados</string>
     <string name="link_nearby">Por perto</string>
     <string name="link_nearby_hint">%1$s · digite o código dele abaixo</string>
     <string name="link_use">Usar</string>

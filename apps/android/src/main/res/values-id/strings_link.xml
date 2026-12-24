@@ -10,7 +10,6 @@
     <string name="link_no_network">Penyambungan tidak dapat dimulai di jaringan ini.</string>
     <string name="link_no_address">Tidak terhubung ke Wi-Fi</string>
     <string name="link_relay">Jangkau perangkat ini dari mana saja (lewat ciel.party)</string>
-    <string name="link_paired">Tersambung</string>
     <string name="link_nearby">Di sekitar</string>
     <string name="link_nearby_hint">%1$s · ketik kodenya di bawah</string>
     <string name="link_use">Pakai</string>

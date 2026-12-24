@@ -2,7 +2,7 @@ import json
 import os
 import subprocess
 
-from plan import NIGHTLY_TAG, metadata
+from plan import NIGHTLY_TAG, metadata, order
 
 
 def obsolete(release, current_run):
@@ -11,7 +11,7 @@ def obsolete(release, current_run):
         return False
     info = metadata(release.get("body"))
     return bool(info and info.get("channel") == "nightly"
-                and isinstance(info.get("run"), int) and info["run"] < current_run
+                and isinstance(info.get("run"), int) and order(info) < current_run
                 and isinstance(info.get("version"), str)
                 and tag == f"v{info['version']}-nightly.{info['run']}")
 

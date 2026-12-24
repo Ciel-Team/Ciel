@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import app.ciel.haze.ui.icons.Icon
+import app.ciel.haze.ui.icons.tintIcon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,7 +40,7 @@ fun SourceQualityBadge(
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         when (quality) {
-            SourceQuality.DOLBY_ATMOS -> Icon(painterResource(Res.drawable.ic_dolby_atmos), null, tint = color)
+            SourceQuality.DOLBY_ATMOS -> Icon(painterResource(Res.drawable.ic_dolby_atmos), null, Modifier.tintIcon(), tint = color)
             SourceQuality.HI_RES_LOSSLESS, SourceQuality.LOSSLESS ->
                 Icon(painterResource(Res.drawable.ic_lossless), null, tint = color)
             SourceQuality.HIGH_QUALITY -> Icon(

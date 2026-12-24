@@ -1,6 +1,5 @@
 package app.ciel.haze.ui.screens
 
-import app.ciel.haze.ui.icons.SymbolMotion
 import androidx.compose.foundation.lazy.LazyListScope
 import app.ciel.haze.sharedui.resources.*
 import org.jetbrains.compose.resources.DrawableResource
@@ -36,6 +35,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import app.ciel.haze.ui.icons.Icon
+import app.ciel.haze.ui.icons.tintIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
@@ -215,13 +215,11 @@ private fun LibraryLinkList(links: List<LibraryLink>, onClick: (ShelfItem) -> Un
                     .padding(horizontal = PAGE_GUTTER),
             ) {
                 if (link.logo != null) {
-                    // A painter isn't painted by Icon itself, so Tint icons is put on here.
-                    val size = Modifier.size(LINK_ICON_SIZE)
                     Icon(
                         painter = painterResource(link.logo),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = SymbolMotion.paint?.invoke(size) ?: size,
+                        modifier = Modifier.size(LINK_ICON_SIZE).tintIcon(),
                     )
                 } else {
                     Icon(

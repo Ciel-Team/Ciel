@@ -71,6 +71,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import app.ciel.haze.ui.icons.BOUNCE_ROOM
 import app.ciel.haze.ui.icons.Icon
+import app.ciel.haze.ui.icons.tintIcon
 import app.ciel.haze.ui.icons.bounceRoom
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -1753,6 +1754,7 @@ private fun LosslessOrStats(
             text = "Dolby Atmos",
             animated = true,
             iconPainter = painterResource(Res.drawable.ic_dolby_atmos),
+            iconModifier = Modifier.tintIcon(),
             modifier = modifier,
         )
         nerdStats?.isHiQuality == true -> LosslessLabel(
@@ -1774,6 +1776,7 @@ private fun LosslessLabel(
     modifier: Modifier = Modifier,
     pulsing: Boolean = false,
     iconSize: Dp = Dp.Unspecified,
+    iconModifier: Modifier = Modifier,
 ) {
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val pulse = if (pulsing && !reduceAnimation) {
@@ -1806,7 +1809,7 @@ private fun LosslessLabel(
             painter = iconPainter,
             contentDescription = null,
             tint = tint,
-            modifier = if (iconSize.isSpecified) Modifier.size(iconSize) else Modifier,
+            modifier = if (iconSize.isSpecified) iconModifier.size(iconSize) else iconModifier,
         )
         Spacer(Modifier.width(4.dp))
         if (animated) {

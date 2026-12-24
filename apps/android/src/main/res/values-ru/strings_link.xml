@@ -10,7 +10,6 @@
     <string name="link_no_network">В этой сети не удалось начать сопряжение.</string>
     <string name="link_no_address">Нет Wi-Fi</string>
     <string name="link_relay">Доступ к этому устройству откуда угодно (через ciel.party)</string>
-    <string name="link_paired">Сопряжённые</string>
     <string name="link_nearby">Рядом</string>
     <string name="link_nearby_hint">%1$s · введите его код ниже</string>
     <string name="link_use">Выбрать</string>

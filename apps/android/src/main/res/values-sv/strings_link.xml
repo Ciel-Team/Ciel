@@ -10,7 +10,6 @@
     <string name="link_no_network">Det gick inte att starta parkoppling i det här nätverket.</string>
     <string name="link_no_address">Inte på Wi-Fi</string>
     <string name="link_relay">Nå den här enheten var som helst (via ciel.party)</string>
-    <string name="link_paired">Parkopplade</string>
     <string name="link_nearby">I närheten</string>
     <string name="link_nearby_hint">%1$s · skriv dess kod nedan</string>
     <string name="link_use">Använd</string>

@@ -10,7 +10,6 @@
     <string name="link_no_network">เริ่มจับคู่บนเครือข่ายนี้ไม่ได้</string>
     <string name="link_no_address">ไม่ได้ใช้ Wi-Fi</string>
     <string name="link_relay">เข้าถึงอุปกรณ์นี้ได้จากทุกที่ (ผ่าน ciel.party)</string>
-    <string name="link_paired">จับคู่แล้ว</string>
     <string name="link_nearby">ใกล้เคียง</string>
     <string name="link_nearby_hint">%1$s · พิมพ์รหัสของอุปกรณ์ด้านล่าง</string>
     <string name="link_use">ใช้</string>

@@ -63,6 +63,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import app.ciel.haze.ui.icons.Icon
+import app.ciel.haze.ui.icons.tintIcon
 import androidx.compose.material3.MaterialTheme
 import app.ciel.haze.ui.components.IosSwitch
 import app.ciel.haze.ui.components.CielSlider
@@ -3260,7 +3261,8 @@ internal fun SettingsRow(
                 painter = iconPainter,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE),
+                // Only the Spotify and Dolby Atmos marks come this way.
+                modifier = Modifier.size(ICON_SIZE).tintIcon(),
             )
         } else if (icon != null) {
             Icon(

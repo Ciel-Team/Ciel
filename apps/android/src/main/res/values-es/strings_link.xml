@@ -10,7 +10,6 @@
     <string name="link_no_network">No se pudo iniciar la vinculación en esta red.</string>
     <string name="link_no_address">Sin Wi-Fi</string>
     <string name="link_relay">Acceder a este dispositivo desde cualquier lugar (mediante ciel.party)</string>
-    <string name="link_paired">Vinculados</string>
     <string name="link_nearby">Cerca</string>
     <string name="link_nearby_hint">%1$s · escribe su código abajo</string>
     <string name="link_use">Usar</string>

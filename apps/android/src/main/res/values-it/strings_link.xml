@@ -10,7 +10,6 @@
     <string name="link_no_network">Impossibile avviare l’associazione su questa rete.</string>
     <string name="link_no_address">Non connesso al Wi-Fi</string>
     <string name="link_relay">Raggiungi questo dispositivo ovunque (tramite ciel.party)</string>
-    <string name="link_paired">Associati</string>
     <string name="link_nearby">Nelle vicinanze</string>
     <string name="link_nearby_hint">%1$s · digita il suo codice qui sotto</string>
     <string name="link_use">Usa</string>

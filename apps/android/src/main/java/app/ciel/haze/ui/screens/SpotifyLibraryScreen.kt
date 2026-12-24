@@ -22,6 +22,7 @@ import app.ciel.haze.sharedui.resources.spotify_logo
 import app.ciel.haze.sharedui.resources.Res
 import androidx.compose.foundation.layout.width
 import app.ciel.haze.ui.icons.Icon
+import app.ciel.haze.ui.icons.tintIcon
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -88,7 +89,7 @@ fun SpotifyLibraryScreen(
                     painter = painterResource(Res.drawable.spotify_logo),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.size(38.dp),
+                    modifier = Modifier.size(38.dp).tintIcon(),
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(

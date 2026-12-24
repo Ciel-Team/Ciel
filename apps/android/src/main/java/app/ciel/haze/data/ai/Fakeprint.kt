@@ -1,5 +1,7 @@
 package app.ciel.haze.data.ai
 
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
 import app.ciel.haze.playback.smart.VersionAudioAligner
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -17,6 +19,7 @@ import kotlin.math.sin
  * small linear model. Ported from Ciel's Qt app (SFG545, AGPL-3.0). The weights
  * (assets/fakeprint.f32) are Matěj Štágl's, MIT licensed: assets/licenses/AiMusicDetector-MIT.
  */
+@OptIn(UnstableApi::class)
 object Fakeprint {
     /** A song at or above this is marked. */
     const val THRESHOLD = 0.9f

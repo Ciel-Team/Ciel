@@ -3,6 +3,8 @@ package app.ciel.haze.data.ai
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
 import app.ciel.haze.playback.AudioCache
 import app.ciel.haze.playback.smart.AudioDecoder
 import app.ciel.haze.playback.smart.LocalAudioSource
@@ -11,6 +13,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /** Listens to a playing song with [Fakeprint]. */
+@OptIn(UnstableApi::class)
 object AiSound {
     /** About five minutes of the best audio, so a long mix isn't fetched whole. */
     private const val MOST_BYTES = 16L * 1024 * 1024

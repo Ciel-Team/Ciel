@@ -10,7 +10,6 @@
     <string name="link_no_network">جفت‌سازی در این شبکه شروع نشد.</string>
     <string name="link_no_address">به Wi-Fi وصل نیست</string>
     <string name="link_relay">دسترسی به این دستگاه از هر جا (از طریق ciel.party)</string>
-    <string name="link_paired">جفت‌شده</string>
     <string name="link_nearby">نزدیک</string>
     <string name="link_nearby_hint">%1$s · کد آن را پایین وارد کنید</string>
     <string name="link_use">استفاده</string>

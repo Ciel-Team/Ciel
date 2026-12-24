@@ -10,7 +10,6 @@
     <string name="link_no_network">इस नेटवर्क पर पेयरिंग शुरू नहीं हो सकी।</string>
     <string name="link_no_address">वाई-फ़ाई पर नहीं</string>
     <string name="link_relay">इस डिवाइस तक कहीं से भी पहुंचें (ciel.party के ज़रिए)</string>
-    <string name="link_paired">पेयर किए गए</string>
     <string name="link_nearby">आस-पास</string>
     <string name="link_nearby_hint">%1$s · नीचे इसका कोड टाइप करें</string>
     <string name="link_use">इस्तेमाल करें</string>

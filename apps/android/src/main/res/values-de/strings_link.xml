@@ -10,7 +10,6 @@
     <string name="link_no_network">In diesem Netzwerk konnte das Koppeln nicht gestartet werden.</string>
     <string name="link_no_address">Nicht im WLAN</string>
     <string name="link_relay">Dieses Gerät von überall erreichen (über ciel.party)</string>
-    <string name="link_paired">Gekoppelt</string>
     <string name="link_nearby">In der Nähe</string>
     <string name="link_nearby_hint">%1$s · gib unten den Code ein</string>
     <string name="link_use">Verwenden</string>

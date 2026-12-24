@@ -10,7 +10,6 @@
     <string name="link_no_network">无法在此网络上开始配对。</string>
     <string name="link_no_address">未连接 Wi-Fi</string>
     <string name="link_relay">在任何地方访问此设备（通过 ciel.party）</string>
-    <string name="link_paired">已配对</string>
     <string name="link_nearby">附近</string>
     <string name="link_nearby_hint">%1$s · 在下方输入它的代码</string>
     <string name="link_use">使用</string>
