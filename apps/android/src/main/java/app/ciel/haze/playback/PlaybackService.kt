@@ -6099,7 +6099,10 @@ class PlaybackService : MediaLibraryService() {
             }
         }
         scope.launch {
-            AppSettings.bitPerfectMode.drop(1).collect { requestOutputReconfiguration(rebuild = true) }
+            AppSettings.bitPerfectMode.drop(1).collect {
+                app.ciel.haze.playback.audio.bitperfect.BitPerfectOutput.retryBrokenDac()
+                requestOutputReconfiguration(rebuild = true)
+            }
         }
         scope.launch {
             AppSettings.usbAllowFixedVolume.drop(1).collect {

@@ -24,6 +24,7 @@ import androidx.media3.exoplayer.audio.AudioCapabilities
 import androidx.media3.exoplayer.audio.AudioOffloadSupport
 import androidx.media3.exoplayer.audio.AudioOutputProvider
 import androidx.media3.exoplayer.audio.AudioSink
+import app.ciel.haze.data.TrackLog
 import java.nio.ByteBuffer
 
 @OptIn(UnstableApi::class)
@@ -47,7 +48,7 @@ internal class BitPerfectRoutingSink(
                 bitPerfect.configure(audioSinkConfig)
                 bitPerfect
             } catch (error: AudioSink.ConfigurationException) {
-                Log.i(TAG, "Using normal output: ${error.message}")
+                TrackLog.i(TAG, "Using normal output: ${error.message}")
                 normal.configure(audioSinkConfig)
                 normal
             }
@@ -78,10 +79,10 @@ internal class BitPerfectRoutingSink(
             bitPerfect.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
         } catch (error: AudioSink.InitializationException) {
             fallBack(error)
-            normal.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+            !bitPerfect.holdsNormalOutput() && normal.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
         } catch (error: AudioSink.WriteException) {
             fallBack(error)
-            normal.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+            !bitPerfect.holdsNormalOutput() && normal.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
         }
     }
 
@@ -215,7 +216,7 @@ internal class BitPerfectRoutingSink(
     }
 
     private fun fallBack(error: Exception) {
-        Log.w(TAG, "Bit-perfect output failed; continuing on normal output", error)
+        TrackLog.w(TAG, "Bit-perfect output failed; continuing on normal output", error)
         bitPerfect.reset()
         active = normal
         lastConfig?.let(normal::configure)

@@ -22,6 +22,7 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.audio.AudioSink
+import app.ciel.haze.data.TrackLog
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
@@ -379,7 +380,7 @@ internal class BitPerfectAudioSink(
         }
         exact = true
         resetCounters()
-        Log.i(
+        TrackLog.i(
             TAG,
             "Opened ${opened.driver.label} on ${opened.deviceName}: ${opened.sampleRate} Hz, " +
                 "${input.sourceBits}-bit source as ${opened.outputBits}-bit" +
@@ -617,7 +618,8 @@ internal class BitPerfectAudioSink(
     }
 
     private fun writeException(error: BitPerfectTransportException): AudioSink.WriteException {
-        Log.w(TAG, "Bit-perfect output stopped: ${error.message}")
+        TrackLog.w(TAG, "Bit-perfect output stopped: ${error.message}")
+        if (transport?.driver == BitPerfectDriver.USB_DIRECT) outputs.markBroken()
         return AudioSink.WriteException(
             AudioTrack.ERROR_DEAD_OBJECT,
             current?.format ?: configured?.format ?: Format.Builder().build(),

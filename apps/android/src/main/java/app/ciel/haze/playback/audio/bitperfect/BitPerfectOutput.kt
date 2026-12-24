@@ -14,6 +14,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import app.ciel.haze.data.TrackLog
 import app.ciel.haze.data.settings.AppSettings
 import app.ciel.haze.data.settings.BitPerfectMode
 import app.ciel.haze.playback.audio.bitperfect.usb.UsbDirectDevices
@@ -33,6 +34,9 @@ internal interface BitPerfectOutputs {
     fun release(requester: Any)
 
     fun markFailed(sampleRate: Int, channels: Int, sourceBits: Int, reason: String)
+
+    /** The open DAC's stream died while playing. */
+    fun markBroken()
 
     fun publish(status: BitPerfectOutput.Status)
 
@@ -124,6 +128,8 @@ internal object BitPerfectOutput {
             override fun markFailed(sampleRate: Int, channels: Int, sourceBits: Int, reason: String) =
                 markFailed(app, sampleRate, channels, sourceBits, reason)
 
+            override fun markBroken() = this@BitPerfectOutput.markBroken()
+
             override fun publish(status: Status) = this@BitPerfectOutput.publish(status)
 
             override fun publishIdle() = this@BitPerfectOutput.publishIdle()
@@ -191,7 +197,7 @@ internal object BitPerfectOutput {
             BitPerfectMode.USB_DIRECT -> {
                 val usb = UsbDirectDevices.manager(context) ?: return false
                 val device = UsbDirectDevices.audioDevice(usb) ?: return false
-                if (!usb.hasPermission(device)) return false
+                if (device.deviceId == brokenDacId || !usb.hasPermission(device)) return false
                 if (failures.contains(
                         failureScope(mode, device.deviceId),
                         key(mode, device.deviceId, sampleRate, channels, sourceBits),
@@ -255,6 +261,18 @@ internal object BitPerfectOutput {
         DacVolume.onSnapshot(snapshot)
     }
 
+    // A replugged DAC gets a new id, so this lasts until then or until the setting is chosen again.
+    @Volatile private var brokenDacId = NO_DEVICE
+
+    @Synchronized
+    private fun markBroken() {
+        brokenDacId = (active as? UsbDirectTransport)?.usbDeviceId ?: return
+    }
+
+    fun retryBrokenDac() {
+        brokenDacId = NO_DEVICE
+    }
+
     @Synchronized
     fun release(requester: Any) {
         if (owner !== requester) return
@@ -295,7 +313,7 @@ internal object BitPerfectOutput {
             failureScope(mode, deviceId),
             key(mode, deviceId, sampleRate, channels, sourceBits),
         )
-        Log.i(TAG, "Bit-perfect output unavailable ($reason) for $sampleRate Hz/$channels ch/$sourceBits-bit")
+        TrackLog.i(TAG, "Bit-perfect output unavailable ($reason) for $sampleRate Hz/$channels ch/$sourceBits-bit")
         _status.value = Status(fallbackReason = reason)
         recomputeReady()
     }

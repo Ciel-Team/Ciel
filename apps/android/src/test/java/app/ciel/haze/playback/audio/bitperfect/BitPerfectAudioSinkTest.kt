@@ -73,6 +73,7 @@ class BitPerfectAudioSinkTest {
         var available = true
         var failOpen = false
         var failures = 0
+        var broken = 0
 
         var dacRate: Int? = null
         var dacBits: Int? = null
@@ -96,6 +97,7 @@ class BitPerfectAudioSinkTest {
 
         override fun release(requester: Any) { releases++ }
         override fun markFailed(sampleRate: Int, channels: Int, sourceBits: Int, reason: String) { failures++ }
+        override fun markBroken() { broken++ }
         override fun publish(status: BitPerfectOutput.Status) { statuses += status }
         override fun publishIdle() = Unit
         var pendingNormal = false
@@ -356,6 +358,28 @@ class BitPerfectAudioSinkTest {
         } catch (error: AudioSink.WriteException) {
             assertTrue(error.isRecoverable)
         }
+    }
+
+    // Otherwise every next song takes the headphones again, plays a moment and drops them.
+    @Test
+    fun aStreamThatDiesOnCielsOwnDriverMarksTheDacBroken() {
+        assertEquals(1, brokenAfterAFailedWrite(BitPerfectDriver.USB_DIRECT))
+    }
+
+    @Test
+    fun aRouteChangeOnAndroidsDriverIsNotHeldAgainstTheDac() {
+        assertEquals(0, brokenAfterAFailedWrite(BitPerfectDriver.ANDROID_MIXER))
+    }
+
+    private fun brokenAfterAFailedWrite(driver: BitPerfectDriver): Int {
+        val outputs = FakeOutputs().apply { this.driver = driver }
+        val sink = BitPerfectAudioSink(outputs)
+        sink.play()
+        sink.configure(config(format()))
+        sink.handleBuffer(pcm16(10), 0, 1)
+        outputs.opened.single().failOnWrite = true
+        runCatching { sink.handleBuffer(pcm16(10), 226, 1) }
+        return outputs.broken
     }
 
     @Test

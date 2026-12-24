@@ -133,6 +133,26 @@ class BitPerfectRoutingSinkTest {
         assertEquals(2 * dac.frameBytes, dac.bytes.size())
     }
 
+    // Sound sent before Android lists the headphones again comes out of the phone speaker.
+    @Test
+    fun `after a failed direct write the normal output waits for Android to take the DAC back`() {
+        val rig = Rig()
+        rig.switchFromNormalToDirect(pending = false)
+        rig.routing.play()
+        rig.routing.handleBuffer(pcm16(frames = 4), 0L, 1)
+        rig.outputs.opened.single().failOnWrite = true
+        rig.outputs.pendingNormal = true
+        rig.normal.bytesToConsumePerCall = 8
+        val buffer = pcm16(frames = 4)
+
+        assertFalse(rig.routing.handleBuffer(buffer, 1_000_000L, 1))
+        assertEquals("nothing reaches the normal output yet", 0, buffer.position())
+
+        rig.outputs.pendingNormal = false
+        rig.routing.handleBuffer(buffer, 1_000_000L, 1)
+        assertEquals(8, buffer.position())
+    }
+
     @Test
     fun `a failed direct write hands its block to the normal output`() {
         val rig = Rig()

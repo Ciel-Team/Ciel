@@ -124,6 +124,17 @@ struct Slot {
         submitted = true;
     }
 
+    std::string problem() const {
+        std::string detail = "transfer status " + std::to_string(transfer->status);
+        for (int i = 0; i < transfer->num_iso_packets; ++i) {
+            const auto &packet = transfer->iso_packet_desc[i];
+            if (packet.status == LIBUSB_TRANSFER_COMPLETED && packet.actual_length <= packet.length) continue;
+            return detail + ", packet " + std::to_string(i) + " status " + std::to_string(packet.status) + ", " +
+                   std::to_string(packet.actual_length) + " of " + std::to_string(packet.length) + " bytes";
+        }
+        return detail;
+    }
+
     bool success() const {
         if (transfer->status != LIBUSB_TRANSFER_COMPLETED) return false;
         const bool outbound = (transfer->endpoint & 0x80) == 0;
@@ -324,6 +335,7 @@ public:
         uint8_t marker = 0x05;
         auto lastFeedback = std::chrono::steady_clock::now();
         bool started = false;
+        std::string lastReply = "none";
         for (;;) {
             events();
             std::unique_lock<std::mutex> lock(state.mutex);
@@ -353,7 +365,7 @@ public:
             }
             for (auto &slot : slots) {
                 if (slot->pending || !slot->submitted) continue;
-                require(slot->success(), "USB audio transfer failed");
+                if (!slot->success()) throw std::runtime_error("USB audio transfer failed: " + slot->problem());
                 slot->padShortPackets();
                 state.frames += slot->acceptedMusicFrames(frame);
                 slot->musicFrames = 0;
@@ -371,6 +383,12 @@ public:
             if (feedbackSlot) {
                 if (!feedbackSlot->pending) {
                     const size_t got = std::min(feedbackSlot->actual(), feedbackSlot->bytes.size());
+                    if (feedbackSlot->submitted) {
+                        lastReply = feedbackSlot->problem() + ", bytes";
+                        for (size_t i = 0; i < std::min<size_t>(got, 4); ++i) {
+                            lastReply += " " + std::to_string(feedbackSlot->bytes[i]);
+                        }
+                    }
                     if (feedbackSlot->submitted && got > 0 && feedbackSlot->success() &&
                         clock.feedback(feedbackSlot->bytes.data(), got, highSpeed, interval)) {
                         lastFeedback = std::chrono::steady_clock::now();
@@ -378,8 +396,12 @@ public:
                     const size_t length = chosen.feedback.maxPacket;
                     feedbackSlot->submit(handle, chosen.feedback.address, &length, 1);
                 }
-                require(std::chrono::steady_clock::now() - lastFeedback < std::chrono::seconds(2),
-                        "USB feedback stopped or invalid");
+                if (std::chrono::steady_clock::now() - lastFeedback >= std::chrono::seconds(2)) {
+                    throw std::runtime_error(
+                            std::string("USB feedback stopped or invalid: ") + (highSpeed ? "high" : "full") +
+                            " speed, " + std::to_string(chosen.format.sampleRate) + " Hz every " +
+                            std::to_string(interval) + " us, last reply " + lastReply);
+                }
             }
             for (auto &slot : slots) {
                 if (slot->pending || slot->submitted) continue;
