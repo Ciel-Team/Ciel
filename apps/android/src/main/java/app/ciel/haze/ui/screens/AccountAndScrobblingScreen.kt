@@ -56,6 +56,7 @@ fun AccountAndScrobblingScreen(
     onOpenResonanceLogin: () -> Unit,
     onOpenDiscord: () -> Unit,
     onOpenSpotify: () -> Unit,
+    onOpenImport: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -176,6 +177,14 @@ fun AccountAndScrobblingScreen(
                     },
                 )
             }
+        }
+
+        SettingsGroup {
+            SettingsRow(
+                icon = SfIcons.Link,
+                title = stringResource(R.string.import_other),
+                onClick = onOpenImport,
+            )
         }
 
         SettingsGroup(
