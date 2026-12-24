@@ -911,10 +911,12 @@ private fun ReleaseHeader(
                 if (library != null) {
                     CircleIconButton(
                         icon = if (library.saved) CielIcons.Check else CielIcons.Plus,
-                        contentDescription = if (library.saved) {
-                            stringResource(R.string.remove_from_library)
-                        } else {
-                            stringResource(R.string.add_to_library)
+                        contentDescription = when {
+                            !library.saved -> stringResource(R.string.add_to_library)
+                            // A Spotify playlist was copied: its check doesn't take the copy back out.
+                            page.browseId.startsWith(app.ciel.haze.data.spotify.SPOTIFY_PAGE_PREFIX) ->
+                                stringResource(R.string.spotify_import_done, page.title)
+                            else -> stringResource(R.string.remove_from_library)
                         },
                         onClick = { onToggleLibrary?.invoke() },
                         haptic = if (library.saved) Haptic.ToggleOff else Haptic.ToggleOn,

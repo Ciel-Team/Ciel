@@ -715,15 +715,24 @@ private fun CielApp(
     var playerLiveCanvas by remember { mutableStateOf(false) }
     val pageBackdrop = rememberSnapshotBackdrop()
     val scope = rememberCoroutineScope()
+    // A Spotify song's match on YouTube Music, or null after saying why there is none.
+    val matchOrSay: suspend (Song) -> Song? = { song ->
+        try {
+            SpotifyMatches.lookUp(song)
+                .also { if (it == null) Toast.makeText(context, R.string.spotify_not_found, Toast.LENGTH_SHORT).show() }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            Toast.makeText(context, R.string.spotify_search_refused, Toast.LENGTH_SHORT).show()
+            null
+        }
+    }
     // A Spotify song is found on YouTube Music before anything is done with it.
     val matched: (Song, (Song) -> Unit) -> Unit = { song, then ->
         if (!song.isMatchPending) {
             then(song)
         } else {
-            scope.launch {
-                SpotifyMatches.find(song)?.let(then)
-                    ?: Toast.makeText(context, R.string.spotify_not_found, Toast.LENGTH_SHORT).show()
-            }
+            scope.launch { matchOrSay(song)?.let(then) }
         }
     }
     val openSongMenu: (Song) -> Unit = { song ->
@@ -1398,12 +1407,8 @@ private fun CielApp(
             // The tapped Spotify song is found now; the player finds the rest as it reaches them.
             val tapped = songs.getOrNull(index)
             if (tapped?.isMatchPending == true) {
-                val found = SpotifyMatches.find(tapped)
-                if (generation != playRequestGeneration) return@launch
-                if (found == null) {
-                    Toast.makeText(context, R.string.spotify_not_found, Toast.LENGTH_SHORT).show()
-                    return@launch
-                }
+                val found = matchOrSay(tapped)
+                if (generation != playRequestGeneration || found == null) return@launch
                 songs = songs.toMutableList().also { it[index] = found }
             }
             if (refusedByHost()) return@launch
@@ -2111,7 +2116,7 @@ private fun CielApp(
         try {
             // Saving and downloading need each Spotify song found first, one after another.
             val songs = if (action == QueueBulkAction.PLAYLIST || action == QueueBulkAction.DOWNLOAD) {
-                picked.mapNotNull { SpotifyMatches.find(it) }
+                picked.mapNotNull { SpotifyMatches.lookUp(it) }
             } else {
                 picked
             }
@@ -3214,7 +3219,13 @@ private fun CielApp(
                                     viewModel.openDetail(id, name, "Artist", null, BrowseType.ARTIST)
                                 },
                                 onAddSuggested = { song -> viewModel.addSuggestedSong(page.browseId, song) },
-                                onToggleLibrary = { viewModel.toggleLibrary(page.browseId) },
+                                onToggleLibrary = {
+                                    if (page.browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
+                                        viewModel.addSpotifyPlaylist(page.browseId, showQueueNotice)
+                                    } else {
+                                        viewModel.toggleLibrary(page.browseId)
+                                    }
+                                },
                                 onToggleSubscription = { viewModel.toggleSubscription(page.browseId) },
                                 releaseLibrary = releaseLibrary,
                                 onLoadReleaseLibrary = viewModel::loadReleaseLibrary,

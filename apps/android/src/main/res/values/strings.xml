@@ -176,6 +176,7 @@
     <string name="spotify_disconnect">Disconnect</string>
     <string name="spotify_empty_tracks">Nothing in this playlist</string>
     <string name="spotify_not_found">Couldn\'t find that song on YouTube Music</string>
+    <string name="spotify_search_refused">YouTube Music didn\'t answer the search. Try again in a moment.</string>
     <string name="rich_presence">Show what you\'re playing</string>
     <string name="scrobbling">Scrobbling</string>
     <string name="now_playing">Now playing</string>

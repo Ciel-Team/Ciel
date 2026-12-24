@@ -135,12 +135,12 @@ object SpotifyImporter {
             Pair(playlistTitle, tracks)
         }
 
+    /** Null when YouTube Music has no such song. A search that fails throws, so it isn't taken for that. */
     suspend fun matchTrack(track: SpotifyTrack): Song? {
         val query = listOf(track.title, track.artist).filter { it.isNotBlank() }.joinToString(" ")
-        val candidates = YtMusicRepository.search(query, SearchFilter.SONGS).getOrNull()
-            ?.filterIsInstance<SearchResult.Track>()
-            ?.map { it.song }
-            .orEmpty()
+        val candidates = YtMusicRepository.search(query, SearchFilter.SONGS).getOrThrow()
+            .filterIsInstance<SearchResult.Track>()
+            .map { it.song }
         return TrackMatcher.best(
             candidates,
             TrackMatcher.Target(

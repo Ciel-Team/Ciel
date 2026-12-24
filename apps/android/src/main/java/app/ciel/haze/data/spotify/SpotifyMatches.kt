@@ -7,6 +7,7 @@ import app.ciel.haze.data.model.SPOTIFY_PENDING_PREFIX
 import app.ciel.haze.data.model.Song
 import app.ciel.haze.data.model.isMatchPending
 import app.ciel.haze.data.sources.TrackMatcher
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,8 +49,28 @@ object SpotifyMatches {
         )
     }
 
-    /** The song to play for [song], searching YouTube Music if it is a new one. */
-    suspend fun find(song: Song, search: suspend (SpotifyTrack) -> Song? = SpotifyImporter::matchTrack): Song? {
+    /** Every one of [songs] that YouTube Music has. Throws if a search fails; what was found stays found. */
+    suspend fun findAll(
+        songs: List<Song>,
+        search: suspend (SpotifyTrack) -> Song? = SpotifyImporter::matchTrack,
+        progress: (Int) -> Unit,
+    ): List<Song> = songs.mapIndexedNotNull { index, song ->
+        progress(index + 1)
+        lookUp(song, search)
+    }
+
+    /** [lookUp] for the player, which has nobody to tell: a failed search counts as not found. */
+    suspend fun find(song: Song, search: suspend (SpotifyTrack) -> Song? = SpotifyImporter::matchTrack): Song? =
+        try {
+            lookUp(song, search)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+
+    /** The song to play for [song], searching YouTube Music if it is a new one. Null if it has none. */
+    suspend fun lookUp(song: Song, search: suspend (SpotifyTrack) -> Song? = SpotifyImporter::matchTrack): Song? {
         if (!song.isMatchPending) return song
         return known(song) ?: searching.withLock {
             known(song) ?: search(
