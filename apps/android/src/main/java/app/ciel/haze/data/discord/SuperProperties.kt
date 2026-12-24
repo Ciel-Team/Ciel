@@ -2,6 +2,7 @@ package app.ciel.haze.data.discord
 
 import android.os.Build
 import android.util.Base64
+import app.ciel.haze.data.settings.AppSettings
 import org.json.JSONObject
 import java.util.Locale
 import java.util.UUID
@@ -19,8 +20,8 @@ object SuperProperties {
             put("system_locale", Locale.getDefault().toString())
             put("client_version", CLIENT_VERSION)
             put("release_channel", RELEASE_CHANNEL)
-            put("device_vendor_id", UUID.randomUUID().toString())
-            put("client_uuid", UUID.randomUUID().toString())
+            put("device_vendor_id", AppSettings.discordVendorId)
+            put("client_uuid", AppSettings.discordClientUuid)
             put("client_launch_id", UUID.randomUUID().toString())
             put("os_version", Build.VERSION.RELEASE)
             put("os_sdk_version", Build.VERSION.SDK_INT.toString())

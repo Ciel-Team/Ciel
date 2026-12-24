@@ -440,6 +440,12 @@ object AppSettings {
 
     val discordToken = MutableStateFlow("")
 
+    /** The device Discord is told about; it stays the same for this install. */
+    var discordVendorId = ""
+        private set
+    var discordClientUuid = ""
+        private set
+
     val discordUsername = MutableStateFlow("")
     val discordName = MutableStateFlow("")
     val discordAvatar = MutableStateFlow("")
@@ -865,6 +871,20 @@ object AppSettings {
         )
         pinnedPlaylists.value = readPinnedPlaylists()
         discordToken.value = authStore.discordToken.orEmpty()
+        // Builds without a stored device gave Discord a new one at every launch, which it
+        // answered by revoking the sign-in: those sign in once more.
+        if (!prefs.contains(KEY_DISCORD_VENDOR_ID)) {
+            if (discordToken.value.isNotEmpty()) {
+                clearDiscordAccount()
+                app.ciel.haze.auth.clearDiscordWebSession()
+            }
+            prefs.edit()
+                .putString(KEY_DISCORD_VENDOR_ID, java.util.UUID.randomUUID().toString())
+                .putString(KEY_DISCORD_CLIENT_UUID, java.util.UUID.randomUUID().toString())
+                .apply()
+        }
+        discordVendorId = prefs.getString(KEY_DISCORD_VENDOR_ID, "").orEmpty()
+        discordClientUuid = prefs.getString(KEY_DISCORD_CLIENT_UUID, "").orEmpty()
         discordUsername.value = prefs.getString(KEY_DISCORD_USERNAME, "").orEmpty()
         discordName.value = prefs.getString(KEY_DISCORD_NAME, "").orEmpty()
         discordAvatar.value = prefs.getString(KEY_DISCORD_AVATAR, "").orEmpty()
@@ -2115,6 +2135,8 @@ object AppSettings {
 
     private val DEVICE_LOCAL = setOf(
         "downloaded_tracks",
+        "discord_vendor_id",
+        "discord_client_uuid",
         "downloaded_tracks_metadata",
         "downloaded_collections",
         KEY_LOCAL_MUSIC_FOLDER_URI,
@@ -2172,6 +2194,8 @@ object AppSettings {
     private const val KEY_SLEEP_TIMER_FADE_OUT = "sleep_timer_fade_out"
     private const val KEY_AUTOMIX_PERFORMANCE_MODE = "automix_performance_mode"
     private const val KEY_SKIP_SILENCE = "skip_silence"
+    private const val KEY_DISCORD_VENDOR_ID = "discord_vendor_id"
+    private const val KEY_DISCORD_CLIENT_UUID = "discord_client_uuid"
     private const val KEY_SMART_BUFFERING = "smart_buffering"
     private const val KEY_OUTPUT_PCM_MODE = "output_pcm_mode"
     private const val KEY_PREFER_USB_DAC = "prefer_usb_dac"
