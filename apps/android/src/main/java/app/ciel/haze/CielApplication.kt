@@ -60,6 +60,12 @@ class CielApplication : Application(), SingletonImageLoader.Factory, Configurati
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().build()
 
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(base)
+        // Here and not in onCreate, so that a crash while the libraries start up is caught too.
+        app.ciel.haze.data.CrashReport.install(this)
+    }
+
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
