@@ -641,7 +641,7 @@ class CrossfadeController(
         publishMixPreview(currentItem, nextItem, duration, nextDuration, currentAnalysis, nextAnalysis, analysisState, plan, advanced)
 
         // A mix the listener set up by hand is played as set, not swapped for a loop mix.
-        val loop = if (override != null) null else loopPlanFor(
+        val loop = if (override != null || !LOOP_MIX) null else loopPlanFor(
             player, currentItem, nextItem, currentAnalysis, nextAnalysis, duration, nextDuration, analysisState,
         )
         if (loop != null && nextStreamReady(nextItem)) {
@@ -2604,6 +2604,9 @@ class CrossfadeController(
 
         const val LOOP_STEP_MS = 20L
 
+        // The loop mix is retired. shortcut: its planner and native renderer are still in the
+        // tree, unused; delete them once mixing has been listened to without it.
+        const val LOOP_MIX = false
         const val LOOP_SETUP_SECONDS = 15.0
         const val LOOP_ARM_LEAD_MS = 12_000L
         const val LOOP_MIN_LEAD_MS = 9_000L

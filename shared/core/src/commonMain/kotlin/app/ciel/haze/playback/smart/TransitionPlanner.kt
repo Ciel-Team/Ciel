@@ -1043,11 +1043,34 @@ fun planTransition(
         advanced = advanced,
         phraseBars = phraseBars,
     )
-    if (!mixWindow) return plan
-    return clampToMixWindow(
-        plan,
-        length = max(duration.orZero(), trackDurationSeconds(currentTrack)),
-        playbackTime = max(0.0, currentTime.orZero()),
+    val length = max(duration.orZero(), trackDurationSeconds(currentTrack))
+    val playbackTime = max(0.0, currentTime.orZero())
+    val late = if (mode == CrossfadeMode.SMART) {
+        inLastQuarter(plan, analysis.downbeats, length, playbackTime)
+    } else {
+        plan
+    }
+    return if (mixWindow) clampToMixWindow(late, length, playbackTime) else late
+}
+
+/** No mix starts before the last quarter of a song. */
+private fun inLastQuarter(
+    plan: TransitionPlan,
+    downbeats: List<Double>,
+    length: Double,
+    playbackTime: Double,
+): TransitionPlan {
+    val earliest = length * 0.75
+    if (plan.blocked || plan.transitionStart >= earliest) return plan
+    // The next downbeat keeps a beat-matched mix on the beat.
+    val start = downbeats.firstOrNull { it >= earliest && it < length - 1 } ?: earliest
+    // The mix keeps its length where the song has room for it.
+    val end = max(plan.transitionEnd, min(length, start + (plan.transitionEnd - plan.transitionStart)))
+    return plan.copy(
+        shouldStart = playbackTime >= start,
+        transitionStart = start,
+        transitionEnd = end,
+        fadeSeconds = end - start,
     )
 }
 
