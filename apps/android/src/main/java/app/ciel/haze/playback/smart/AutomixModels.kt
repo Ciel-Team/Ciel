@@ -120,7 +120,10 @@ object AutomixModels {
 
     fun download() = request(wanted(), force = true)
 
-    fun downloadKaraoke() = request(KARAOKE, force = true)
+    fun downloadKaraoke() = request(
+        if (app.ciel.haze.playback.karaoke.KaraokeDevice.vocalsOnly.value) listOfNotNull(ENGINE, VOCALS) else KARAOKE,
+        force = true,
+    )
 
     fun delete(): Boolean {
         synchronized(lock) {

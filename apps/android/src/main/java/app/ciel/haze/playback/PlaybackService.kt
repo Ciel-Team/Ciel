@@ -700,7 +700,10 @@ class PlaybackService : MediaLibraryService() {
         }
         val item = exoPlayer.currentMediaItem
         if (karaokeSongId == null) karaokeSongId = item?.mediaId
-        active.levels = AppSettings.karaokeMix.value.stemLevels()
+        // Vocals only: everything that is not the voice is "other", which stays as recorded.
+        val mix = AppSettings.karaokeMix.value
+        val voiceOnly = app.ciel.haze.playback.karaoke.KaraokeDevice.vocalsOnly.value
+        active.levels = (if (voiceOnly) mix.copy(drums = 1f, bass = 1f, other = 1f) else mix).stemLevels()
         val (current, upcoming) = karaokeMasks.follow(item?.karaokeItem(exoPlayer.duration), null)
         karaokeTrack = current
         active.setSources(current, upcoming)
@@ -1284,7 +1287,11 @@ class PlaybackService : MediaLibraryService() {
                 }
         }
         scope.launch {
-            combine(AppSettings.karaokeEnabled, AppSettings.karaokeMix) { _, _ -> }.collectLatest {
+            combine(
+                AppSettings.karaokeEnabled,
+                AppSettings.karaokeMix,
+                app.ciel.haze.playback.karaoke.KaraokeDevice.vocalsOnly,
+            ) { _, _, _ -> }.collectLatest {
                 syncKaraoke()
                 while (AppSettings.karaokeEnabled.value) {
                     publishKaraoke()

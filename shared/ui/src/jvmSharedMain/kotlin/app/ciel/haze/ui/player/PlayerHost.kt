@@ -188,6 +188,8 @@ object PlayerPlatform {
     }
 }
 
+private val NOT_VOCALS_ONLY: StateFlow<Boolean> = MutableStateFlow(false)
+
 interface PlayerSettingsSource {
     val animatedCanvas: StateFlow<Boolean>
     val disableArtistVideo: StateFlow<Boolean>
@@ -238,6 +240,8 @@ interface PlayerSettingsSource {
     val karaokeMix: StateFlow<KaraokeMix>
     val karaokeStatus: StateFlow<KaraokeStatus>
     val karaokeUnsupported: StateFlow<Boolean>
+    /** Only the voice can be turned down here. */
+    val karaokeVocalsOnly: StateFlow<Boolean> get() = NOT_VOCALS_ONLY
 
     fun setLastPlayerScreen(value: LastPlayerScreen)
     fun setLyricsOffsetMs(value: Int)

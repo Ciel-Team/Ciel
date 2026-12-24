@@ -25,7 +25,7 @@ import kotlin.math.sqrt
  */
 class StemSeparator(
     private val modelPath: () -> String,
-    private val threads: Int,
+    private val threads: () -> Int,
 ) {
     class Stems(val values: ByteArray, val frames: Int) {
         fun share(stem: Int, channel: Int, bin: Int, frame: Int): Int =
@@ -35,12 +35,16 @@ class StemSeparator(
     class Result(val stems: Stems, val millis: Long)
 
     @Volatile private var session: OrtSession? = null
+    @Volatile private var sessionThreads = 0
     private val lock = Any()
 
     private fun session(): OrtSession? {
-        session?.let { return it }
+        val wanted = threads()
+        session?.takeIf { sessionThreads == wanted }?.let { return it }
         synchronized(lock) {
-            session?.let { return it }
+            session?.takeIf { sessionThreads == wanted }?.let { return it }
+            runCatching { session?.close() }
+            session = null
             return runCatching {
                 val path = File(modelPath()).absolutePath
                 runCatching { open(path, OrtSession.SessionOptions.OptLevel.ALL_OPT) }
@@ -49,7 +53,10 @@ class StemSeparator(
                         open(path, OrtSession.SessionOptions.OptLevel.BASIC_OPT)
                     }
                     .getOrThrow()
-                    .also { session = it }
+                    .also {
+                        session = it
+                        sessionThreads = wanted
+                    }
             }.onFailure { AnalysisLog.warn("Stem model unavailable", it) }.getOrNull()
         }
     }
@@ -57,7 +64,7 @@ class StemSeparator(
     private fun open(path: String, level: OrtSession.SessionOptions.OptLevel): OrtSession {
         app.ciel.haze.playback.smart.OrtNative.require()
         val options = OrtSession.SessionOptions().apply {
-            setIntraOpNumThreads(threads)
+            setIntraOpNumThreads(threads())
             setOptimizationLevel(level)
             setCPUArenaAllocator(false)
             setMemoryPatternOptimization(false)

@@ -11,6 +11,7 @@ import app.ciel.haze.playback.smart.AudioDecoder
 import app.ciel.haze.playback.smart.AutomixModels
 import app.ciel.haze.playback.smart.LocalAudioSource
 import app.ciel.haze.playback.smart.MelSpectrogram
+import app.ciel.haze.playback.smart.VocalTracker
 import app.ciel.haze.playback.karaoke.TrackMasks.Result
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +27,11 @@ class KaraokeMasks(context: Context) {
     private val resolver = context.applicationContext.contentResolver
     private val separator = StemSeparator(
         modelPath = { AutomixModels.path(AutomixModels.STEMS) },
-        threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4),
+        threads = { KaraokeDevice.separatorThreads },
+    )
+    private val vocals = VocalTracker(
+        modelPath = { AutomixModels.path(AutomixModels.VOCALS) },
+        inferenceThreads = { KaraokeDevice.separatorThreads },
     )
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
@@ -64,7 +69,9 @@ class KaraokeMasks(context: Context) {
     private fun window(item: Item, index: Int): Result {
         val start = index * TrackMasks.STEP_SECONDS
         if (item.durationSeconds > 0 && start >= item.durationSeconds) return Result.PastEnd
-        if (runCatching { AutomixModels.path(AutomixModels.STEMS) }.isFailure) {
+        val voiceOnly = KaraokeDevice.vocalsOnly.value
+        val model = if (voiceOnly) AutomixModels.VOCALS else AutomixModels.STEMS
+        if (runCatching { AutomixModels.path(model) }.isFailure) {
             awaitingModel = true
             AutomixModels.downloadKaraoke()
             return Result.NotYet
@@ -84,13 +91,18 @@ class KaraokeMasks(context: Context) {
         if (!copy.complete && left.size < wanted * 0.98) return Result.NotYet
         val samples = minOf(left.size, StemSeparator.SEGMENT_SAMPLES)
         if (samples == 0) return if (index > 0) Result.PastEnd else Result.Failed
+        if (voiceOnly) {
+            val mask = vocals.mask(left.copyOf(samples), right.copyOf(samples), TrackMasks.MODEL_RATE)
+                ?: return Result.Failed.also { Log.w(TAG, "No vocal mask for ${item.id} window $index") }
+            return Result.Ready(TrackMasks.Window(realStart, mask.asStems()))
+        }
         val result = separator.separate(left.copyOf(samples), right.copyOf(samples))
             ?: return Result.Failed.also { Log.w(TAG, "No stems for ${item.id} window $index") }
         if (samples >= StemSeparator.SEGMENT_SAMPLES * 0.9 &&
             KaraokeDevice.record(TrackMasks.STEP_SECONDS, decodeMillis + result.millis) ==
             KaraokeDevice.Verdict.TooSlow
         ) {
-            return Result.Failed
+            return Result.NotYet // the next try takes the vocals model
         }
         return Result.Ready(TrackMasks.Window(realStart, result.stems))
     }
