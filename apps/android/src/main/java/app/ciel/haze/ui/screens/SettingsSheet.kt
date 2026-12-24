@@ -1299,6 +1299,17 @@ fun SettingsScreen(
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
             }
+            val sharpenTitle = stringResource(R.string.sharpen_artwork)
+            row(sharpenTitle, "ai", "canvas", "upscale", "crisp") {
+                val sharpen by AppSettings.artworkSharpening.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = SfIcons.AutoAwesome,
+                    title = sharpenTitle,
+                    subtitle = stringResource(R.string.sharpen_artwork_subtitle),
+                    trailing = { IosSwitch(checked = sharpen, onCheckedChange = AppSettings::setArtworkSharpening) },
+                    onClick = { AppSettings.setArtworkSharpening(!sharpen) },
+                )
+            }
             val aiStates by app.ciel.haze.ai.AiModels.states.collectAsStateWithLifecycle()
             app.ciel.haze.ai.AiModels.catalog.filter { it.id != app.ciel.haze.ai.AiModels.Id.TEXT_EMBEDDING }.forEach { model ->
                 row(model.title, "ai", "intelligence", "model", "download") {
@@ -1498,6 +1509,19 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setShowTotalDuration(!showTotalDuration) },
+                )
+            }
+            val tintTitle = stringResource(R.string.tint_icons)
+            row(tintTitle, "accent", "icons", "colour", "color", "monochrome") {
+                val tintIcons by AppSettings.tintIcons.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = SfIcons.Gradient,
+                    title = tintTitle,
+                    subtitle = stringResource(R.string.tint_icons_subtitle),
+                    trailing = {
+                        IosSwitch(checked = tintIcons, onCheckedChange = AppSettings::setTintIcons)
+                    },
+                    onClick = { AppSettings.setTintIcons(!tintIcons) },
                 )
             }
             val accentTitle = stringResource(R.string.accent_style)

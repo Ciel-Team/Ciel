@@ -1296,6 +1296,7 @@ private fun PillSegment(
                     strokeWidth = 2.dp,
                 )
             } else if (icon != null) {
+                androidx.compose.runtime.CompositionLocalProvider(app.ciel.haze.ui.icons.LocalOnAccent provides highlighted) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Crossfade(
                         targetState = icon to iconSize,
@@ -1318,6 +1319,7 @@ private fun PillSegment(
                             fontWeight = FontWeight.Bold,
                         )
                     }
+                }
                 }
             } else if (label != null) {
                 Text(

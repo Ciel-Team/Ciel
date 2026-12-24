@@ -54,7 +54,6 @@ keystore.properties
 .tmp_verify/
 .debug/
 
-AGENTS.md
 /output/
 
 *.apk

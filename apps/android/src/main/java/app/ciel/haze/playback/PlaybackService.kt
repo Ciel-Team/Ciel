@@ -149,7 +149,8 @@ import app.ciel.haze.data.innertube.PlayerClient
 import app.ciel.haze.data.innertube.StreamResolver
 import app.ciel.haze.data.model.LikeStatus
 import app.ciel.haze.data.model.Song
-import app.ciel.haze.data.model.isUnresolvedSpotify
+import app.ciel.haze.data.model.SPOTIFY_PENDING_PREFIX
+import app.ciel.haze.data.spotify.SpotifyMatches
 import app.ciel.haze.data.remote.RemoteArtworkStore
 import app.ciel.haze.data.scrobbling.LastFM
 import app.ciel.haze.data.scrobbling.ListenBrainzManager
@@ -403,7 +404,7 @@ class PlaybackService : MediaLibraryService() {
                 .setMediaId(autoBrowseRowId(token, index, song.videoId, source.id))
                 .build()
         }
-        return if (withShuffle && songs.count { !it.isUnresolvedSpotify } >= 2) listOf(shuffleRow(autoShuffleId(token, source.id))) + rows else rows
+        return if (withShuffle && songs.size >= 2) listOf(shuffleRow(autoShuffleId(token, source.id))) + rows else rows
     }
 
     @Volatile private var cachedExplore: Pair<String?, List<app.ciel.haze.data.model.MoodGenreSection>>? = null
@@ -1130,6 +1131,7 @@ class PlaybackService : MediaLibraryService() {
             val exoPlayer = player ?: return
             checkQueueUndoValidity()
             syncKaraoke()
+            matchSpotifyAround(exoPlayer)
             convertVideosAround(exoPlayer)
             if (exoPlayer.isPlaying) prefetchAround(exoPlayer)
             activeLoudness().nextMediaId = nextMediaIdOf(exoPlayer)
@@ -1386,8 +1388,22 @@ class PlaybackService : MediaLibraryService() {
                     )
                     .build()
             }
-            val videoId = dataSpec.uri.getQueryParameter("v")
+            var videoId = dataSpec.uri.getQueryParameter("v")
                 ?: return@Resolver dataSpec
+            // A Spotify song reached before the lookahead found it: find it now.
+            if (videoId.startsWith(SPOTIFY_PENDING_PREFIX)) {
+                val seconds = dataSpec.uri.getQueryParameter("d")?.toIntOrNull()
+                val wanted = Song(
+                    videoId = videoId,
+                    title = dataSpec.uri.getQueryParameter("n").orEmpty(),
+                    artist = dataSpec.uri.getQueryParameter("a").orEmpty(),
+                    thumbnailUrl = null,
+                    durationText = seconds?.let { "%d:%02d".format(it / 60, it % 60) },
+                    albumName = dataSpec.uri.getQueryParameter("l"),
+                )
+                videoId = runBlocking(about) { withTimeoutOrNull(RESOLVE_TIMEOUT_MS) { SpotifyMatches.find(wanted) } }?.videoId
+                    ?: throw java.io.IOException("Not found on YouTube Music: ${wanted.title}")
+            }
             val analysisRead = AutomixAnalysisSource.requestsYouTubeOpus(
                 dataSpec.uri.getQueryParameter(AutomixAnalysisSource.OPUS_QUERY_PARAMETER),
             )
@@ -3041,7 +3057,6 @@ class PlaybackService : MediaLibraryService() {
 
         val source = request.source
         val requestedSongs = request.songs
-            .filterNot { it.isUnresolvedSpotify }
             .map { it.copy(
                 queueTier = QueueTier.CONTEXT,
                 playbackSource = source.title,
@@ -3050,9 +3065,7 @@ class PlaybackService : MediaLibraryService() {
             ) }
         if (requestedSongs.isEmpty()) return null
 
-        val requestedIndex = request.songs.take(request.startIndex.coerceAtLeast(0))
-            .count { !it.isUnresolvedSpotify }
-            .coerceIn(requestedSongs.indices)
+        val requestedIndex = request.startIndex.coerceIn(requestedSongs.indices)
         val selectedKey = requestedSongs[requestedIndex].contextEntryKey()
         val contextToken = "${source.type.name}:${source.id.orEmpty()}:${UUID.randomUUID()}"
         val registered = boundedContextRegistry.register(
@@ -3835,6 +3848,7 @@ class PlaybackService : MediaLibraryService() {
         }
         if (exoPlayer.isPlaying) registerCurrentPlay()
         savePlaybackState(exoPlayer)
+        matchSpotifyAround(exoPlayer)
         convertVideosAround(exoPlayer)
         prefetchAround(exoPlayer)
         cancelStaleUpgradeJob()
@@ -5308,6 +5322,43 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private val musicOnlyLookups = HashMap<String, Job>()
+
+    private var spotifyMatchJob: Job? = null
+    private val spotifyNotFound = HashSet<String>()
+
+    /** Spotify songs playing and coming next are found on YouTube Music as the player reaches them. */
+    private fun matchSpotifyAround(exoPlayer: ExoPlayer) {
+        if (crossfade?.isTransitioning() == true || spotifyMatchJob?.isActive == true) return
+        val rows = listOf(exoPlayer.currentMediaItemIndex, exoPlayer.nextMediaItemIndex)
+            .filter { it in 0 until exoPlayer.mediaItemCount }
+        val index = rows.firstOrNull {
+            val id = exoPlayer.getMediaItemAt(it).mediaId
+            // One that wasn't found may have been since, when it came to be played.
+            id.startsWith(SPOTIFY_PENDING_PREFIX) && (id !in spotifyNotFound || id in SpotifyMatches.found.value)
+        } ?: return
+        val item = exoPlayer.getMediaItemAt(index)
+        val pending = item.toSong()
+        val match = SpotifyMatches.known(pending)
+        if (match == null) {
+            spotifyMatchJob = scope.launch {
+                if (SpotifyMatches.find(pending) == null) spotifyNotFound += item.mediaId
+                spotifyMatchJob = null
+                player?.let(::matchSpotifyAround)
+            }
+            return
+        }
+        val replacement = QueueShuffle.withQueueMetadata(
+            match.toMediaItem(),
+            newEntryId = item.queueEntryId,
+            newCanonicalIndex = item.canonicalIndex,
+            newTier = item.queueTier,
+            newContextCycleId = item.contextCycleId,
+        )
+        val position = if (index == exoPlayer.currentMediaItemIndex) exoPlayer.currentPosition else 0L
+        exoPlayer.replaceMediaItem(index, replacement)
+        if (position > 0L) exoPlayer.seekTo(index, position)
+        matchSpotifyAround(exoPlayer)
+    }
 
     private fun convertVideosAround(exoPlayer: ExoPlayer) {
         if (!MusicOnlyPlayback.isActive()) return
@@ -7913,7 +7964,6 @@ class PlaybackService : MediaLibraryService() {
                     val fresh = refreshedRow(mediaSession, controller, selected!!.mediaId) ?: throw expired
                     return setMediaItemsFor(mediaSession, controller, listOf(fresh), 0, startPositionMs)
                 }
-                require(!context.page.songs[index].isUnresolvedSpotify) { "Selected track is unavailable" }
                 val bounded = withContext(Dispatchers.Main) {
                     if (context.cookie != null && context.cookie != app.ciel.haze.data.innertube.Innertube.identity) throw ExpiredBrowseContextException()
                     if (shuffleAll) QueueShuffle.enableForNextQueue()
@@ -7939,8 +7989,8 @@ class PlaybackService : MediaLibraryService() {
                 }
                 if (bounded != null) return bounded
                 val songs = context.page.songs
-                val castIndex = if (shuffleAll) 0 else (0 until index).count { !songs[it].isUnresolvedSpotify }
-                val items = songs.filterNot { it.isUnresolvedSpotify }.map { it.toMediaItem() }
+                val castIndex = if (shuffleAll) 0 else index
+                val items = songs.map { it.toMediaItem() }
                     .let { if (shuffleAll) it.shuffled() else it }
                 withContext(Dispatchers.Main) { clearBoundedContext() }
                 return MediaSession.MediaItemsWithStartPosition(
@@ -8887,7 +8937,7 @@ internal fun parseMoodMediaId(id: String): Pair<String, String?>? {
 }
 
 internal fun shuffleStartIndex(songs: List<Song>, random: kotlin.random.Random = kotlin.random.Random): Int? =
-    songs.indices.filter { !songs[it].isUnresolvedSpotify }.randomOrNull(random)
+    songs.indices.randomOrNull(random)
 
 internal fun offlineQueryMatches(query: String, title: String, artist: String): Boolean {
     val words = query.foldForMatch().split(MATCH_SEPARATORS).filter { it.isNotEmpty() }

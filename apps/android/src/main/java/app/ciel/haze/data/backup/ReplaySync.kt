@@ -2,6 +2,8 @@ package app.ciel.haze.data.backup
 
 import android.content.Context
 import app.ciel.haze.BuildConfig
+import app.ciel.haze.data.PlaylistBackup
+import app.ciel.haze.data.PlaylistLooks
 import app.ciel.haze.data.settings.AppSettings
 import app.ciel.haze.data.settings.SearchHistory
 import app.ciel.haze.data.stats.Backup
@@ -36,6 +38,7 @@ data class DeviceManifest(
     val versionName: String = "",
     val months: Map<String, String> = emptyMap(),
     val settings: Map<String, Backup.PrefValue> = emptyMap(),
+    val playlists: PlaylistBackup? = null,
 ) {
     companion object {
         const val SCHEMA = 1
@@ -79,6 +82,9 @@ internal object SyncPlanner {
 
 object ReplaySync {
 
+    // shortcut: covers travel inside the manifest, which Drive takes up to 5 MB of and every
+    // sync reads. Give them files of their own if playlists need more than this.
+    private const val DRIVE_COVER_BYTES = 2L * 1024 * 1024
     private const val KIND = "kind"
     private const val KIND_DEVICE = "device"
     private const val KIND_REPLAY = "replay"
@@ -206,6 +212,7 @@ object ReplaySync {
                 versionName = BuildConfig.VERSION_NAME,
                 months = hashes,
                 settings = AppSettings.exportPrefs().mapNotNull { (k, v) -> Backup.PrefValue.of(v)?.let { k to it } }.toMap(),
+                playlists = PlaylistBackup.now(coverBytes = DRIVE_COVER_BYTES),
             )
             val written = DriveApi.put(
                 token = token,
@@ -298,6 +305,7 @@ object ReplaySync {
         ListeningStats.importAll(combined)
         AppSettings.importPrefs(manifest.settings.mapValues { it.value.decoded() })
         SearchHistory.reload()
+        manifest.playlists?.restore(PlaylistLooks.covers(context))
 
         clearSynced(context)
         remote.forEach { (month, bucket) -> writeSynced(context, month, BucketMath.canonicalBytes(bucket)) }

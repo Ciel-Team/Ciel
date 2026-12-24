@@ -3,6 +3,8 @@ package app.ciel.haze.data.stats
 import android.content.Context
 import android.net.Uri
 import app.ciel.haze.BuildConfig
+import app.ciel.haze.data.PlaylistBackup
+import app.ciel.haze.data.PlaylistLooks
 import app.ciel.haze.data.settings.AppSettings
 import app.ciel.haze.data.settings.SearchHistory
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +60,7 @@ object Backup {
             }.toMap(),
             listening = buckets,
             cielAccount = exportAccount(),
+            playlists = PlaylistBackup.now(),
         )
         (if (pretty) json else compactJson).encodeToStream(BackupFile.serializer(), file, out)
         out.flush()
@@ -82,6 +85,7 @@ object Backup {
         ListeningStats.importAll(file.listening)
         AppSettings.importPrefs(file.settings.mapValues { it.value.decoded() })
         SearchHistory.reload()
+        file.playlists?.restore(PlaylistLooks.covers(context))
         file.cielAccount?.takeIf { it.id == null && app.ciel.haze.auth.CielAccounts.session.value == null }?.let { account ->
             app.ciel.haze.data.listentogether.ListenTogether.setNickname(account.name)
             account.avatar?.let { app.ciel.haze.auth.CielAccounts.setAvatar(
@@ -143,6 +147,7 @@ object Backup {
         val settings: Map<String, PrefValue> = emptyMap(),
         val listening: List<StoredBucket> = emptyList(),
         val cielAccount: AccountSnapshot? = null,
+        val playlists: PlaylistBackup? = null,
     )
 
     @Serializable

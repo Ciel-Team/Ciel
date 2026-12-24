@@ -37,6 +37,7 @@ import app.ciel.haze.data.scrobbling.LastFM
 import app.ciel.haze.data.scrobbling.ScrobbleRetry
 import app.ciel.haze.data.settings.AppSettings
 import app.ciel.haze.data.settings.SearchHistory
+import app.ciel.haze.ui.theme.accentInk
 import app.ciel.haze.data.sources.SourceRegistry
 import app.ciel.haze.data.stats.ArtistFacts
 import app.ciel.haze.data.stats.ListeningStats
@@ -63,6 +64,7 @@ class CielApplication : Application(), SingletonImageLoader.Factory, Configurati
     override fun onCreate() {
         super.onCreate()
         app.ciel.haze.ui.icons.SfIcons.installGlyphs()
+        app.ciel.haze.ui.icons.SymbolMotion.paint = { it.accentInk() }
         app.ciel.haze.data.YtMusicRepository.discoveryOn = {
             runCatching { app.ciel.haze.data.sources.SourceResolver.youTubeOn() }.getOrDefault(true)
         }

@@ -223,19 +223,25 @@ fun CielAccountDialog(youtubePhoto: String? = null, onDismiss: () -> Unit) {
 private const val AVATAR_PREFIX = "data:image/jpeg;base64,"
 private const val AVATAR_SIDE = 256
 
-internal suspend fun encodeAvatar(context: Context, source: Any): String = withContext(Dispatchers.IO) {
-    val request = ImageRequest.Builder(context).data(source).size(AVATAR_SIDE)
+/** A square JPEG of [source] as a data URI: a profile photo, or with a larger [side] a playlist cover. */
+internal suspend fun encodeAvatar(
+    context: Context,
+    source: Any,
+    side: Int = AVATAR_SIDE,
+    limit: Int = 64 * 1024,
+): String = withContext(Dispatchers.IO) {
+    val request = ImageRequest.Builder(context).data(source).size(side)
         .allowHardware(false).memoryCachePolicy(CachePolicy.DISABLED).diskCachePolicy(CachePolicy.DISABLED).build()
     val bitmap = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image?.toBitmap()
         ?: error("Could not read profile photo")
-    val side = minOf(bitmap.width, bitmap.height)
-    val square = Bitmap.createBitmap(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side)
-    val avatar = Bitmap.createScaledBitmap(square, AVATAR_SIDE, AVATAR_SIDE, true)
+    val edge = minOf(bitmap.width, bitmap.height)
+    val square = Bitmap.createBitmap(bitmap, (bitmap.width - edge) / 2, (bitmap.height - edge) / 2, edge, edge)
+    val avatar = Bitmap.createScaledBitmap(square, side, side, true)
     val bytes = ByteArrayOutputStream()
     for (quality in 85 downTo 35 step 10) {
         bytes.reset()
         check(avatar.compress(Bitmap.CompressFormat.JPEG, quality, bytes))
-        if (bytes.size() <= 64 * 1024) return@withContext AVATAR_PREFIX + Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+        if (bytes.size() <= limit) return@withContext AVATAR_PREFIX + Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
     }
     error("Profile photo is too large")
 }

@@ -5,6 +5,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import app.ciel.haze.data.model.SPOTIFY_PENDING_PREFIX
 import app.ciel.haze.data.settings.AppSettings
 import app.ciel.haze.playback.QueueShuffle
 import app.ciel.haze.playback.cast.CastSink
@@ -187,6 +188,8 @@ internal class PcSpeaker(
             return
         }
         val player = localPlayer() ?: return
+        // A Spotify song not found yet: it is sent when the lookup swaps it in.
+        if (item.mediaId.startsWith(SPOTIFY_PENDING_PREFIX)) return
         if (!isPortable(item.mediaId)) {
             notPortable(peerId.orEmpty())
             player.seekToNextMediaItem()

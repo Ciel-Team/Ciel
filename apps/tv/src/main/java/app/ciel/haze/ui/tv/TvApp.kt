@@ -1,5 +1,6 @@
 package app.ciel.haze.ui.tv
 
+import app.ciel.haze.ui.icons.CielIcons
 import app.ciel.haze.ui.icons.Glyphs
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -35,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -81,6 +83,7 @@ import app.ciel.haze.ui.tv.screens.TvSettingsScreen
 import app.ciel.haze.ui.tv.theme.TvGlass
 import app.ciel.haze.ui.tv.theme.TvThemeColors
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 enum class TvDestination(val label: String) {
     HOME("Home"),
@@ -334,6 +337,15 @@ private fun TvMainShell(
     }
     val activeDetail = detailStack.lastOrNull()
     val contentFocus = remember { FocusRequester() }
+    // Opened from inside a screen rather than the bar, so the new screen takes the remote's focus.
+    val scope = rememberCoroutineScope()
+    val openWithin: (TvDestination) -> Unit = { next ->
+        select(next)
+        scope.launch {
+            delay(60)
+            runCatching { contentFocus.requestFocus() }
+        }
+    }
     val detailFocus = remember { FocusRequester() }
     var pendingReturn by remember { mutableStateOf<FocusRequester?>(null) }
     val popDetail: () -> Unit = {
@@ -366,6 +378,8 @@ private fun TvMainShell(
                 runCatching { tabFocus.requestFocus() }
             }
             destination == TvDestination.LISTEN_TOGETHER -> select(TvDestination.SETTINGS)
+            destination == TvDestination.YEAR_BY_YEAR -> select(TvDestination.STUDIO)
+            destination == TvDestination.STUDIO -> select(TvDestination.LIBRARY)
             else -> select(TvDestination.HOME)
         }
     }
@@ -437,11 +451,14 @@ private fun TvMainShell(
                                 onNavigateToDetail = openDetail,
                                 onNavigateToNowPlaying = openNowPlaying,
                                 onOpenAccount = onOpenAccount,
+                                onOpenStudio = { openWithin(TvDestination.STUDIO) },
                             )
                             TvDestination.YEAR_BY_YEAR -> app.ciel.haze.ui.tv.screens.TvYearByYearScreen(yearByYear, mediaController, signedIn)
                             TvDestination.STUDIO -> {
                                 val studio = androidx.lifecycle.viewmodel.compose.viewModel<app.ciel.haze.ai.StudioViewModel>()
-                                app.ciel.haze.ui.tv.screens.TvStudioScreen(studio, viewModel, mediaController)
+                                app.ciel.haze.ui.tv.screens.TvStudioScreen(studio, viewModel, mediaController) {
+                                    openWithin(TvDestination.YEAR_BY_YEAR)
+                                }
                             }
                             TvDestination.LISTEN_TOGETHER -> app.ciel.haze.ui.tv.screens.TvListenTogetherScreen()
                             TvDestination.SEARCH -> TvSearchScreen(
@@ -563,21 +580,42 @@ private fun TvTopBar(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            listOf(TvDestination.HOME, TvDestination.EXPLORE, TvDestination.LIBRARY, TvDestination.STUDIO, TvDestination.YEAR_BY_YEAR).forEach { tab ->
+            // Studio and Year by Year are opened from Library, so its tab stays lit in them.
+            val lit = when (destination) {
+                TvDestination.STUDIO, TvDestination.YEAR_BY_YEAR -> TvDestination.LIBRARY
+                else -> destination
+            }
+            listOf(
+                TvDestination.HOME to CielIcons.Home,
+                TvDestination.EXPLORE to CielIcons.TabExplore,
+                TvDestination.LIBRARY to CielIcons.TabLibrary,
+            ).forEach { (tab, icon) ->
                 val interaction = remember { MutableInteractionSource() }
                 val focused by interaction.collectIsFocusedAsState()
                 LaunchedEffect(focused) {
-                    if (focused && destination != tab) {
+                    if (focused && lit != tab) {
                         delay(140)
                         onSelect(tab)
                     }
                 }
                 TvTabPill(
                     label = tab.label,
-                    selected = destination == tab,
+                    selected = lit == tab,
                     interactionSource = interaction,
                     onClick = { onSelect(tab) },
-                    modifier = downToContent.then(if (destination == tab) Modifier.focusRequester(tabFocus) else Modifier),
+                    modifier = downToContent.then(if (lit == tab) Modifier.focusRequester(tabFocus) else Modifier),
+                    leading = {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = when {
+                                focused -> TvGlass.OnPlatter
+                                lit == tab -> TvGlass.TextPrimary
+                                else -> TvGlass.TextPrimary.copy(alpha = 0.66f)
+                            },
+                            modifier = Modifier.size(15.dp),
+                        )
+                    },
                 )
             }
             TvTabPill(
@@ -587,7 +625,7 @@ private fun TvTopBar(
                 onClick = onOpenNowPlaying,
             )
             TvTabIcon(
-                icon = Glyphs.Search,
+                icon = CielIcons.TabSearch,
                 contentDescription = "Search",
                 selected = destination == TvDestination.SEARCH,
                 onClick = { onSelect(TvDestination.SEARCH) },

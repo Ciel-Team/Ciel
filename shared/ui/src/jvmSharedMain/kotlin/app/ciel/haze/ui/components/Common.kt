@@ -91,10 +91,6 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import app.ciel.haze.data.model.ROW_ART_PX
 import app.ciel.haze.data.model.Song
-import app.ciel.haze.data.model.isMatchPending
-import app.ciel.haze.data.model.isMatchMissing
-import androidx.compose.ui.draw.alpha
-import androidx.compose.material3.CircularProgressIndicator
 import app.ciel.haze.data.model.artworkAt
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.composed
@@ -325,12 +321,9 @@ private fun SongRowContent(
         targetValue = if ((isCurrent && !searchPlayingStyle) || selected) activeTint.copy(alpha = 0.14f) else Color.Transparent,
         label = "song row background",
     )
-    val matching = song.isMatchPending
-    val unavailable = song.isMatchMissing
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .alpha(if (unavailable) 0.45f else 1f)
             .background(activeBackground)
             .longPressMenuClickable(
                 onClick = onClick,
@@ -432,28 +425,19 @@ private fun SongRowContent(
                 modifier = Modifier.size(20.dp),
             )
         }
-        if (matching) {
+        song.durationText?.let {
             Spacer(Modifier.width(8.dp))
-            CircularProgressIndicator(
-                modifier = Modifier.size(16.dp),
-                strokeWidth = 2.dp,
+            Text(
+                text = it,
+                style = MaterialTheme.typography.labelMedium,
                 color = subtitleColor,
             )
-        } else {
-            song.durationText?.let {
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = subtitleColor,
-                )
-            }
         }
-        if (trailing != null && !matching && !unavailable) {
+        if (trailing != null) {
             Spacer(Modifier.width(4.dp))
             trailing()
         }
-        if (onMore != null && !matching && !unavailable) {
+        if (onMore != null) {
             RowMoreButton(onClick = onMore, tint = subtitleColor)
         }
     }

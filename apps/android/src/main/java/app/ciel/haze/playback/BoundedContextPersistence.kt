@@ -2,6 +2,7 @@ package app.ciel.haze.playback
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.ciel.haze.data.model.isMatchPending
 import app.ciel.haze.data.model.ArtistRef
 import app.ciel.haze.data.model.PlaybackSourceType
 import app.ciel.haze.data.model.QueueTier
@@ -391,7 +392,8 @@ object BoundedContextPersistence {
             val index = canonicalIndex
             if (index != null) {
                 if (index !in contextSongs.indices) return null
-                if (resolvedSong.contextEntryKey() != contextSongs[index].contextEntryKey()) return null
+                val listed = contextSongs[index]
+                if (!listed.isMatchPending && resolvedSong.contextEntryKey() != listed.contextEntryKey()) return null
                 if (cycleId == null || cycleId < 0L) return null
             } else if (cycleId != null) {
                 return null
@@ -572,7 +574,7 @@ object BoundedContextPersistence {
                 ) return null
                 if (!anchors.add(canonicalIndex to cycleId)) return null
                 val expected = canonical[canonicalIndex]
-                if (entry.song.contextEntryKey() != expected.contextEntryKey()) return null
+                if (!expected.isMatchPending && entry.song.contextEntryKey() != expected.contextEntryKey()) return null
             }
         }
 

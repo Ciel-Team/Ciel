@@ -38,22 +38,27 @@
  *   the tab on a spring, squashes it with its acceleration, and sheds the glass
  *   back into a flat fill on landing. Horizontal drags pick it up the same way,
  *   resist at the ends, tick across tab boundaries, and settle on release.
+ * - Retracting, the two circles bounce off the screen's edges.
  */
 
 package app.ciel.haze.ui.components.floatingtabbar
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -98,6 +103,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
@@ -111,6 +117,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -224,6 +231,16 @@ fun FloatingTabBar(
             }
         }
     }
+}
+
+/** How far a retracting circle runs past its place before the screen's edge throws it back. */
+private val WALL_PUSH = 20.dp
+
+/** Into the wall, off it, and to rest. Position only: springing the bounds would squash the circle onto its icon. */
+private fun <T> wallBounce(wall: T, rebound: T) = keyframes<T> {
+    durationMillis = 500
+    wall at 250 using LinearOutSlowInEasing
+    rebound at 370 using FastOutSlowInEasing
 }
 
 class FloatingTabBarScrollConnection(
@@ -382,6 +399,16 @@ private fun SharedTransitionScope.InlineBar(
         }
 
         if (standaloneTab != null) {
+            // It has nothing to morph from, so it flies out to the edge and bounces off it.
+            val push = with(LocalDensity.current) { WALL_PUSH.roundToPx() }
+            val arrive = with(animatedVisibilityScope) {
+                Modifier.animateEnterExit(
+                    enter = slideInHorizontally(
+                        wallBounce(IntOffset(push, 0), IntOffset(-push / 4, 0))
+                    ) { width -> -width * 2 },
+                    exit = ExitTransition.None
+                )
+            }
             InlineStandaloneTab(
                 standaloneTab = standaloneTab,
                 shapes = shapes,
@@ -389,7 +416,7 @@ private fun SharedTransitionScope.InlineBar(
                 elevations = elevations,
                 animatedVisibilityScope = animatedVisibilityScope,
                 tabBarContentModifier = tabBarContentModifier,
-                modifier = Modifier
+                modifier = arrive
                     .fillMaxHeight()
                     .aspectRatio(1f)
             )
@@ -409,11 +436,16 @@ private fun SharedTransitionScope.InlineTab(
     modifier: Modifier,
     tabBarContentModifier: @Composable () -> Modifier
 ) {
+    val push = with(LocalDensity.current) { WALL_PUSH.toPx() }
+    val hitTheWall = remember(push) {
+        BoundsTransform { _, rest -> wallBounce(rest.translate(-push, 0f), rest.translate(push / 4, 0f)) }
+    }
     Box(
         modifier = modifier
             .sharedElement(
                 sharedContentState = rememberSharedContentState("tabGroup"),
                 animatedVisibilityScope = animatedVisibilityScope,
+                boundsTransform = hitTheWall,
                 zIndexInOverlay = 1f
             )
             .shadow(
@@ -442,6 +474,7 @@ private fun SharedTransitionScope.InlineTab(
                     Modifier.sharedElement(
                         sharedContentState = rememberSharedContentState("tab#${inlineTab.key}-icon"),
                         animatedVisibilityScope = animatedVisibilityScope,
+                        boundsTransform = hitTheWall,
                         zIndexInOverlay = 1f
                     )
                 ) {

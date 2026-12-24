@@ -5,6 +5,7 @@ package app.ciel.haze.ui
 import app.ciel.haze.data.ai.AiMusic
 import app.ciel.haze.data.ai.AiMusicStore
 import android.app.Application
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.ciel.haze.R
@@ -39,10 +40,10 @@ import java.time.LocalDateTime
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlin.coroutines.cancellation.CancellationException
-import app.ciel.haze.data.model.SPOTIFY_MISSING_PREFIX
 import app.ciel.haze.data.model.SPOTIFY_PENDING_PREFIX
 import app.ciel.haze.data.spotify.SPOTIFY_PAGE_PREFIX
-import app.ciel.haze.data.spotify.SpotifyImporter
+import app.ciel.haze.data.model.isMatchPending
+import app.ciel.haze.data.spotify.SpotifyMatches
 import app.ciel.haze.data.spotify.SpotifyLibrary
 import app.ciel.haze.data.spotify.SpotifyTrack
 import app.ciel.haze.data.lyrics.EmbeddedLyrics
@@ -133,6 +134,10 @@ import app.ciel.haze.data.LocalGroup
 import app.ciel.haze.data.LocalGroups
 import app.ciel.haze.data.GuestLibrary
 import app.ciel.haze.data.OfflinePlaylists
+import app.ciel.haze.data.PlaylistLook
+import app.ciel.haze.data.PlaylistLooks
+import app.ciel.haze.data.spotify.LocalPlaylistStore
+import app.ciel.haze.ui.components.PlaylistEdit
 import app.ciel.haze.data.matchesSearch
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -1180,6 +1185,59 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Saves the edit form. Your own YouTube Music playlists keep their name and description there, so every device
+     * shows them. Everything else, and every cover, is kept on this phone.
+     */
+    fun editPlaylist(browseId: String, title: String, about: String, edit: PlaylistEdit) {
+        viewModelScope.launch {
+            val name = edit.name.trim().takeIf { it.isNotEmpty() && it != title }
+            val words = edit.about.trim().takeIf { it != about.trim() }
+            runCatching {
+                val old = PlaylistLooks[browseId] ?: PlaylistLook()
+                var look = when {
+                    // A song's picture is already on the web; a picked one is kept here.
+                    edit.cover?.scheme?.startsWith("http") == true -> old.copy(cover = edit.cover.toString())
+                    edit.cover != null -> old.copy(cover = PlaylistLooks.keepCover(getApplication(), edit.cover))
+                    edit.dropCover -> old.copy(cover = null)
+                    else -> old
+                }
+                val mine = _playlists.value.firstOrNull { it.browseId == browseId }
+                val imported = LocalPlaylistStore.playlists.value.any { it.browseId == browseId }
+                if (OfflinePlaylists.isOfflinePlaylist(browseId) || imported) {
+                    if (name != null) {
+                        if (imported) LocalPlaylistStore.renamePlaylist(browseId, name)
+                        else OfflinePlaylists.rename(browseId, name)
+                        retitleDetail(browseId, name)
+                    }
+                    if (words != null) look = look.copy(about = words.ifEmpty { null })
+                } else if (_signedIn.value && mine != null && (_playlistOwned.value[browseId]
+                        ?: (YtMusicRepository.playlistOwned(browseId).getOrThrow() == true))
+                ) {
+                    if (name != null || words != null) {
+                        YtMusicRepository.describePlaylist(mine.playlistId, name, words).getOrThrow()
+                        if (name != null) setPlaylistTitle(mine, name)
+                        if (words != null) {
+                            _detailStack.value = _detailStack.value.map {
+                                if (it.browseId == browseId) it.copy(description = words) else it
+                            }
+                        }
+                        libraryStale = true
+                    }
+                } else {
+                    // Someone else's: an empty field shows their words again.
+                    look = look.copy(
+                        title = if (edit.name.isBlank()) null else name ?: look.title,
+                        about = if (words == null) look.about else words.ifEmpty { null },
+                    )
+                }
+                PlaylistLooks.set(browseId, look)
+            }.onFailure {
+                Toast.makeText(getApplication(), R.string.playlist_edit_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     fun loadPlaylistEntries(playlist: UserPlaylist, onResult: (Result<List<Song>>) -> Unit) {
         if (!_signedIn.value) return onResult(Result.failure(IllegalStateException("signed out")))
         viewModelScope.launch {
@@ -1290,6 +1348,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        // A Spotify row takes on the song it turned out to be, so it shows as the one playing.
+        viewModelScope.launch {
+            SpotifyMatches.found.collect {
+                _detailStack.value = _detailStack.value.map { page ->
+                    val rows = (page.songs as? UiState.Success)?.data
+                    if (rows == null || rows.none { it.isMatchPending }) {
+                        page
+                    } else {
+                        page.copy(songs = UiState.Success(rows.map { SpotifyMatches.known(it) ?: it }))
+                    }
+                }
+            }
+        }
         viewModelScope.launch {
             AddonAuth.pairingChanges.drop(1).collect {
                 launch { SourceFeeds.refresh(force = true) }
@@ -2406,8 +2477,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private const val ADDON_SEARCH_TIMEOUT_MS = 30_000L
         private const val ADDON_SEARCH_LIMIT = 20
 
-        private const val SPOTIFY_MATCH_PARALLELISM = 6
-
         const val SUGGEST_DEBOUNCE_MS = 180L
 
         const val TYPEAHEAD_MEDIA_DEBOUNCE_MS = 350L
@@ -2673,7 +2742,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         )
         viewModelScope.launch {
             val playlistId = browseId.removePrefix(SPOTIFY_PAGE_PREFIX)
-            fun open() = _detailStack.value.any { it.browseId == browseId }
             fun setSongs(songs: UiState<List<Song>>) {
                 _detailStack.value = _detailStack.value.map {
                     if (it.browseId == browseId) it.copy(songs = songs) else it
@@ -2687,7 +2755,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             val tracks = runCatching {
                 SpotifyLibrary.tracks(playlistId) { soFar ->
-                    setSongs(UiState.Success(soFar.map { it.asPendingSong() }))
+                    setSongs(UiState.Success(soFar.map { track -> track.asPendingSong().let { SpotifyMatches.known(it) ?: it } }))
                 }
             }.getOrElse {
                 setSongs(UiState.Error(it.message ?: text(R.string.failed)))
@@ -2696,27 +2764,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (tracks.isEmpty()) {
                 setSongs(UiState.Error(text(R.string.spotify_empty_tracks)))
                 return@launch
-            }
-            val gate = Semaphore(SPOTIFY_MATCH_PARALLELISM)
-            coroutineScope {
-                tracks.forEachIndexed { index, track ->
-                    launch {
-                        gate.withPermit {
-                            if (!open()) return@withPermit
-                            val match = runCatching { SpotifyImporter.matchTrack(track) }.getOrNull()
-                            val found = match?.copy(thumbnailUrl = match.thumbnailUrl ?: track.imageUrl)
-                                ?: track.asPendingSong().let {
-                                    it.copy(videoId = SPOTIFY_MISSING_PREFIX + track.id)
-                                }
-                            _detailStack.value = _detailStack.value.map { page ->
-                                val list = (page.songs as? UiState.Success<List<Song>>)?.data
-                                if (page.browseId == browseId && list != null && index < list.size) {
-                                    page.copy(songs = UiState.Success(list.toMutableList().also { it[index] = found }))
-                                } else page
-                            }
-                        }
-                    }
-                }
             }
         }
     }

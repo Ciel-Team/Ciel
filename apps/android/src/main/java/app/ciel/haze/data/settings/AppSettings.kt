@@ -238,6 +238,9 @@ object AppSettings {
 
     val reduceAnimation = MutableStateFlow(false)
 
+    /** Sharpens small covers and the Spotify Canvas. */
+    val artworkSharpening = MutableStateFlow(true)
+
     val onboardingComplete = MutableStateFlow(false)
 
     val highPerformanceMode = MutableStateFlow(false)
@@ -344,6 +347,9 @@ object AppSettings {
     val fullBleedDetailArtwork = MutableStateFlow(true)
 
     val showTotalDuration = MutableStateFlow(false)
+
+    /** Appearance → Tint icons: icons take the accent; off, they are monochrome. */
+    val tintIcons = MutableStateFlow(false)
 
     val playerTheme = MutableStateFlow(PlayerTheme.DEFAULT)
     val accentStyle = MutableStateFlow(AccentStyle.MESH)
@@ -487,9 +493,11 @@ object AppSettings {
         this.authStore = authStore
         moveSecretsOutOfSettings()
         app.ciel.haze.data.spotify.LocalPlaylistStore.init(context)
+        app.ciel.haze.data.spotify.SpotifyMatches.init(context)
         app.ciel.haze.games.YearByYearStore.init(context)
         app.ciel.haze.data.ai.AiMusicStore.init(context)
         app.ciel.haze.data.GuestLibrary.init(context)
+        app.ciel.haze.data.PlaylistLooks.init(context)
         app.ciel.haze.data.OfflinePlaylists.init(
             context,
             likedTitle = context.getString(app.ciel.haze.R.string.auto_liked),
@@ -764,6 +772,8 @@ object AppSettings {
         fullBleedArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_ARTWORK, true)
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, true)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, false)
+        tintIcons.value = prefs.getBoolean(KEY_TINT_ICONS, false)
+        artworkSharpening.value = prefs.getBoolean(KEY_ARTWORK_SHARPENING, true)
         accentColor.value = prefs.getString(KEY_ACCENT_COLOR, null)?.let { runCatching { android.graphics.Color.parseColor(it) }.getOrNull() } ?: DEFAULT_ACCENT
         multiAccent.value = prefs.getString(KEY_ACCENT_MULTI, null)?.split(',')
             ?.mapNotNull { runCatching { android.graphics.Color.parseColor(it.trim()) }.getOrNull() }
@@ -1234,6 +1244,11 @@ object AppSettings {
         prefs.edit().putString(KEY_APP_FONT, value.name).apply()
     }
 
+    fun setArtworkSharpening(value: Boolean) {
+        artworkSharpening.value = value
+        prefs.edit().putBoolean(KEY_ARTWORK_SHARPENING, value).apply()
+    }
+
     fun setReduceAnimation(value: Boolean) {
         reduceAnimation.value = withSystemMotion(value)
         if (value) highPerformanceMode.value = false
@@ -1595,6 +1610,11 @@ object AppSettings {
     fun setShowTotalDuration(value: Boolean) {
         showTotalDuration.value = value
         prefs.edit().putBoolean(KEY_SHOW_TOTAL_DURATION, value).apply()
+    }
+
+    fun setTintIcons(value: Boolean) {
+        tintIcons.value = value
+        prefs.edit().putBoolean(KEY_TINT_ICONS, value).apply()
     }
 
     fun setAccentColor(value: Int) {
@@ -2238,6 +2258,8 @@ object AppSettings {
     private const val KEY_SHOW_TOTAL_DURATION = "show_total_duration"
     private const val KEY_PLAYER_THEME = "player_theme"
     private const val KEY_ACCENT_STYLE = "accent_style"
+    private const val KEY_TINT_ICONS = "tint_icons"
+    private const val KEY_ARTWORK_SHARPENING = "artwork_sharpening"
     private const val KEY_ACCENT_COLOR = "accent_color"
     private const val KEY_ACCENT_MULTI = "accent_multi"
     internal const val DEFAULT_ACCENT = 0xFFFA2D48.toInt()

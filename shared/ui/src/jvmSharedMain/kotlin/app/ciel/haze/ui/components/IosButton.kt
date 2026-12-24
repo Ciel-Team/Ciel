@@ -71,7 +71,10 @@ fun IosButton(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CompositionLocalProvider(LocalContentColor provides if (prominent) Color.White else blue) {
+        CompositionLocalProvider(
+            LocalContentColor provides if (prominent) Color.White else blue,
+            app.ciel.haze.ui.icons.LocalOnAccent provides prominent,
+        ) {
             ProvideTextStyle(MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)) { content() }
         }
     }

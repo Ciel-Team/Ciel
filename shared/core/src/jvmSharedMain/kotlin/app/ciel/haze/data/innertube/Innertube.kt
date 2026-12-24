@@ -720,11 +720,22 @@ object Innertube {
         }
     }
 
-    suspend fun renamePlaylist(playlistId: String, title: String) {
+    suspend fun renamePlaylist(playlistId: String, title: String) = describePlaylist(playlistId, title, null)
+
+    /** Changes the name, the description or both. `null` leaves one as it is. */
+    suspend fun describePlaylist(playlistId: String, title: String?, about: String?) {
         editPlaylist(playlistId) {
-            addJsonObject {
-                put("action", "ACTION_SET_PLAYLIST_NAME")
-                put("playlistName", title)
+            title?.let {
+                addJsonObject {
+                    put("action", "ACTION_SET_PLAYLIST_NAME")
+                    put("playlistName", it)
+                }
+            }
+            about?.let {
+                addJsonObject {
+                    put("action", "ACTION_SET_PLAYLIST_DESCRIPTION")
+                    put("playlistDescription", it)
+                }
             }
         }
     }

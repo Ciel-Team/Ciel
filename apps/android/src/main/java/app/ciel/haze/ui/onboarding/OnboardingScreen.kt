@@ -632,7 +632,7 @@ internal fun PillButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
-            leading()
+            androidx.compose.runtime.CompositionLocalProvider(app.ciel.haze.ui.icons.LocalOnAccent provides true) { leading() }
             Spacer(Modifier.width(10.dp))
         }
         Text(

@@ -5,6 +5,7 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.graphics.Bitmap
 import android.util.Log
+import app.ciel.haze.data.settings.AppSettings
 import app.ciel.haze.playback.smart.OrtNative
 import coil3.intercept.Interceptor
 import coil3.request.ImageResult
@@ -95,7 +96,7 @@ object ArtworkUpscaler : Transformation() {
 class ArtworkUpscaleInterceptor : Interceptor {
     override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
         val width = (chain.size.width as? Dimension.Pixels)?.px ?: return chain.proceed()
-        if (width < MIN_TARGET_PX) return chain.proceed()
+        if (width < MIN_TARGET_PX || !AppSettings.artworkSharpening.value) return chain.proceed()
         if (!AiModels.isReady(AiModels.Id.ARTWORK_UPSCALER)) {
             AiModels.ensure(AiModels.Id.ARTWORK_UPSCALER)
             return chain.proceed()

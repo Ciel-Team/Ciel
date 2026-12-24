@@ -33,6 +33,7 @@ import app.ciel.haze.data.intelligence.EnergyCurve
 import app.ciel.haze.data.model.PlaylistPrivacy
 import app.ciel.haze.playback.playSongs
 import app.ciel.haze.ui.MainViewModel
+import app.ciel.haze.ui.icons.Glyphs
 import app.ciel.haze.ui.tv.components.TvButton
 import app.ciel.haze.ui.tv.components.TvDialog
 import app.ciel.haze.ui.tv.components.TvDialogButton
@@ -46,7 +47,7 @@ import kotlin.math.roundToInt
 
 /** The phone's Studio engine, with text entry and editing exposed through remote focus. */
 @Composable
-fun TvStudioScreen(studio: StudioViewModel, viewModel: MainViewModel, controller: MediaController?) {
+fun TvStudioScreen(studio: StudioViewModel, viewModel: MainViewModel, controller: MediaController?, onYearByYear: () -> Unit) {
     TvChromePinned()
     val state by studio.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -59,6 +60,7 @@ fun TvStudioScreen(studio: StudioViewModel, viewModel: MainViewModel, controller
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(stringResource(R.string.studio_title), color = TvGlass.TextPrimary, fontSize = 24.sp) }
         item { Text(stringResource(R.string.studio_intro), color = TvGlass.TextSecondary) }
+        item { TvListRow(stringResource(R.string.yby_title), onYearByYear, trailingIcon = Glyphs.KeyboardArrowRight) }
         item {
             TvListRow("Playlist description", { editing = "prompt" },
                 value = state.prompt.ifBlank { "Enter description" })

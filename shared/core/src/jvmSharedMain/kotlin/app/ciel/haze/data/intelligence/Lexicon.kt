@@ -2,7 +2,7 @@ package app.ciel.haze.data.intelligence
 
 object Lexicon {
 
-    private val GENRES = listOf(
+    internal val GENRES = listOf(
         "alternative r&b", "alternative rnb", "alt r&b", "alt rnb", "contemporary r&b", "neo soul", "neo-soul", "r&b", "rnb", "soul", "funk", "disco", "nu disco",
         "uk garage", "2-step", "speed garage", "garage", "grime", "uk drill", "drill", "dubstep", "future garage", "bass music",
         "drum and bass", "drum & bass", "dnb", "jungle", "liquid funk", "breakbeat", "breaks",
@@ -20,7 +20,7 @@ object Lexicon {
         "bollywood", "arabic", "turkish", "french pop", "chanson", "latin", "salsa", "cumbia", "flamenco",
     )
 
-    private val MOODS = linkedMapOf(
+    internal val MOODS = linkedMapOf(
         "late-night drive" to 0.4f, "late night drive" to 0.4f, "late-night" to 0.3f, "late night" to 0.3f, "night drive" to 0.45f, "drive" to 0.5f, "driving" to 0.55f, "road trip" to 0.6f,
         "bike ride" to 0.7f, "bike riding" to 0.7f, "biking" to 0.7f, "cycling" to 0.7f, "riding" to 0.7f, "ride" to 0.65f,
         "rainy" to 0.25f, "rain" to 0.25f, "night" to 0.35f, "midnight" to 0.3f, "sunset" to 0.4f, "sunrise" to 0.35f, "morning" to 0.4f,

@@ -62,9 +62,10 @@ object CustomizationSchema {
         text("accent_color", ap, "#FA2D48", 7)
         listOf("hide_volume_bar", "hide_player_handle", "mini_player_previous", "hide_status_bar_in_player", "hide_song_status", "square_video_thumbnails",
             "disable_blend_effects", "progressive_blur", "disable_artist_video",
-            "canvas_over_cellular", "disable_spotify_canvas", "show_total_duration",
+            "canvas_over_cellular", "disable_spotify_canvas", "show_total_duration", "tint_icons",
         ).forEach { bool(it, ap, false) }
         text("canvas_order", ap, "COMMUNITY,APPLE,TIDAL,SPOTIFY", 64)
+        bool("artwork_sharpening", ap, true, PHONE_TV)
         bool("home_studio_button", ap, true); bool("home_recognition_button", ap, false)
         bool("full_bleed_detail_artwork", ap, true)
         bool("reduce_dynamic_blur", ap, true, PHONE_TV)

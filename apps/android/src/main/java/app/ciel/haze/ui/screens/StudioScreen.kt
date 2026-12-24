@@ -1,5 +1,7 @@
 package app.ciel.haze.ui.screens
 
+import app.ciel.haze.ui.components.Suggestions
+import app.ciel.haze.data.intelligence.Suggest
 import app.ciel.haze.ui.components.IosProgressBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -108,6 +110,7 @@ fun StudioScreen(
                         }
                     },
                 )
+                Suggestions(Suggest.sentences(state.prompt), onPrompt)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppleButton(stringResource(R.string.studio_read_prompt), { focus.clearFocus(); onInterpret() },
                         enabled = state.prompt.isNotBlank() && !state.running, prominent = false)

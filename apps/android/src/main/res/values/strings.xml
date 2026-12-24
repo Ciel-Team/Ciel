@@ -175,6 +175,7 @@
     <string name="spotify_use_spdc_token">Sign in with an sp_dc token</string>
     <string name="spotify_disconnect">Disconnect</string>
     <string name="spotify_empty_tracks">Nothing in this playlist</string>
+    <string name="spotify_not_found">Couldn\'t find that song on YouTube Music</string>
     <string name="rich_presence">Show what you\'re playing</string>
     <string name="scrobbling">Scrobbling</string>
     <string name="now_playing">Now playing</string>
@@ -361,6 +362,8 @@
     <string name="font_default_subtitle">SF Pro Display · the weights Apple Music uses</string>
     <string name="font_legacy_subtitle">SF Pro Display · heavier, tighter weights</string>
     <string name="font_footer">Bold Display sets text in heavier, tighter lettering.</string>
+    <string name="sharpen_artwork">Sharpen artwork</string>
+    <string name="sharpen_artwork_subtitle">Crisper small covers, and Spotify Canvas on Android 13 and newer</string>
     <string name="reduce_animation">Reduce motion</string>
     <string name="reduce_animation_subtitle">Holds backgrounds and icons still</string>
     <string name="reduce_dynamic_blur">Reduce blur</string>
@@ -374,6 +377,8 @@
     <string name="liquid_glass_unavailable">Needs Android 12 or later</string>
     <string name="full_screen_cover_art">Edge-to-edge cover</string>
     <string name="accent_style">Accent colour</string>
+    <string name="tint_icons">Tint icons</string>
+    <string name="tint_icons_subtitle">Paint the icons with the accent, moving when it does. Off keeps them monochrome.</string>
     <string name="accent_style_subtitle">Pick a colour and how it fills buttons, switches and highlights</string>
     <string name="accent_custom_code">Colour code</string>
     <string name="accent_multi_colors">Your colours, left to right. Tap one, then pick its colour below.</string>
@@ -674,7 +679,13 @@
     <string name="remove">Remove</string>
     <string name="remove_from_liked">Unlike</string>
     <string name="remove_from_playlist">Take out of this playlist</string>
-    <string name="rename_playlist">Rename playlist</string>
+    <string name="edit_playlist">Edit playlist</string>
+    <string name="playlist_description">Description</string>
+    <string name="choose_cover">Choose cover</string>
+    <string name="remove_cover">Remove cover</string>
+    <string name="cover_stays_here">Covers stay on this phone.</string>
+    <string name="cover_from_song">Or use a song’s artwork</string>
+    <string name="playlist_edit_failed">Couldn\'t change the playlist</string>
     <string name="reorder_songs">Change order</string>
     <string name="reorder_failed">The new order didn\'t save</string>
     <string name="playlist_reordered">New order saved</string>
@@ -690,7 +701,6 @@
     <string name="resonance_threshold">When to scrobble</string>
     <string name="resonance_threshold_subtitle">Send the scrobble once this share of the song has played</string>
     <string name="rich_presence_footer">Let your Discord profile show what\'s playing.</string>
-    <string name="save_name">Save name</string>
     <string name="save_order">Save</string>
     <string name="saved_to_downloads">Saved in Downloads</string>
     <string name="saved_to_youtube_music_account">Added to your YouTube Music account</string>

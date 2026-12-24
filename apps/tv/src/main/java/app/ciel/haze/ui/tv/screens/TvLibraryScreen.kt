@@ -27,8 +27,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
+import app.ciel.haze.R
 import app.ciel.haze.data.model.BrowseType
 import app.ciel.haze.data.model.HomeShelf
 import app.ciel.haze.data.model.Song
@@ -65,6 +67,7 @@ fun TvLibraryScreen(
     onNavigateToDetail: (browseId: String, title: String, subtitle: String, thumbnailUrl: String?, type: BrowseType) -> Unit,
     onNavigateToNowPlaying: () -> Unit,
     onOpenAccount: () -> Unit,
+    onOpenStudio: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     TvChromePinned()
@@ -133,6 +136,14 @@ fun TvLibraryScreen(
                     resting = Color.Transparent,
                     trailingIcon = Glyphs.KeyboardArrowRight,
                     onClick = { onNavigateToDetail("local:all", "On this TV", "", null, BrowseType.PLAYLIST) },
+                )
+            }
+            item(key = "studio") {
+                TvListRow(
+                    title = stringResource(R.string.studio_title),
+                    resting = Color.Transparent,
+                    trailingIcon = Glyphs.KeyboardArrowRight,
+                    onClick = onOpenStudio,
                 )
             }
             if (!signedIn) {

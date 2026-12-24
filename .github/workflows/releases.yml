@@ -1,9 +1,9 @@
 name: Android releases
 
 on:
-  # One nightly a day instead of one per push: queued pushes used to cancel each other before approval.
-  schedule:
-    - cron: '0 3 * * *'
+  # A nightly after every merge. The switch is the repository variable NIGHTLY: "off" stops them.
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       channel:
@@ -21,10 +21,6 @@ permissions:
   contents: write
   actions: read
 
-concurrency:
-  group: ciel-android-releases
-  cancel-in-progress: false
-
 jobs:
   preflight:
     runs-on: ubuntu-latest
@@ -37,12 +33,17 @@ jobs:
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
+          NIGHTLY: ${{ vars.NIGHTLY }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$NIGHTLY" = "off" ] || [ "$GITHUB_REPOSITORY_OWNER" != "diimhaze" ]; then
+            # The twin gets the same pushes, so only the main copy builds on its own.
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Automatic nightlies are off here."
           elif [ "$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=1" --jq '.[0].target_commitish')" = "$GITHUB_SHA" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Nothing new on main since the last release; no nightly today."
+            echo "Nothing new on main since the last release; no nightly."
           elif gh api "repos/$GITHUB_REPOSITORY/releases/latest" --silent; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
@@ -54,6 +55,10 @@ jobs:
     if: github.ref == 'refs/heads/main' && needs.preflight.outputs.ready == 'true'
     runs-on: ubuntu-latest
     environment: release-approval
+    # A newer merge replaces a nightly still waiting to be approved.
+    concurrency:
+      group: ciel-approval-${{ github.event_name == 'push' && 'merge' || github.run_id }}
+      cancel-in-progress: true
     permissions:
       actions: read
       contents: read
@@ -74,6 +79,9 @@ jobs:
   release:
     needs: authorize
     runs-on: ubuntu-latest
+    concurrency:
+      group: ciel-android-releases
+      cancel-in-progress: false
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4

@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -47,8 +48,14 @@ object SymbolMotion {
     /** The app's own Reduce animation setting, on top of the system's. */
     @Volatile var reduced: () -> Boolean = { false }
 
+    /** Appearance → Tint icons: what an icon wears to be painted with the accent. */
+    @Volatile var paint: (@Composable (Modifier) -> Modifier)? = null
+
     @Volatile var layered: (@Composable (icon: ImageVector, description: String?, modifier: Modifier, tint: Color, bounces: Int) -> Boolean)? = null
 }
+
+/** True inside a control already filled with the accent, where a painted icon would vanish. */
+val LocalOnAccent = compositionLocalOf { false }
 
 @Composable
 fun Icon(
@@ -58,6 +65,9 @@ fun Icon(
     tint: Color = LocalContentColor.current,
     bounceKey: Any? = null,
 ) {
+    val paint = SymbolMotion.paint
+    @Suppress("NAME_SHADOWING")
+    val modifier = if (paint == null || LocalOnAccent.current) modifier else paint(modifier)
     if (!SymbolMotion.enabled || imageVector in SymbolMotion.still) {
         MaterialIcon(imageVector, contentDescription, modifier, tint)
         return

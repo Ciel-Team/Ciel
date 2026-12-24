@@ -88,6 +88,7 @@ fun TvSettingsScreen(
     val uiScale by TvSettings.tvUiScale.collectAsState()
     val refreshRate by TvRefreshRateController.preference.collectAsState()
     val reduceMotion by AppSettings.reduceAnimation.collectAsState()
+    val sharpen by AppSettings.artworkSharpening.collectAsState()
     val reduceTransparency by AppSettings.reduceDynamicBlur.collectAsState()
 
     var blurb by remember { mutableStateOf(DefaultBlurb) }
@@ -370,6 +371,14 @@ fun TvSettingsScreen(
                     value = refreshRate.label.substringBefore(" ("),
                     onFocused = { blurb = "How often the screen redraws while you browse." },
                     onClick = { sheet = SettingsSheet.RefreshRate },
+                )
+            }
+            item {
+                TvListRow(
+                    title = "Sharpen artwork",
+                    value = onOff(sharpen),
+                    onFocused = { blurb = "Crisper small covers and Spotify Canvas. Canvas needs Android 13 or newer." },
+                    onClick = { AppSettings.setArtworkSharpening(!sharpen) },
                 )
             }
             item {

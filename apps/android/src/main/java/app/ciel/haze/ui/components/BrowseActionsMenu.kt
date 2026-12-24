@@ -1,5 +1,6 @@
 package app.ciel.haze.ui.components
 
+import android.net.Uri
 import app.ciel.haze.ui.icons.SfIcons
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +35,21 @@ data class BrowseTarget(
     val downloadId: String? = null,
 )
 
+/** What the edit form hands back. [cover] is a picture just picked; [dropCover] takes the chosen one away. */
+data class PlaylistEdit(val name: String, val about: String, val cover: Uri?, val dropCover: Boolean)
+
+/** What the edit form starts from, and where its answer goes. */
+class PlaylistEditing(
+    val about: String,
+    val cover: String?,
+    val chosenCover: Boolean,
+    /** The songs known here, for suggesting a name and description. */
+    val songs: List<Song>,
+    /** Asks for them, when none were at hand. */
+    val loadSongs: ((List<Song>) -> Unit) -> Unit,
+    val save: (PlaylistEdit) -> Unit,
+)
+
 @Composable
 fun BrowseActionsMenu(
     target: BrowseTarget,
@@ -48,7 +64,7 @@ fun BrowseActionsMenu(
     onShare: (() -> Unit)? = null,
     isPinned: Boolean = false,
     onTogglePin: (() -> Unit)? = null,
-    onRename: ((String) -> Unit)? = null,
+    editing: PlaylistEditing? = null,
     onReorder: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     onDeleteDownload: (() -> Unit)? = null,
@@ -60,11 +76,11 @@ fun BrowseActionsMenu(
     var confirmingDeleteDownload by remember { mutableStateOf(false) }
 
     val playlist = target.playlist
-    if (renaming && playlist != null && onRename != null) {
-        RenamePlaylistForm(
-            playlist = playlist,
+    if (renaming && editing != null) {
+        EditPlaylistForm(
+            title = target.title,
+            editing = editing,
             onBack = { renaming = false },
-            onRename = onRename,
             modifier = modifier,
         )
         return
@@ -150,8 +166,8 @@ fun BrowseActionsMenu(
                     onClick = it,
                 )
             }
-            if (onRename != null) {
-                ActionRow(SfIcons.Pencil, stringResource(R.string.rename)) {
+            if (editing != null) {
+                ActionRow(SfIcons.Pencil, stringResource(R.string.edit_playlist)) {
                     if (onRenameInSheet != null) {
                         onRenameInSheet()
                     } else {

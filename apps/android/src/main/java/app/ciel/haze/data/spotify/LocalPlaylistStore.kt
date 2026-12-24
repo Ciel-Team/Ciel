@@ -72,6 +72,14 @@ object LocalPlaylistStore {
         return playlist
     }
 
+    /** Puts back the ones this phone no longer has. */
+    fun restore(playlists: List<LocalPlaylist>) {
+        val known = _playlists.value.mapTo(HashSet()) { it.id }
+        val updated = _playlists.value + playlists.filter { known.add(it.id) }
+        _playlists.value = updated
+        persist(updated)
+    }
+
     fun deletePlaylist(id: String) {
         val updated = _playlists.value.filterNot { it.id == id || it.browseId == id || it.id == id.removePrefix("local:playlist:") }
         _playlists.value = updated

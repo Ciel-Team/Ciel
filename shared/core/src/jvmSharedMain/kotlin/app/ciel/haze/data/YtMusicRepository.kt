@@ -852,6 +852,9 @@ object YtMusicRepository {
     suspend fun renamePlaylist(playlistId: String, title: String): Result<Unit> =
         call("playlist:rename") { Innertube.renamePlaylist(playlistId, title) }
 
+    suspend fun describePlaylist(playlistId: String, title: String?, about: String?): Result<Unit> =
+        call("playlist:describe") { Innertube.describePlaylist(playlistId, title, about) }
+
     suspend fun deletePlaylist(playlistId: String): Result<Unit> =
         call("playlist:delete") { Innertube.deletePlaylist(playlistId) }
 

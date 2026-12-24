@@ -1361,7 +1361,9 @@ private fun InlineQueueRow(
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (selectionChecked) Icon(CielIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+                    if (selectionChecked) androidx.compose.runtime.CompositionLocalProvider(app.ciel.haze.ui.icons.LocalOnAccent provides true) {
+                        Icon(CielIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+                    }
                 }
             }
         } else if (!preview && !ltr) {

@@ -12,6 +12,7 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RenderEffect
+import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.graphics.SurfaceTexture
 import android.os.Build
@@ -341,6 +342,7 @@ internal fun AndroidCanvasArtworkPlayer(
         }
     }
 
+    val sharpen by AppSettings.artworkSharpening.collectAsState()
     val reducedMotion = if (organicReveal?.allowSpatialMask == true) AppSettings.reduceAnimation.collectAsState() else null
     val systemMotion = if (organicReveal?.allowSpatialMask == true) rememberCoroutineScope().coroutineContext[MotionDurationScale] else null
     AndroidView(
@@ -412,6 +414,10 @@ internal fun AndroidCanvasArtworkPlayer(
         },
         update = { frame ->
             val view = frame.getChildAt(0) as TextureView
+            // On the frame, as the video's own effect already carries the fades.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                frame.setRenderEffect(if (sharpen) CanvasSharpening.effect else null)
+            }
             val applied = frame.applied
             val visibility = if ((nowPlaying && !rendered) ||
                 (contentMode == CanvasContentMode.FIT_PORTRAIT && clipAspect <= 0f)
@@ -452,6 +458,31 @@ internal fun AndroidCanvasArtworkPlayer(
         },
         modifier = modifier.onSizeChanged { bounds = it },
     )
+}
+
+/** A light unsharp mask; a missing neighbour past the edge counts as the pixel itself. */
+private const val SHARPEN_AGSL = """
+uniform shader picture;
+
+half3 beside(float2 at, half3 here) {
+    half4 near = picture.eval(at);
+    return near.a > 0.0 ? near.rgb : here;
+}
+
+half4 main(float2 at) {
+    half4 here = picture.eval(at);
+    half3 around = beside(at + float2(1.5, 0.0), here.rgb) + beside(at - float2(1.5, 0.0), here.rgb)
+        + beside(at + float2(0.0, 1.5), here.rgb) + beside(at - float2(0.0, 1.5), here.rgb);
+    return half4(clamp(here.rgb * 2.0 - around * 0.25, half3(0.0), half3(here.a)), here.a);
+}
+"""
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private object CanvasSharpening {
+    // A phone that rejects the shader shows the Canvas as it is.
+    val effect: RenderEffect? by lazy {
+        runCatching { RenderEffect.createRuntimeShaderEffect(RuntimeShader(SHARPEN_AGSL), "picture") }.getOrNull()
+    }
 }
 
 private fun TextureView.captureAt(

@@ -1,8 +1,21 @@
 package app.ciel.haze.ui.components
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyRow
+import app.ciel.haze.data.stats.ArtistFacts
+import app.ciel.haze.data.intelligence.Suggest
 import app.ciel.haze.ui.icons.Glyphs
+import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -413,6 +426,11 @@ private fun NewPlaylistForm(
         )
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
 
+        Suggestions(
+            Suggest.names(name),
+            { name = it },
+            Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 12.dp),
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -485,29 +503,41 @@ private fun NewPlaylistForm(
 }
 
 @Composable
-internal fun RenamePlaylistForm(
-    playlist: UserPlaylist,
+internal fun EditPlaylistForm(
+    title: String,
+    editing: PlaylistEditing,
     onBack: () -> Unit,
-    onRename: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var name by remember { mutableStateOf(playlist.title) }
-    val focusRequester = remember { FocusRequester() }
+    var name by remember { mutableStateOf(title) }
+    var about by remember { mutableStateOf(editing.about) }
+    var picked by remember { mutableStateOf<Uri?>(null) }
+    var dropCover by remember { mutableStateOf(false) }
+    var songs by remember { mutableStateOf(editing.songs) }
+    LaunchedEffect(Unit) { if (songs.isEmpty()) editing.loadSongs { songs = it } }
+    // Each picture once, with its song's title: an album's songs share theirs.
+    val artworks = remember(songs) {
+        songs.mapNotNull { song -> song.thumbnailUrl.artworkAt(COVER_ART_PX)?.let { song.title to it } }
+            .distinctBy { it.second }
+    }
+    val heard = remember(songs) { songs.map { Suggest.Heard(it.title, it.artist) } }
+    // Only genres already looked up: none when the genre setting is off.
+    val genres = remember(heard) {
+        Suggest.ranked(Suggest.artists(heard).take(5).flatMap(ArtistFacts::genresFor)).map { it.first }
+    }
     val focusManager = LocalFocusManager.current
-
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
-
-    val submit: () -> Unit = {
-        if (name.isNotBlank()) {
-            focusManager.clearFocus()
-            onRename(name)
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            picked = uri
+            dropCover = false
         }
     }
 
     Column(
         modifier
             .fillMaxWidth()
-            .imePadding(),
+            .imePadding()
+            .verticalScroll(rememberScrollState()),
     ) {
         Row(
             modifier = Modifier
@@ -523,7 +553,7 @@ internal fun RenamePlaylistForm(
                 )
             }
             Text(
-                text = stringResource(R.string.rename_playlist),
+                text = stringResource(R.string.edit_playlist),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f),
@@ -532,40 +562,129 @@ internal fun RenamePlaylistForm(
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
 
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 22.dp, vertical = 16.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(11.dp))
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 22.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BasicTextField(
-                value = name,
-                onValueChange = { name = it },
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onBackground,
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
+            AsyncImage(
+                model = picked ?: editing.cover.takeIf { !dropCover },
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(focusRequester),
+                    .size(88.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(11.dp)),
             )
+            Column(Modifier.padding(start = 12.dp)) {
+                TextButton(
+                    onClick = {
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                ) {
+                    Text(stringResource(R.string.choose_cover))
+                }
+                if (picked != null || (editing.chosenCover && !dropCover)) {
+                    TextButton(
+                        onClick = {
+                            picked = null
+                            dropCover = editing.chosenCover
+                        },
+                    ) {
+                        Text(stringResource(R.string.remove_cover))
+                    }
+                }
+            }
         }
+
+        if (artworks.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.cover_from_song),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 22.dp).padding(bottom = 8.dp),
+            )
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 22.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(bottom = 16.dp),
+            ) {
+                items(artworks, key = { it.second }) { (song, art) ->
+                    val chosen = picked?.toString() == art
+                    AsyncImage(
+                        model = art.artworkAt(ROW_ART_PX),
+                        contentDescription = song,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .border(
+                                if (chosen) 2.dp else 1.dp,
+                                if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                RoundedCornerShape(8.dp),
+                            )
+                            .clickable {
+                                picked = Uri.parse(art)
+                                dropCover = false
+                            },
+                    )
+                }
+            }
+        }
+
+        val field = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 22.dp)
+            .padding(bottom = 12.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(11.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(11.dp))
+            .padding(horizontal = 12.dp, vertical = 12.dp)
+        val style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onBackground)
+        @Composable
+        fun Field(value: String, hint: String, onChange: (String) -> Unit, oneLine: Boolean) {
+            Box(field) {
+                if (value.isEmpty()) {
+                    Text(hint, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                BasicTextField(
+                    value = value,
+                    onValueChange = onChange,
+                    singleLine = oneLine,
+                    minLines = if (oneLine) 1 else 3,
+                    textStyle = style,
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+        val chips = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 12.dp)
+        Field(name, stringResource(R.string.playlist_name), { name = it }, oneLine = true)
+        Suggestions(Suggest.names(name, heard, genres), { name = it }, chips)
+        Field(about, stringResource(R.string.playlist_description), { about = it }, oneLine = false)
+        Suggestions(Suggest.sentences(about, heard, genres), { about = it }, chips)
+        Text(
+            text = stringResource(R.string.cover_stays_here),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 22.dp).padding(bottom = 12.dp),
+        )
         IosButton(
-            onClick = submit,
-            enabled = name.isNotBlank() && name != playlist.title,
+            onClick = {
+                focusManager.clearFocus()
+                editing.save(PlaylistEdit(name, about, picked, dropCover))
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 22.dp),
         ) {
-            Text(stringResource(R.string.save_name))
+            Text(stringResource(R.string.save))
         }
         Spacer(Modifier.height(28.dp))
     }
 }
+
+/** How big a song's picture is asked for when it becomes the cover. */
+private const val COVER_ART_PX = 544
 
 private val PlaylistPrivacy.icon: ImageVector
     get() = when (this) {

@@ -162,7 +162,8 @@ import app.ciel.haze.data.model.SearchFilter
 import app.ciel.haze.data.model.SearchResult
 import app.ciel.haze.data.model.ShelfItem
 import app.ciel.haze.data.model.Song
-import app.ciel.haze.data.model.isUnresolvedSpotify
+import app.ciel.haze.data.model.isMatchPending
+import app.ciel.haze.data.spotify.SpotifyMatches
 import app.ciel.haze.data.model.openableArtists
 import app.ciel.haze.data.model.UiState
 import app.ciel.haze.data.model.withoutVideos
@@ -393,6 +394,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.ciel.haze.ui.screens.localizedLabel
 import app.ciel.haze.data.LocalGroups
 import app.ciel.haze.data.OfflinePlaylists
+import app.ciel.haze.data.PlaylistLooks
+import app.ciel.haze.data.dressed
+import app.ciel.haze.ui.components.PlaylistEditing
 import app.ciel.haze.data.offlineKey
 import app.ciel.haze.data.toGroup
 import app.ciel.haze.data.settings.LibraryViewType
@@ -707,12 +711,28 @@ private fun CielApp(
     val livePlayerBackdrop = rememberLayerBackdrop()
     var playerLiveCanvas by remember { mutableStateOf(false) }
     val pageBackdrop = rememberSnapshotBackdrop()
+    val scope = rememberCoroutineScope()
+    // A Spotify song is found on YouTube Music before anything is done with it.
+    val matched: (Song, (Song) -> Unit) -> Unit = { song, then ->
+        if (!song.isMatchPending) {
+            then(song)
+        } else {
+            scope.launch {
+                SpotifyMatches.find(song)?.let(then)
+                    ?: Toast.makeText(context, R.string.spotify_not_found, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     val openSongMenu: (Song) -> Unit = { song ->
-        menuFromPlayer = false
-        menuFromQueue = false
-        songMenuOrigin = LongPressOrigin.consume()
-        songMenuAnchor = MenuAnchor.consume()
-        songActions = song
+        val origin = LongPressOrigin.consume()
+        val anchor = MenuAnchor.consume()
+        matched(song) { found ->
+            menuFromPlayer = false
+            menuFromQueue = false
+            songMenuOrigin = origin
+            songMenuAnchor = anchor
+            songActions = found
+        }
     }
     var linksLoading by remember { mutableStateOf(false) }
     var playlistTarget by remember { mutableStateOf<Song?>(null) }
@@ -762,7 +782,10 @@ private fun CielApp(
         if (focus) searchFocusRequested = true
     }
 
-    val detailStack by viewModel.detailStack.collectAsStateWithLifecycle()
+    val plainStack by viewModel.detailStack.collectAsStateWithLifecycle()
+    val looks by PlaylistLooks.looks.collectAsStateWithLifecycle()
+    // Names and covers chosen here replace the originals wherever a playlist shows.
+    val detailStack = remember(plainStack, looks) { plainStack.map { it.dressed(looks) } }
     val topEntry = navigator.visibleEntry(detailStack.size)
     val artistShelfRoute = topEntry?.route as? AppRoute.ArtistShelf
     val visibleEntry = topEntry?.takeIf { artistShelfRoute == null }
@@ -869,7 +892,10 @@ private fun CielApp(
     val mixesState by viewModel.mixes.collectAsStateWithLifecycle()
     val selectedMoodGenre by viewModel.selectedMoodGenre.collectAsStateWithLifecycle()
     val moodGenreShelves by viewModel.moodGenreShelves.collectAsStateWithLifecycle()
-    val libraryState by viewModel.library.collectAsStateWithLifecycle()
+    val plainLibrary by viewModel.library.collectAsStateWithLifecycle()
+    val libraryState = remember(plainLibrary, looks) {
+        (plainLibrary as? UiState.Success)?.let { UiState.Success(it.data.dressed(looks)) } ?: plainLibrary
+    }
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val searchSource by viewModel.searchSource.collectAsStateWithLifecycle()
     val libraryResults by viewModel.libraryResults.collectAsStateWithLifecycle()
@@ -1217,7 +1243,6 @@ private fun CielApp(
         )
     }
 
-    val scope = rememberCoroutineScope()
 
     fun uploadToWebDav(songs: List<Song>) {
         scope.launch {
@@ -1361,12 +1386,22 @@ private fun CielApp(
         boundedContext: Boolean = false,
         continuationToken: String? = null,
     ) {
-        if (allSongs.getOrNull(allIndex)?.isUnresolvedSpotify == true) return
-        val songs = allSongs.filterNot { it.isUnresolvedSpotify }
-        val index = songs.indexOf(allSongs.getOrNull(allIndex)).coerceAtLeast(0)
-        playRequestGeneration++
+        val generation = ++playRequestGeneration
         activeRadioSeed = null
         scope.launch {
+            var songs = allSongs
+            var index = allIndex.coerceIn(0, (songs.size - 1).coerceAtLeast(0))
+            // The tapped Spotify song is found now; the player finds the rest as it reaches them.
+            val tapped = songs.getOrNull(index)
+            if (tapped?.isMatchPending == true) {
+                val found = SpotifyMatches.find(tapped)
+                if (generation != playRequestGeneration) return@launch
+                if (found == null) {
+                    Toast.makeText(context, R.string.spotify_not_found, Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
+                songs = songs.toMutableList().also { it[index] = found }
+            }
             if (refusedByHost()) return@launch
             val c = controller ?: return@launch
             val currentTimeline = player.queue.takeIf { it.size == c.mediaItemCount }
@@ -1620,7 +1655,7 @@ private fun CielApp(
         }
     }
     val onSongSwipe: (Song) -> Unit = { song ->
-        if (AppSettings.swipeToPlayNext.value) playNext(song) else addToQueue(song)
+        matched(song) { if (AppSettings.swipeToPlayNext.value) playNext(it) else addToQueue(it) }
     }
 
     fun openByName(
@@ -2051,8 +2086,14 @@ private fun CielApp(
         startDownload(listOf(withDuration), null)
     }
 
-    val performQueueBulkAction: suspend (List<Song>, QueueBulkAction) -> Boolean = { songs, action ->
+    val performQueueBulkAction: suspend (List<Song>, QueueBulkAction) -> Boolean = { picked, action ->
         try {
+            // Saving and downloading need each Spotify song found first, one after another.
+            val songs = if (action == QueueBulkAction.PLAYLIST || action == QueueBulkAction.DOWNLOAD) {
+                picked.mapNotNull { SpotifyMatches.find(it) }
+            } else {
+                picked
+            }
             when (action) {
                 QueueBulkAction.PLAYLIST -> if (queuePlaylistSongs != null) false else {
                     val completion = CompletableDeferred<Boolean>()
@@ -2790,7 +2831,7 @@ private fun CielApp(
                         } else if (pageRoute is AppRoute.LibraryShowAll) {
                             pageRoute.shelf.let { shelf ->
                                 LibraryGridPage(
-                                    shelf = shelf,
+                                    shelf = shelf.dressed(looks),
                                     gridState = libraryShowAllGridState,
                                     onItemClick = onLibraryItemClick,
                                     onItemLongPress = onBrowseLongPress,
@@ -3323,7 +3364,11 @@ private fun CielApp(
                                 onRefresh = { viewModel.refresh(MainViewModel.Feed.LIBRARY) },
                                 pullState = libraryPull,
                                 contentPadding = listPadding,
-                                links = libraryLinks(),
+                                links = libraryLinks() + app.ciel.haze.ui.screens.LibraryLink(
+                                    item = ShelfItem(stringResource(R.string.studio_title), "", null, null, null),
+                                    icon = app.ciel.haze.ui.icons.SfIcons.AutoAwesome,
+                                    onOpen = { showStudio = true },
+                                ),
                                 deviceItems = libraryDeviceItems(downloadedReleases) + localPlaylistItems,
                                 ownShelves = if (signedIn) emptyList() else {
                                     val (albums, playlists) = guestSaved.partition { it.browseId.orEmpty().let { id -> id.startsWith("MPRE") || id.startsWith("OLAK5uy_") } }
@@ -3336,7 +3381,7 @@ private fun CielApp(
                                                 videoId = null,
                                                 browseId = playlist.browseId,
                                             )
-                                        } + playlists),
+                                        } + playlists).dressed(looks),
                                         HomeShelf("Albums", albums),
                                         HomeShelf("Artists", guestFollowed),
                                     )
@@ -3592,7 +3637,9 @@ private fun CielApp(
                                         tint = MaterialTheme.colorScheme.onSurface,
                                     )
                                 }
-                                if (isReleaseDetail && releaseSongs.isNotEmpty()) {
+                                val ownList = OfflinePlaylists.isOfflinePlaylist(detail.browseId) ||
+                                    detail.browseId.startsWith("local:playlist:")
+                                if ((isReleaseDetail || ownList) && releaseSongs.isNotEmpty()) {
                                     IconButton(
                                         modifier = Modifier.menuAnchor(),
                                         onClick = {
@@ -4587,7 +4634,38 @@ private fun CielApp(
             }
             val offlineEditable = OfflinePlaylists.get(target.browseId)?.takeUnless { it.isLiked }
             val importEditable = localPlaylists.firstOrNull { it.browseId == target.browseId }
+            val saved = target.browseId?.takeIf { it.startsWith("VL") && it != "VLLM" }?.let { id ->
+                val inLibrary = if (signedIn) {
+                    (libraryState as? UiState.Success)?.data?.shelves
+                        ?.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }?.items
+                } else {
+                    guestSaved
+                }
+                detailStack.any { it.browseId == id && it.library?.saved == true } ||
+                    inLibrary.orEmpty().any { it.browseId == id }
+            } == true
+            val editable = target.type != BrowseType.ARTIST &&
+                (playlist != null || offlineEditable != null || importEditable != null || saved)
+            val editing = target.browseId?.takeIf { editable }?.let { id ->
+                val about = detailStack.lastOrNull { it.browseId == id }?.description ?: looks[id]?.about.orEmpty()
+                PlaylistEditing(
+                    about = about,
+                    cover = looks[id]?.cover ?: target.thumbnailUrl,
+                    chosenCover = looks[id]?.cover != null,
+                    songs = offlineEditable?.songs
+                        ?: importEditable?.songs
+                        ?: (detailStack.lastOrNull { it.browseId == id }?.songs as? UiState.Success)?.data.orEmpty(),
+                    loadSongs = { done ->
+                        viewModel.collectSongs(id, target.thumbnailUrl) { it.onSuccess(done) }
+                    },
+                    save = { edit ->
+                        browseActions = null
+                        viewModel.editPlaylist(id, target.title, about, edit)
+                    },
+                )
+            }
             BrowseActionsMenu(
+                editing = editing,
                 target = target.copy(
                     playlist = playlist ?: offlineEditable?.let {
                         UserPlaylist(playlistId = it.id, title = it.title, subtitle = "", thumbnailUrl = null)
@@ -4699,24 +4777,6 @@ private fun CielApp(
                             ).show()
                         }
                         browseActions = null
-                    }
-                },
-                onRename = playlist?.let { p ->
-                    { name: String ->
-                        browseActions = null
-                        viewModel.renamePlaylist(p, name)
-                    }
-                } ?: offlineEditable?.let { p ->
-                    { name: String ->
-                        browseActions = null
-                        OfflinePlaylists.rename(p.browseId, name)
-                        viewModel.retitleDetail(p.browseId, name.trim())
-                    }
-                } ?: importEditable?.let { p ->
-                    { name: String ->
-                        browseActions = null
-                        app.ciel.haze.data.spotify.LocalPlaylistStore.renamePlaylist(p.browseId, name.trim())
-                        viewModel.retitleDetail(p.browseId, name.trim())
                     }
                 },
                 onReorder = playlist?.let { p ->
