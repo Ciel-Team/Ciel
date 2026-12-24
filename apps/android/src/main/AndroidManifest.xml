@@ -412,7 +412,7 @@
             android:exported="false"
             android:launchMode="singleInstance"
             android:taskAffinity=""
-            android:theme="@android:style/Theme.Black.NoTitleBar" />
+            android:theme="@style/Theme.Ciel" />
     </application>
 
 </manifest>

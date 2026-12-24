@@ -15,11 +15,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -32,6 +31,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -172,21 +175,24 @@ fun LockScreenPlayer(
             var scrubbing by remember(song.videoId) { mutableStateOf<Float?>(null) }
             val length = durationMs.coerceAtLeast(1L).toFloat()
             val at = scrubbing ?: position.positionMs.toFloat().coerceIn(0f, length)
-            Slider(
-                value = at,
-                onValueChange = { scrubbing = it },
-                onValueChangeFinished = {
-                    scrubbing?.let { onSeek(it.toLong()) }
-                    scrubbing = null
-                },
-                valueRange = 0f..length,
-                colors = SliderDefaults.colors(
-                    thumbColor = Color.White,
-                    activeTrackColor = Color.White,
-                    inactiveTrackColor = Color.White.copy(alpha = 0.3f),
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            // The slider keeps the first callbacks it is given, so it is rebuilt when these change.
+            key(song.videoId, length) {
+                ThinSlider(
+                    value = at / length,
+                    onValueChange = { scrubbing = it * length },
+                    onValueChangeFinished = {
+                        scrubbing?.let { onSeek(it.toLong()) }
+                        scrubbing = null
+                    },
+                    modifier = Modifier.semantics {
+                        progressBarRangeInfo = ProgressBarRangeInfo(at / length, 0f..1f)
+                        setProgress {
+                            onSeek((it * length).toLong())
+                            true
+                        }
+                    },
+                )
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(clockOf(at.toLong()), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
                 Text(clockOf(durationMs), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
