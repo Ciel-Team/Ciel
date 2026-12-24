@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Màn hình khóa</string>
+    <string name="lock_screen_player">Trình phát trên màn hình khóa</string>
+    <string name="lock_screen_player_subtitle">Khi nhạc đang phát, bài hát phủ kín màn hình khóa. Vuốt lên để mở khóa.</string>
+    <string name="lock_screen_player_needs_overlay">Cần quyền “Hiển thị trên các ứng dụng khác”. Nhấn để cho phép.</string>
+    <string name="lock_screen_large_clock">Đồng hồ lớn</string>
+    <string name="lock_screen_large_clock_subtitle">Đồng hồ kính lớn phía trên trình phát. Tắt để thu gọn.</string>
+    <string name="lock_screen_swipe_up">Vuốt lên để mở khóa</string>
+    <string name="lock_screen_lyrics">Lời bài hát</string>
+    <string name="christmas">Giáng sinh</string>
+    <string name="snow">Tuyết</string>
+    <string name="snow_subtitle">Tuyết rơi đến ngày 5 tháng 1</string>
+    <string name="christmas_play">Phát nhạc Giáng sinh</string>
+    <string name="christmas_finding">Đang tìm nhạc Giáng sinh…</string>
+    <string name="christmas_failed">Không tải được nhạc Giáng sinh</string>
+    <string name="connect_get_pc">Tải Ciel cho PC</string>
+    <string name="connect_get_pc_subtitle">Tải về máy tính, rồi ghép nối tại đây</string>
+</resources>

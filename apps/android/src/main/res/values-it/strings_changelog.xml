@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Schermata di blocco</string>
+    <string name="lock_screen_player">Lettore sulla schermata di blocco</string>
+    <string name="lock_screen_player_subtitle">Durante la riproduzione, il brano riempie la schermata di blocco. Scorri in alto per sbloccare.</string>
+    <string name="lock_screen_player_needs_overlay">Serve “Mostra sopra altre app”. Tocca per consentirlo.</string>
+    <string name="lock_screen_large_clock">Orologio grande</string>
+    <string name="lock_screen_large_clock_subtitle">Un grande orologio in vetro sopra il lettore. Disattivato, resta compatto.</string>
+    <string name="lock_screen_swipe_up">Scorri in alto per sbloccare</string>
+    <string name="lock_screen_lyrics">Testo</string>
+    <string name="christmas">Natale</string>
+    <string name="snow">Neve</string>
+    <string name="snow_subtitle">Neve che cade, fino al 5 gennaio</string>
+    <string name="christmas_play">Riproduci musica di Natale</string>
+    <string name="christmas_finding">Ricerca di musica di Natale…</string>
+    <string name="christmas_failed">Impossibile caricare la musica di Natale</string>
+    <string name="connect_get_pc">Scarica Ciel per PC</string>
+    <string name="connect_get_pc_subtitle">Scaricalo sul computer, poi associalo qui</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">Cari di koleksi Anda</string>
+    <string name="show_as_grid">Tampilkan sebagai kisi</string>
+    <string name="show_as_list">Tampilkan sebagai daftar</string>
+    <plurals name="library_item_count">
+        <item quantity="other">%1$d item</item>
+    </plurals>
+</resources>

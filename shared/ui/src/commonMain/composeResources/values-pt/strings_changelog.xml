@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">Pesquisar na biblioteca</string>
+    <string name="show_as_grid">Mostrar em grade</string>
+    <string name="show_as_list">Mostrar em lista</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d itens</item>
+    </plurals>
+</resources>

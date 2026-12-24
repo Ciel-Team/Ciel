@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">잠금 화면</string>
+    <string name="lock_screen_player">잠금 화면 플레이어</string>
+    <string name="lock_screen_player_subtitle">음악이 재생되는 동안 노래가 잠금 화면을 채웁니다. 위로 밀어 잠금 해제하세요.</string>
+    <string name="lock_screen_player_needs_overlay">‘다른 앱 위에 표시’ 권한이 필요합니다. 탭하여 허용하세요.</string>
+    <string name="lock_screen_large_clock">큰 시계</string>
+    <string name="lock_screen_large_clock_subtitle">플레이어 위의 큰 유리 시계입니다. 끄면 작게 표시됩니다.</string>
+    <string name="lock_screen_swipe_up">위로 밀어 잠금 해제</string>
+    <string name="lock_screen_lyrics">가사</string>
+    <string name="christmas">크리스마스</string>
+    <string name="snow">눈</string>
+    <string name="snow_subtitle">1월 5일까지 눈 내리기</string>
+    <string name="christmas_play">크리스마스 음악 재생</string>
+    <string name="christmas_finding">크리스마스 음악 찾는 중…</string>
+    <string name="christmas_failed">크리스마스 음악을 불러올 수 없습니다</string>
+    <string name="connect_get_pc">PC용 Ciel 받기</string>
+    <string name="connect_get_pc_subtitle">컴퓨터에 내려받은 뒤 여기서 페어링하세요</string>
+</resources>

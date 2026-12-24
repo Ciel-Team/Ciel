@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Layar Kunci</string>
+    <string name="lock_screen_player">Pemutar layar kunci</string>
+    <string name="lock_screen_player_subtitle">Saat musik diputar, lagu memenuhi layar kunci. Geser ke atas untuk membuka kunci.</string>
+    <string name="lock_screen_player_needs_overlay">Memerlukan “Tampilkan di atas aplikasi lain”. Ketuk untuk mengizinkan.</string>
+    <string name="lock_screen_large_clock">Jam besar</string>
+    <string name="lock_screen_large_clock_subtitle">Jam kaca besar di atas pemutar. Nonaktif, jam tetap ringkas.</string>
+    <string name="lock_screen_swipe_up">Geser ke atas untuk membuka kunci</string>
+    <string name="lock_screen_lyrics">Lirik</string>
+    <string name="christmas">Natal</string>
+    <string name="snow">Salju</string>
+    <string name="snow_subtitle">Salju turun, hingga 5 Januari</string>
+    <string name="christmas_play">Putar musik Natal</string>
+    <string name="christmas_finding">Mencari musik Natal…</string>
+    <string name="christmas_failed">Tidak dapat memuat musik Natal</string>
+    <string name="connect_get_pc">Dapatkan Ciel untuk PC</string>
+    <string name="connect_get_pc_subtitle">Unduh ke komputer, lalu sambungkan di sini</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">Sök i biblioteket</string>
+    <string name="show_as_grid">Visa som rutnät</string>
+    <string name="show_as_list">Visa som lista</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d objekt</item>
+        <item quantity="other">%1$d objekt</item>
+    </plurals>
+</resources>

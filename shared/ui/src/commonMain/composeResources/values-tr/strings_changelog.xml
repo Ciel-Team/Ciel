@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">Kitaplığınızda arayın</string>
+    <string name="show_as_grid">Izgara olarak göster</string>
+    <string name="show_as_list">Liste olarak göster</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d öğe</item>
+        <item quantity="other">%1$d öğe</item>
+    </plurals>
+</resources>

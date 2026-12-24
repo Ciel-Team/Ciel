@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">보관함 검색</string>
+    <string name="show_as_grid">격자로 보기</string>
+    <string name="show_as_list">목록으로 보기</string>
+    <plurals name="library_item_count">
+        <item quantity="other">%1$d개</item>
+    </plurals>
+</resources>

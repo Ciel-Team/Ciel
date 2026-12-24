@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">חיפוש בספרייה</string>
+    <string name="show_as_grid">הצגה כרשת</string>
+    <string name="show_as_list">הצגה כרשימה</string>
+    <plurals name="library_item_count">
+        <item quantity="one">פריט %1$d</item>
+        <item quantity="two">%1$d פריטים</item>
+        <item quantity="other">%1$d פריטים</item>
+    </plurals>
+</resources>

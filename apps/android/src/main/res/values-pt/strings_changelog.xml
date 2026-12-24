@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Tela de bloqueio</string>
+    <string name="lock_screen_player">Player na tela de bloqueio</string>
+    <string name="lock_screen_player_subtitle">Enquanto a música toca, a faixa preenche a tela de bloqueio. Deslize para cima para desbloquear.</string>
+    <string name="lock_screen_player_needs_overlay">Precisa de “Sobrepor a outros apps”. Toque para permitir.</string>
+    <string name="lock_screen_large_clock">Relógio grande</string>
+    <string name="lock_screen_large_clock_subtitle">Um grande relógio de vidro sobre o player. Desativado, ele fica compacto.</string>
+    <string name="lock_screen_swipe_up">Deslize para cima para desbloquear</string>
+    <string name="lock_screen_lyrics">Letra</string>
+    <string name="christmas">Natal</string>
+    <string name="snow">Neve</string>
+    <string name="snow_subtitle">Neve caindo, até 5 de janeiro</string>
+    <string name="christmas_play">Tocar música de Natal</string>
+    <string name="christmas_finding">Procurando música de Natal…</string>
+    <string name="christmas_failed">Não foi possível carregar a música de Natal</string>
+    <string name="connect_get_pc">Baixar o Ciel para PC</string>
+    <string name="connect_get_pc_subtitle">Baixe no computador e depois pareie aqui</string>
+</resources>

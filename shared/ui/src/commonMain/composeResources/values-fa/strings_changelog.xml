@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">جستجو در کتابخانه</string>
+    <string name="show_as_grid">نمایش شبکه‌ای</string>
+    <string name="show_as_list">نمایش فهرستی</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d مورد</item>
+        <item quantity="other">%1$d مورد</item>
+    </plurals>
+</resources>

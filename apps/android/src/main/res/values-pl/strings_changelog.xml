@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Ekran blokady</string>
+    <string name="lock_screen_player">Odtwarzacz na ekranie blokady</string>
+    <string name="lock_screen_player_subtitle">Gdy gra muzyka, utwór wypełnia ekran blokady. Przesuń w górę, aby odblokować.</string>
+    <string name="lock_screen_player_needs_overlay">Wymaga „Wyświetlania nad innymi aplikacjami”. Dotknij, aby zezwolić.</string>
+    <string name="lock_screen_large_clock">Duży zegar</string>
+    <string name="lock_screen_large_clock_subtitle">Duży szklany zegar nad odtwarzaczem. Po wyłączeniu jest kompaktowy.</string>
+    <string name="lock_screen_swipe_up">Przesuń w górę, aby odblokować</string>
+    <string name="lock_screen_lyrics">Tekst</string>
+    <string name="christmas">Boże Narodzenie</string>
+    <string name="snow">Śnieg</string>
+    <string name="snow_subtitle">Padający śnieg do 5 stycznia</string>
+    <string name="christmas_play">Odtwórz muzykę świąteczną</string>
+    <string name="christmas_finding">Szukanie muzyki świątecznej…</string>
+    <string name="christmas_failed">Nie udało się wczytać muzyki świątecznej</string>
+    <string name="connect_get_pc">Pobierz Ciel na PC</string>
+    <string name="connect_get_pc_subtitle">Pobierz na komputer, a potem sparuj tutaj</string>
+</resources>

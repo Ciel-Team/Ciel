@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">ค้นหาในคลังของคุณ</string>
+    <string name="show_as_grid">แสดงแบบตาราง</string>
+    <string name="show_as_list">แสดงแบบรายการ</string>
+    <plurals name="library_item_count">
+        <item quantity="other">%1$d รายการ</item>
+    </plurals>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Låsskärm</string>
+    <string name="lock_screen_player">Spelare på låsskärmen</string>
+    <string name="lock_screen_player_subtitle">Medan musiken spelas fyller låten låsskärmen. Svep uppåt för att låsa upp.</string>
+    <string name="lock_screen_player_needs_overlay">Kräver ”Visa över andra appar”. Tryck för att tillåta.</string>
+    <string name="lock_screen_large_clock">Stor klocka</string>
+    <string name="lock_screen_large_clock_subtitle">En stor glasklocka ovanför spelaren. Av gör den kompakt.</string>
+    <string name="lock_screen_swipe_up">Svep uppåt för att låsa upp</string>
+    <string name="lock_screen_lyrics">Låttext</string>
+    <string name="christmas">Jul</string>
+    <string name="snow">Snö</string>
+    <string name="snow_subtitle">Fallande snö till den 5 januari</string>
+    <string name="christmas_play">Spela julmusik</string>
+    <string name="christmas_finding">Letar efter julmusik…</string>
+    <string name="christmas_failed">Det gick inte att läsa in julmusik</string>
+    <string name="connect_get_pc">Hämta Ciel för PC</string>
+    <string name="connect_get_pc_subtitle">Ladda ner till datorn och parkoppla sedan här</string>
+</resources>

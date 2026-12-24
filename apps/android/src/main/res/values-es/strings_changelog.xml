@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Pantalla de bloqueo</string>
+    <string name="lock_screen_player">Reproductor en la pantalla de bloqueo</string>
+    <string name="lock_screen_player_subtitle">Mientras suena la música, la canción llena la pantalla de bloqueo. Desliza hacia arriba para desbloquear.</string>
+    <string name="lock_screen_player_needs_overlay">Necesita «Mostrar sobre otras apps». Toca para permitirlo.</string>
+    <string name="lock_screen_large_clock">Reloj grande</string>
+    <string name="lock_screen_large_clock_subtitle">Un gran reloj de cristal sobre el reproductor. Desactivado, queda compacto.</string>
+    <string name="lock_screen_swipe_up">Desliza hacia arriba para desbloquear</string>
+    <string name="lock_screen_lyrics">Letra</string>
+    <string name="christmas">Navidad</string>
+    <string name="snow">Nieve</string>
+    <string name="snow_subtitle">Nieve cayendo, hasta el 5 de enero</string>
+    <string name="christmas_play">Reproducir música navideña</string>
+    <string name="christmas_finding">Buscando música navideña…</string>
+    <string name="christmas_failed">No se pudo cargar la música navideña</string>
+    <string name="connect_get_pc">Consigue Ciel para PC</string>
+    <string name="connect_get_pc_subtitle">Descárgalo en tu ordenador y emparéjalo aquí</string>
+</resources>

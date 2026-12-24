@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Экран блокировки</string>
+    <string name="lock_screen_player">Плеер на экране блокировки</string>
+    <string name="lock_screen_player_subtitle">Пока играет музыка, трек занимает экран блокировки. Смахните вверх, чтобы разблокировать.</string>
+    <string name="lock_screen_player_needs_overlay">Нужно разрешение «Поверх других приложений». Нажмите, чтобы разрешить.</string>
+    <string name="lock_screen_large_clock">Большие часы</string>
+    <string name="lock_screen_large_clock_subtitle">Большие стеклянные часы над плеером. Если выключено, они компактные.</string>
+    <string name="lock_screen_swipe_up">Смахните вверх для разблокировки</string>
+    <string name="lock_screen_lyrics">Текст песни</string>
+    <string name="christmas">Рождество</string>
+    <string name="snow">Снег</string>
+    <string name="snow_subtitle">Падающий снег до 5 января</string>
+    <string name="christmas_play">Включить рождественскую музыку</string>
+    <string name="christmas_finding">Поиск рождественской музыки…</string>
+    <string name="christmas_failed">Не удалось загрузить рождественскую музыку</string>
+    <string name="connect_get_pc">Скачать Ciel для ПК</string>
+    <string name="connect_get_pc_subtitle">Установите на компьютер, затем создайте пару здесь</string>
+</resources>

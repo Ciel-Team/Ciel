@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">अपनी लाइब्रेरी में खोजें</string>
+    <string name="show_as_grid">ग्रिड में दिखाएँ</string>
+    <string name="show_as_list">सूची में दिखाएँ</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d आइटम</item>
+        <item quantity="other">%1$d आइटम</item>
+    </plurals>
+</resources>

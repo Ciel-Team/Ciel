@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">מסך נעילה</string>
+    <string name="lock_screen_player">נגן במסך הנעילה</string>
+    <string name="lock_screen_player_subtitle">בזמן השמעת מוזיקה, השיר ממלא את מסך הנעילה. מחליקים למעלה כדי לפתוח.</string>
+    <string name="lock_screen_player_needs_overlay">נדרשת ההרשאה ״תצוגה מעל אפליקציות אחרות״. הקישו כדי לאשר.</string>
+    <string name="lock_screen_large_clock">שעון גדול</string>
+    <string name="lock_screen_large_clock_subtitle">שעון זכוכית גדול מעל הנגן. כשכבוי, הוא קטן.</string>
+    <string name="lock_screen_swipe_up">החליקו למעלה לפתיחה</string>
+    <string name="lock_screen_lyrics">מילות השיר</string>
+    <string name="christmas">חג המולד</string>
+    <string name="snow">שלג</string>
+    <string name="snow_subtitle">שלג יורד, עד 5 בינואר</string>
+    <string name="christmas_play">השמעת מוזיקת חג המולד</string>
+    <string name="christmas_finding">מחפש מוזיקת חג מולד…</string>
+    <string name="christmas_failed">לא ניתן לטעון מוזיקת חג מולד</string>
+    <string name="connect_get_pc">קבלת Ciel למחשב</string>
+    <string name="connect_get_pc_subtitle">מורידים למחשב ואז מצמדים כאן</string>
+</resources>

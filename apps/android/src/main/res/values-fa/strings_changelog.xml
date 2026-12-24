@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">صفحهٔ قفل</string>
+    <string name="lock_screen_player">پخش‌کنندهٔ صفحهٔ قفل</string>
+    <string name="lock_screen_player_subtitle">هنگام پخش موسیقی، آهنگ صفحهٔ قفل را پر می‌کند. برای باز کردن قفل به بالا بکشید.</string>
+    <string name="lock_screen_player_needs_overlay">به «نمایش روی برنامه‌های دیگر» نیاز دارد. برای اجازه دادن بزنید.</string>
+    <string name="lock_screen_large_clock">ساعت بزرگ</string>
+    <string name="lock_screen_large_clock_subtitle">ساعت شیشه‌ای بزرگ روی پخش‌کننده. خاموش باشد، کوچک می‌ماند.</string>
+    <string name="lock_screen_swipe_up">برای باز کردن قفل به بالا بکشید</string>
+    <string name="lock_screen_lyrics">متن ترانه</string>
+    <string name="christmas">کریسمس</string>
+    <string name="snow">برف</string>
+    <string name="snow_subtitle">بارش برف تا ۵ ژانویه</string>
+    <string name="christmas_play">پخش موسیقی کریسمس</string>
+    <string name="christmas_finding">در حال یافتن موسیقی کریسمس…</string>
+    <string name="christmas_failed">موسیقی کریسمس بارگیری نشد</string>
+    <string name="connect_get_pc">دریافت Ciel برای رایانه</string>
+    <string name="connect_get_pc_subtitle">آن را روی رایانه دانلود کنید و سپس اینجا جفت کنید</string>
+</resources>

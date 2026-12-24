@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Kilit Ekranı</string>
+    <string name="lock_screen_player">Kilit ekranı oynatıcısı</string>
+    <string name="lock_screen_player_subtitle">Müzik çalarken şarkı kilit ekranını doldurur. Kilidi açmak için yukarı kaydırın.</string>
+    <string name="lock_screen_player_needs_overlay">“Diğer uygulamaların üzerinde göster” izni gerekir. İzin vermek için dokunun.</string>
+    <string name="lock_screen_large_clock">Büyük saat</string>
+    <string name="lock_screen_large_clock_subtitle">Oynatıcının üstünde büyük cam saat. Kapalıyken küçük kalır.</string>
+    <string name="lock_screen_swipe_up">Kilidi açmak için yukarı kaydırın</string>
+    <string name="lock_screen_lyrics">Şarkı sözleri</string>
+    <string name="christmas">Noel</string>
+    <string name="snow">Kar</string>
+    <string name="snow_subtitle">5 Ocak’a kadar kar yağışı</string>
+    <string name="christmas_play">Noel müziği çal</string>
+    <string name="christmas_finding">Noel müziği aranıyor…</string>
+    <string name="christmas_failed">Noel müziği yüklenemedi</string>
+    <string name="connect_get_pc">PC için Ciel’i edinin</string>
+    <string name="connect_get_pc_subtitle">Bilgisayarınıza indirin, sonra burada eşleştirin</string>
+</resources>

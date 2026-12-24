@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">लॉक स्क्रीन</string>
+    <string name="lock_screen_player">लॉक स्क्रीन प्लेयर</string>
+    <string name="lock_screen_player_subtitle">संगीत चलते समय गाना लॉक स्क्रीन पर दिखता है। अनलॉक करने के लिए ऊपर स्वाइप करें।</string>
+    <string name="lock_screen_player_needs_overlay">“अन्य ऐप्स के ऊपर दिखाएँ” की अनुमति चाहिए। अनुमति देने के लिए टैप करें।</string>
+    <string name="lock_screen_large_clock">बड़ी घड़ी</string>
+    <string name="lock_screen_large_clock_subtitle">प्लेयर के ऊपर बड़ी काँच जैसी घड़ी। बंद होने पर छोटी रहती है।</string>
+    <string name="lock_screen_swipe_up">अनलॉक करने के लिए ऊपर स्वाइप करें</string>
+    <string name="lock_screen_lyrics">बोल</string>
+    <string name="christmas">क्रिसमस</string>
+    <string name="snow">बर्फ़</string>
+    <string name="snow_subtitle">गिरती बर्फ़, 5 जनवरी तक</string>
+    <string name="christmas_play">क्रिसमस संगीत चलाएँ</string>
+    <string name="christmas_finding">क्रिसमस संगीत खोजा जा रहा है…</string>
+    <string name="christmas_failed">क्रिसमस संगीत लोड नहीं हो सका</string>
+    <string name="connect_get_pc">PC के लिए Ciel पाएँ</string>
+    <string name="connect_get_pc_subtitle">इसे कंप्यूटर पर डाउनलोड करें, फिर यहाँ पेयर करें</string>
+</resources>

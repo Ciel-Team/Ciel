@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">Mediathek durchsuchen</string>
+    <string name="show_as_grid">Als Raster anzeigen</string>
+    <string name="show_as_list">Als Liste anzeigen</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d Element</item>
+        <item quantity="other">%1$d Elemente</item>
+    </plurals>
+</resources>

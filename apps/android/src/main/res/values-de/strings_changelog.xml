@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Sperrbildschirm</string>
+    <string name="lock_screen_player">Player auf dem Sperrbildschirm</string>
+    <string name="lock_screen_player_subtitle">Während Musik läuft, füllt der Song den Sperrbildschirm. Zum Entsperren nach oben wischen.</string>
+    <string name="lock_screen_player_needs_overlay">Benötigt „Über anderen Apps einblenden“. Zum Erlauben tippen.</string>
+    <string name="lock_screen_large_clock">Große Uhr</string>
+    <string name="lock_screen_large_clock_subtitle">Eine große Glasuhr über dem Player. Aus hält sie kompakt.</string>
+    <string name="lock_screen_swipe_up">Zum Entsperren nach oben wischen</string>
+    <string name="lock_screen_lyrics">Songtext</string>
+    <string name="christmas">Weihnachten</string>
+    <string name="snow">Schnee</string>
+    <string name="snow_subtitle">Fallender Schnee, bis zum 5. Januar</string>
+    <string name="christmas_play">Weihnachtsmusik abspielen</string>
+    <string name="christmas_finding">Weihnachtsmusik wird gesucht…</string>
+    <string name="christmas_failed">Weihnachtsmusik konnte nicht geladen werden</string>
+    <string name="connect_get_pc">Ciel für PC holen</string>
+    <string name="connect_get_pc_subtitle">Auf den Computer laden und dann hier koppeln</string>
+</resources>

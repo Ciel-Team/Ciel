@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">หน้าจอล็อก</string>
+    <string name="lock_screen_player">เครื่องเล่นบนหน้าจอล็อก</string>
+    <string name="lock_screen_player_subtitle">ขณะเล่นเพลง เพลงจะแสดงเต็มหน้าจอล็อก ปัดขึ้นเพื่อปลดล็อก</string>
+    <string name="lock_screen_player_needs_overlay">ต้องอนุญาต “แสดงทับแอปอื่น” แตะเพื่ออนุญาต</string>
+    <string name="lock_screen_large_clock">นาฬิกาใหญ่</string>
+    <string name="lock_screen_large_clock_subtitle">นาฬิกากระจกขนาดใหญ่เหนือเครื่องเล่น ปิดไว้จะเป็นแบบกะทัดรัด</string>
+    <string name="lock_screen_swipe_up">ปัดขึ้นเพื่อปลดล็อก</string>
+    <string name="lock_screen_lyrics">เนื้อเพลง</string>
+    <string name="christmas">คริสต์มาส</string>
+    <string name="snow">หิมะ</string>
+    <string name="snow_subtitle">หิมะตกจนถึง 5 มกราคม</string>
+    <string name="christmas_play">เล่นเพลงคริสต์มาส</string>
+    <string name="christmas_finding">กำลังค้นหาเพลงคริสต์มาส…</string>
+    <string name="christmas_failed">โหลดเพลงคริสต์มาสไม่ได้</string>
+    <string name="connect_get_pc">รับ Ciel สำหรับ PC</string>
+    <string name="connect_get_pc_subtitle">ดาวน์โหลดลงคอมพิวเตอร์ แล้วจับคู่ที่นี่</string>
+</resources>

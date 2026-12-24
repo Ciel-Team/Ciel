@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">Cerca nella libreria</string>
+    <string name="show_as_grid">Mostra come griglia</string>
+    <string name="show_as_list">Mostra come elenco</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="other">%1$d elementi</item>
+    </plurals>
+</resources>

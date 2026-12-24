@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Écran de verrouillage</string>
+    <string name="lock_screen_player">Lecteur sur l’écran de verrouillage</string>
+    <string name="lock_screen_player_subtitle">Pendant la lecture, le morceau remplit l’écran de verrouillage. Balayez vers le haut pour déverrouiller.</string>
+    <string name="lock_screen_player_needs_overlay">Nécessite « Superposition aux autres applis ». Touchez pour l’autoriser.</string>
+    <string name="lock_screen_large_clock">Grande horloge</string>
+    <string name="lock_screen_large_clock_subtitle">Une grande horloge en verre au-dessus du lecteur. Désactivé, elle reste compacte.</string>
+    <string name="lock_screen_swipe_up">Balayez vers le haut pour déverrouiller</string>
+    <string name="lock_screen_lyrics">Paroles</string>
+    <string name="christmas">Noël</string>
+    <string name="snow">Neige</string>
+    <string name="snow_subtitle">Chute de neige, jusqu’au 5 janvier</string>
+    <string name="christmas_play">Lire de la musique de Noël</string>
+    <string name="christmas_finding">Recherche de musique de Noël…</string>
+    <string name="christmas_failed">Impossible de charger la musique de Noël</string>
+    <string name="connect_get_pc">Obtenir Ciel pour PC</string>
+    <string name="connect_get_pc_subtitle">Téléchargez-le sur votre ordinateur, puis associez-le ici</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">ロック画面</string>
+    <string name="lock_screen_player">ロック画面プレーヤー</string>
+    <string name="lock_screen_player_subtitle">再生中は曲がロック画面いっぱいに表示されます。上にスワイプしてロックを解除します。</string>
+    <string name="lock_screen_player_needs_overlay">「他のアプリの上に重ねて表示」の許可が必要です。タップして許可します。</string>
+    <string name="lock_screen_large_clock">大きな時計</string>
+    <string name="lock_screen_large_clock_subtitle">プレーヤーの上に大きなガラス風の時計を表示します。オフでは小さく表示します。</string>
+    <string name="lock_screen_swipe_up">上にスワイプしてロック解除</string>
+    <string name="lock_screen_lyrics">歌詞</string>
+    <string name="christmas">クリスマス</string>
+    <string name="snow">雪</string>
+    <string name="snow_subtitle">1月5日まで雪が降ります</string>
+    <string name="christmas_play">クリスマス音楽を再生</string>
+    <string name="christmas_finding">クリスマス音楽を検索中…</string>
+    <string name="christmas_failed">クリスマス音楽を読み込めませんでした</string>
+    <string name="connect_get_pc">PC版Cielを入手</string>
+    <string name="connect_get_pc_subtitle">パソコンにダウンロードしてから、ここでペア設定します</string>
+</resources>

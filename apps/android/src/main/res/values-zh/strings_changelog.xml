@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">锁屏</string>
+    <string name="lock_screen_player">锁屏播放器</string>
+    <string name="lock_screen_player_subtitle">播放音乐时，歌曲占满锁屏。上滑解锁。</string>
+    <string name="lock_screen_player_needs_overlay">需要“显示在其他应用上层”权限。点按以允许。</string>
+    <string name="lock_screen_large_clock">大时钟</string>
+    <string name="lock_screen_large_clock_subtitle">在播放器上方显示大号玻璃时钟。关闭后保持小巧。</string>
+    <string name="lock_screen_swipe_up">上滑解锁</string>
+    <string name="lock_screen_lyrics">歌词</string>
+    <string name="christmas">圣诞节</string>
+    <string name="snow">雪花</string>
+    <string name="snow_subtitle">飘雪效果，持续到 1 月 5 日</string>
+    <string name="christmas_play">播放圣诞音乐</string>
+    <string name="christmas_finding">正在寻找圣诞音乐…</string>
+    <string name="christmas_failed">无法加载圣诞音乐</string>
+    <string name="connect_get_pc">获取 PC 版 Ciel</string>
+    <string name="connect_get_pc_subtitle">下载到电脑，然后在此配对</string>
+</resources>
