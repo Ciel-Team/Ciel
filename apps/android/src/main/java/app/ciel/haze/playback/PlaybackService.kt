@@ -605,6 +605,7 @@ class PlaybackService : MediaLibraryService() {
             invalidateQueueUndo()
             AudioRouting.forget()
             resumeAfterBluetoothAudioConnects(addedDevices)
+            noteDevices("connected", addedDevices)
             requestOutputReconfiguration()
         }
         override fun onAudioDevicesRemoved(removedDevices: Array<AudioDeviceInfo>) {
@@ -614,6 +615,7 @@ class PlaybackService : MediaLibraryService() {
                 AudioRouting.forget()
             }
             removedDevices.forEach { connectedBluetoothSinks.remove(it.id) }
+            noteDevices("disconnected", removedDevices)
             requestOutputReconfiguration()
         }
     }
@@ -1004,6 +1006,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            TrackLog.i("AUDIO_OUT", "${if (playWhenReady) "playing" else "paused"}, reason $reason")
             if (reason != Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
                 playbackHaptics.playPlayback(if (playWhenReady) Haptic.Resume else Haptic.Pause)
             }
@@ -5577,6 +5580,7 @@ class PlaybackService : MediaLibraryService() {
                     savePlaybackState(player)
                     publishNerdStats()
                     lookForBetterCopy(player)
+                    noteOutput()
                 } else if (speakers.active) {
                     val playingRemotely = speakers.isPlaying
                     if (playingRemotely) {
@@ -5952,6 +5956,38 @@ class PlaybackService : MediaLibraryService() {
             about = newActive.currentMediaItem?.mediaId,
         )
     }
+
+    private var notedOutput: Pair<String?, String>? = null
+
+    // For "Copy log": headphones that drop to the speaker are only visible in what Android reports.
+    private fun noteOutput() {
+        val manager = audioManager ?: return
+        val routed = if (android.os.Build.VERSION.SDK_INT >= 33) {
+            val media = android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build()
+            runCatching { manager.getAudioDevicesForAttributes(media).joinToString { outputName(it.type) } }
+                .getOrDefault("unknown")
+        } else {
+            "unknown"
+        }
+        val attached = manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { outputName(it.type) }.distinct()
+        val line = "sound goes to $routed; connected $attached; picked ${AudioRouting.selectedId.value}; " +
+            "bit-perfect ${AppSettings.bitPerfectMode.value}, prefer USB DAC ${AppSettings.preferUsbDac.value}, " +
+            "${AppSettings.outputPcmMode.value}"
+        val track = player?.currentMediaItem?.mediaId
+        if (notedOutput == track to line) return
+        notedOutput = track to line
+        TrackLog.i("AUDIO_OUT", line, about = track)
+    }
+
+    private fun noteDevices(what: String, devices: Array<AudioDeviceInfo>) {
+        val outputs = devices.filter { it.isSink }.map { outputName(it.type) }
+        if (outputs.isNotEmpty()) TrackLog.i("AUDIO_OUT", "$what $outputs", about = null)
+    }
+
+    private fun outputName(type: Int): String = AudioRouting.kindOf(type)?.name ?: "type $type"
 
     private fun preferredUsbDevice(): AudioDeviceInfo? = audioManager
         ?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
