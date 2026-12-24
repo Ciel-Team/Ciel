@@ -64,6 +64,17 @@ import app.ciel.haze.ui.components.PullToRefresh
 import app.ciel.haze.ui.components.SHELF_CARD_WIDTH
 import app.ciel.haze.ui.components.libraryGrid
 import app.ciel.haze.ui.components.librarySkeleton
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import app.ciel.haze.ui.components.SearchField
+import app.ciel.haze.ui.components.contextClick
+import app.ciel.haze.ui.components.longPressMenuClickable
+import org.jetbrains.compose.resources.pluralStringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,6 +102,7 @@ fun LibraryScreen(
     ownShelves: List<HomeShelf> = emptyList(),
 ) {
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
+    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     val onDevice = stringResource(Res.string.on_device)
     val newPlaylistLabel = stringResource(Res.string.new_playlist)
     val importSpotifyLabel = stringResource(Res.string.import_spotify)
@@ -116,8 +128,27 @@ fun LibraryScreen(
                     )
                 }
             }
-            item(key = "replay") { replay() }
             val shelves = if (signedIn) (state as? UiState.Success)?.data?.shelves.orEmpty() else ownShelves.filter { it.items.isNotEmpty() }
+            val kinds = shelves.filter { it.title in CHIP_SHELVES }.sortedBy { CHIP_SHELVES.indexOf(it.title) }
+            if (kinds.isNotEmpty()) item(key = "kinds") {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
+                ) {
+                    kinds.forEach { kind ->
+                        HomeChipItem(kind.title, selected = kind.title == chosen) {
+                            chosen = kind.title.takeIf { it != chosen }
+                        }
+                    }
+                }
+            }
+            val only = kinds.firstOrNull { it.title == chosen }
+            if (only != null) {
+                val items = if (only.title == PLAYLISTS) only.pinnedFirst(pinnedPlaylists).items else only.items
+                coverGrid("only", only.title, items, onShelfItemClick, onShelfItemLongPress)
+                return@LazyColumn
+            }
+            item(key = "replay") { replay() }
             val playlists = (shelves.firstOrNull { it.title == PLAYLISTS } ?: HomeShelf(PLAYLISTS, emptyList()))
                 .pinnedFirst(pinnedPlaylists)
             fun row(title: String, icon: ImageVector, logo: DrawableResource? = null, open: () -> Unit) =
@@ -362,42 +393,125 @@ fun LibraryGridPage(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onNewPlaylist: (() -> Unit)? = null,
+    asList: Boolean = false,
+    onViewChange: (Boolean) -> Unit = {},
+    sort: @Composable () -> Unit = {},
 ) {
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
     val librarySort by AppUi.host.librarySort.collectAsStateWithLifecycle()
+    var query by rememberSaveable(shelf.title) { mutableStateOf("") }
     val sortedShelf = shelf.pinnedFirst(pinnedPlaylists).sortedForLibrary(librarySort)
+    val shown = sortedShelf.items.matching(query)
     BoxWithConstraints(modifier.fillMaxSize()) {
         val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2)
         LazyVerticalGrid(
-            columns = GridCells.Fixed(grid.columns),
+            columns = GridCells.Fixed(if (asList) 1 else grid.columns),
             state = gridState,
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(if (asList) 12.dp else 20.dp),
             modifier = Modifier.padding(horizontal = PAGE_GUTTER),
         ) {
-            if (onNewPlaylist != null) {
+            item(key = "search", span = { GridItemSpan(maxLineSpan) }) {
+                SearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    onSubmit = {},
+                    placeholder = stringResource(Res.string.library_search_hint),
+                )
+            }
+            item(key = "tools", span = { GridItemSpan(maxLineSpan) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = pluralStringResource(Res.plurals.library_item_count, shown.size, shown.size),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    sort()
+                    IconButton(onClick = { onViewChange(!asList) }) {
+                        Icon(
+                            if (asList) CielIcons.GridView else Glyphs.QueueMusic,
+                            contentDescription = stringResource(if (asList) Res.string.show_as_grid else Res.string.show_as_list),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+            if (onNewPlaylist != null && query.isBlank()) {
                 item(key = "leading") {
-                    NewShelfCard(
-                        icon = CielIcons.Plus,
-                        label = stringResource(Res.string.new_playlist),
-                        subtitle = stringResource(Res.string.saved_to_youtube_music),
-                        onClick = onNewPlaylist,
+                    val label = stringResource(Res.string.new_playlist)
+                    if (asList) {
+                        LibraryListRow(label, stringResource(Res.string.saved_to_youtube_music), onNewPlaylist) {
+                            Icon(CielIcons.Plus, contentDescription = null, modifier = Modifier.align(Alignment.Center))
+                        }
+                    } else {
+                        NewShelfCard(
+                            icon = CielIcons.Plus,
+                            label = label,
+                            subtitle = stringResource(Res.string.saved_to_youtube_music),
+                            onClick = onNewPlaylist,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+            items(shown, key = { it.browseId ?: it.title }) { item ->
+                if (asList) {
+                    LibraryListRow(item.title, item.subtitle, { onItemClick(item) }, { onItemLongPress(item) }) {
+                        ShelfArt(item)
+                    }
+                } else {
+                    ShelfCard(
+                        item = item,
+                        onClick = { onItemClick(item) },
+                        onLongPress = { onItemLongPress(item) },
                         modifier = Modifier.fillMaxWidth(),
+                        isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
                     )
                 }
             }
-            items(sortedShelf.items, key = { it.browseId ?: it.title }) { item ->
-                ShelfCard(
-                    item = item,
-                    onClick = { onItemClick(item) },
-                    onLongPress = { onItemLongPress(item) },
-                    modifier = Modifier.fillMaxWidth(),
-                    isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
+        }
+    }
+}
+
+@Composable
+private fun LibraryListRow(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    art: @Composable BoxScope.() -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .longPressMenuClickable(onClick = onClick, onLongClick = onLongClick)
+            .contextClick(onLongClick),
+    ) {
+        Box(Modifier.size(56.dp), content = art)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (subtitle.isNotBlank()) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
     }
+}
+
+/** The items a Library search keeps: [query] in the title or in the line under it. */
+internal fun List<ShelfItem>.matching(query: String): List<ShelfItem> {
+    val wanted = query.trim()
+    if (wanted.isEmpty()) return this
+    return filter { it.title.contains(wanted, ignoreCase = true) || it.subtitle.contains(wanted, ignoreCase = true) }
 }
 
 private fun HomeShelf.pinnedFirst(pinned: List<String>): HomeShelf {
@@ -418,3 +532,4 @@ private fun HomeShelf.sortedForLibrary(sort: LibrarySort): HomeShelf = when (sor
 }
 
 private const val PLAYLISTS = YtMusicRepository.PLAYLISTS_SHELF
+private val CHIP_SHELVES = listOf(PLAYLISTS, "Albums", "Artists")

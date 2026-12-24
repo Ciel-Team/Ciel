@@ -992,6 +992,7 @@ private fun CielApp(
     val webdavUrl by AppSettings.webdavUrl.collectAsStateWithLifecycle()
     val smbHost by AppSettings.smbHost.collectAsStateWithLifecycle()
     val librarySort by AppSettings.librarySort.collectAsStateWithLifecycle()
+    val libraryList by AppSettings.libraryList.collectAsStateWithLifecycle()
     val savedCollections by Downloads.collections.collectAsStateWithLifecycle()
     val downloadedReleases = remember(savedCollections, savedDownloads) {
         Downloads.savedReleases()
@@ -2860,6 +2861,39 @@ private fun CielApp(
                                         null
                                     },
                                     contentPadding = listPadding,
+                                    asList = libraryList,
+                                    onViewChange = AppSettings::setLibraryList,
+                                    sort = {
+                                    Box {
+                                        IconButton(onClick = { librarySortMenuOpen = true }) {
+                                            Icon(
+                                                Glyphs.Sort,
+                                                contentDescription = stringResource(R.string.sort_library),
+                                                tint = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                        }
+                                        DropdownMenu(
+                                            expanded = librarySortMenuOpen,
+                                            onDismissRequest = { librarySortMenuOpen = false },
+                                            modifier = Modifier.sheetGlass(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                                            containerColor = Color.Transparent,
+                                        ) {
+                                            LibrarySort.entries.forEach { option ->
+                                                DropdownMenuItem(
+                                                    text = { Text(option.localizedLabel()) },
+                                                    trailingIcon = if (option == librarySort) {
+                                                        { Icon(Glyphs.Check, contentDescription = null) }
+                                                    } else null,
+                                                    onClick = {
+                                                        AppSettings.setLibrarySort(option)
+                                                        librarySortMenuOpen = false
+                                                    },
+                                                )
+                                            }
+                                        }
+                                    }
+                                    },
                                 )
                             }
                         } else if (pageRoute == AppRoute.Moods) {
@@ -3606,37 +3640,6 @@ private fun CielApp(
                                         contentDescription = stringResource(R.string.listening_history),
                                         tint = MaterialTheme.colorScheme.onSurface,
                                     )
-                                }
-                            }
-                            if (route is AppRoute.LibraryShowAll) {
-                                Box {
-                                    IconButton(onClick = { librarySortMenuOpen = true }) {
-                                        Icon(
-                                            Glyphs.Sort,
-                                            contentDescription = stringResource(R.string.sort_library),
-                                            tint = MaterialTheme.colorScheme.onSurface,
-                                        )
-                                    }
-                                    DropdownMenu(
-                                        expanded = librarySortMenuOpen,
-                                        onDismissRequest = { librarySortMenuOpen = false },
-                                        modifier = Modifier.sheetGlass(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
-                                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                                        containerColor = Color.Transparent,
-                                    ) {
-                                        LibrarySort.entries.forEach { option ->
-                                            DropdownMenuItem(
-                                                text = { Text(option.localizedLabel()) },
-                                                trailingIcon = if (option == librarySort) {
-                                                    { Icon(Glyphs.Check, contentDescription = null) }
-                                                } else null,
-                                                onClick = {
-                                                    AppSettings.setLibrarySort(option)
-                                                    librarySortMenuOpen = false
-                                                },
-                                            )
-                                        }
-                                    }
                                 }
                             }
                             if ((isReleaseDetail || isLocalDetail) && detail != null) {

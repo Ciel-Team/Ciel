@@ -164,6 +164,13 @@
     <string name="downloaded">Saved</string>
     <string name="explore">Explore</string>
     <string name="library">Library</string>
+    <string name="library_search_hint">Search your library</string>
+    <string name="show_as_grid">Show as grid</string>
+    <string name="show_as_list">Show as list</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
     <string name="library_sign_in_description">Sign in with Google to bring in your likes, playlists and YouTube Music history.</string>
     <string name="new_playlist">New playlist</string>
     <string name="on_device">On this phone</string>
