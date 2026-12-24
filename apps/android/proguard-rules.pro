@@ -25,6 +25,8 @@
 -keep class net.engio.mbassy.** { *; }
 -dontwarn org.bouncycastle.**
 -keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
+# Built by name from fingerprint_jni.cpp, which the shrinker cannot see.
+-keep class app.ciel.haze.recognition.Fingerprint { *; }
 -keep,includedescriptorclasses class androidx.media3.decoder.ffmpeg.FfmpegAudioDecoder {
     private java.nio.ByteBuffer growOutputBuffer(androidx.media3.decoder.SimpleDecoderOutputBuffer, int);
 }
