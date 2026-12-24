@@ -168,7 +168,10 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         var authAllowed = true
         var rejectedToken: String? = null
         while (true) {
-            (quietUntilMs - System.currentTimeMillis()).takeIf { it > 0 }?.let { delay(it) }
+            // A long wait would hold up a track start or a search, so another source answers instead.
+            val quiet = quietUntilMs - System.currentTimeMillis()
+            if (quiet > PATIENCE_MS) throw AddonUnavailable("This addon is rate limiting Ciel")
+            if (quiet > 0) delay(quiet)
 
             val auth = if (authRequired && authAllowed) authHeaders(currentUrl, rejectedToken) else emptyMap()
             val request = Request.Builder().url(currentUrl)
@@ -311,6 +314,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         private val AUTH_ERROR = Regex("""error="([^"]*)"""")
         private const val BACKOFF_BASE_MS = 500L
         private const val BACKOFF_CAP_MS = 8_000L
+        private const val PATIENCE_MS = 2_000L
 
         private val USER_AGENT = "Ciel/v${app.ciel.haze.BuildConfig.VERSION_NAME}"
 

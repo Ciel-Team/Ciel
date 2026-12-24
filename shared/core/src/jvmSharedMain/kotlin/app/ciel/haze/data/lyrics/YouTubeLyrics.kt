@@ -36,14 +36,16 @@ internal fun timedLyrics(page: JsonObject): List<LyricLine>? {
     val data = findArray(page, "timedLyricsData") ?: return null
     return data.mapNotNull { element ->
         val line = element as? JsonObject ?: return@mapNotNull null
-        val text = (line["lyricLine"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
-        if (text.isEmpty()) return@mapNotNull null
+        val sung = (line["lyricLine"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+        if (sung.isEmpty()) return@mapNotNull null
+        // Notes alone mark an instrumental: a break, not a sung line.
+        val text = if (sung.all { it in "♪♫♬♩ " }) "" else sung
         val cue = line["cueRange"] as? JsonObject
         val start = (cue?.get("startTimeMilliseconds") as? JsonPrimitive)
             ?.contentOrNull?.toLongOrNull() ?: return@mapNotNull null
         val end = (cue?.get("endTimeMilliseconds") as? JsonPrimitive)
             ?.contentOrNull?.toLongOrNull()
-        LyricLine(start, text, sungUntilMs = end)
+        LyricLine(start, text, sungUntilMs = end.takeIf { text.isNotEmpty() })
     }.sortedBy { it.timeMs }.takeIf { it.isNotEmpty() }
 }
 

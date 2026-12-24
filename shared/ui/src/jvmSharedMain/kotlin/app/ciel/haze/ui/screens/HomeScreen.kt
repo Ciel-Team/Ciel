@@ -304,7 +304,7 @@ private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) 
     }
 }
 
-private val ChipShape = RoundedCornerShape(8.dp)
+private val ChipShape = CircleShape
 private val CHIP_SPACING = 8.dp
 private const val CHIP_FILL_ALPHA = 0.1f
 

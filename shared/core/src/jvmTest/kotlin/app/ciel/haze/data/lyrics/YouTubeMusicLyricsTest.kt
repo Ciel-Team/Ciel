@@ -143,4 +143,20 @@ class YouTubeMusicLyricsTest {
         )
         assertEquals(listOf("sooner", "later"), lines?.map { it.text })
     }
+
+    @Test
+    fun `a line of music notes is an instrumental break`() {
+        val notes = page(
+            """
+            {"timedLyricsData":[
+              {"lyricLine":"sung","cueRange":{"startTimeMilliseconds":"0","endTimeMilliseconds":"900"}},
+              {"lyricLine":"♪ ♫","cueRange":{"startTimeMilliseconds":"900","endTimeMilliseconds":"9000"}},
+              {"lyricLine":"♪ sung again ♪","cueRange":{"startTimeMilliseconds":"9000","endTimeMilliseconds":"9900"}}
+            ]}
+            """.trimIndent(),
+        )
+        val lines = timedLyrics(notes)!!
+        assertEquals(listOf(false, true, false), lines.map { it.isGap })
+        assertEquals("♪ sung again ♪", lines[2].text)
+    }
 }
