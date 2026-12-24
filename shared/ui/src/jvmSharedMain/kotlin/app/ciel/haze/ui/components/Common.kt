@@ -6,6 +6,7 @@ import app.ciel.haze.ui.LocalPullToRefreshEnabled
 import app.ciel.haze.ui.AppUiHost
 import app.ciel.haze.ui.AppUi
 import app.ciel.haze.sharedui.resources.*
+import java.util.concurrent.atomic.AtomicBoolean
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.Image
@@ -205,12 +206,14 @@ fun SwipeToQueueBox(
     var boxWidth by remember { mutableFloatStateOf(0f) }
 
     val currentOnSwipeToQueue by rememberUpdatedState(onSwipeToQueue)
+    // Compose asks confirmValueChange many times over one swipe; only the first ask may add the song.
+    val added = remember { AtomicBoolean(false) }
 
     val swipeState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             if (value != SwipeToDismissBoxValue.Settled && currentOnSwipeToQueue != null) {
                 val offset = try { swipeStateHolder.value?.requireOffset() ?: 0f } catch (e: Exception) { 0f }
-                if (abs(offset) >= boxWidth * 0.45f) {
+                if (abs(offset) >= boxWidth * 0.45f && added.compareAndSet(false, true)) {
                     haptics.play(Haptic.Select)
                     currentOnSwipeToQueue?.invoke()
                 }
@@ -228,6 +231,7 @@ fun SwipeToQueueBox(
         snapshotFlow { try { swipeState.requireOffset() } catch (e: Exception) { 0f } }
             .collect { offset ->
                 val travelled = abs(offset)
+                if (travelled < 1f) added.set(false) // back at rest: the next swipe counts again
                 when {
                     !armed && travelled >= armAt -> {
                         armed = true
